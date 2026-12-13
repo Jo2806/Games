@@ -17,7 +17,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
 html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
-body{padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--bp);background:transparent}
+body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--bp);background:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 #start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:16px 20px 24px}
@@ -177,7 +177,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2>Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div id="hsbody"></div></div></div>
 <div id="sp" hidden><div class="spb" id="spb"></div></div>
 <script>
-const APP_VER="2026-12-13.5";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-13.6";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
