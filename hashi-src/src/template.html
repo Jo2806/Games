@@ -95,11 +95,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="cl">Druck</div>
   <div class="df" id="omode"></div>
   <p class="hint mh" id="mhint"></p>
+  <button class="tgl" id="operf" role="switch"><span class="sw"></span>Perforationsstreifen</button>
+  <div class="st" id="perfrow"><span>Breite des Streifens</span><select class="spin" id="operfw" aria-label="Breite des Perforationsstreifens"></select></div>
   <button class="tgl" id="ocut" role="switch"><span class="sw"></span><span id="cutl">Schnittlinie in der Mitte</span></button>
   <button class="tgl" id="ocov" role="switch"><span class="sw"></span>Cover und Rückseite</button>
   <div id="covopt">
     <div class="st"><span>Bandnummer</span><input id="oband" maxlength="8" inputmode="text" autocomplete="off" spellcheck="false"></div>
-    <div class="cl">Farbe</div>
+    <div class="cl">Farbe <small style="color:var(--dim);font-size:12px">(bunter Kreis = eigene Farbe)</small></div>
     <div class="cols" id="ocol"></div>
   </div>
   <div class="st" id="pgrow"><span>Erste Seitenzahl</span><select class="spin" id="opg" aria-label="Erste Seitenzahl"></select></div>
@@ -136,16 +138,19 @@ try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getC
   isl(62,62,"2");isl(118,62,"3");isl(62,118,"1");isl(118,118,"2");
   $("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
 
-const LAYS=[["klein","6 klein","8×8","k"],["mittel","2 mittel","12×12","m"],["duo","2 gemischt","9×10+14×14","d"],["gross","1 groß","16×22","g"]];
+const LAYS=[["klein","6 klein","","k"],["mittel","2 mittel","","m"],["duo","2 gemischt","","d"],["gross","1 groß","","g"]];
+// Rastergrößen hängen vom Perforationsstreifen ab (gleiche Rasterweite für alle Rätsel)
+const sizeLabel=k=>{const z=HashiPDF.sizesFor(k,perfMM());const u=[...new Set(z.map(([w,h])=>w+"×"+h))];return u.join("+")};
 const LVS=[["leicht","Leicht"],["mittel","Mittel"],["schwer","Schwer"]];
 const DM={leicht:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   mittel:'<svg class="dm" viewBox="0 0 12 12"><path d="M1 6L11 6L6 11Z" fill="currentColor"/><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   schwer:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/></svg>'};
-const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single"};
+const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single",perf:false,perfw:10};
 const MODES=[["single","Einzelblätter","einseitig, schneiden"],["duplex","Booklet","beidseitig drucken"],["manual","Booklet","ohne Duplex"]];
 const MHINT={single:"Seiten der Reihe nach, je zwei pro Blatt. Blätter in der Mitte schneiden.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
 const COLS=[["#e6ef3a","Gelb"],["#f2a33a","Orange"],["#d9453b","Rot"],["#e05a9c","Pink"],["#9b6fd1","Lila"],["#4a90d9","Blau"],["#3fb8b0","Türkis"]];
 let cfg;try{cfg=Object.assign({},DEF,JSON.parse(ls.get("hashi.cfg")||"{}"))}catch(e){cfg=Object.assign({},DEF)}
+const perfMM=()=>cfg.perf?cfg.perfw:0;
 const save=()=>{const {pg,nr,...rest}=cfg;ls.set("hashi.cfg",JSON.stringify(rest))};
 const MAXP=30;
 
@@ -163,7 +168,7 @@ function buildTable(){
   const t=$("tbl");let h='<div class="tr hd"><span></span>'+LVS.map(([k,n])=>`<span>${DM[k]}${n}</span>`).join("")+"</div>";
   for(const [k,n,s,c] of LAYS){
     const ic=c==="k"?"<i></i>".repeat(6):c==="m"||c==="d"?"<i></i><i></i>":"<i></i>";
-    h+=`<div class="tr"><div class="lay"><span class="pg ${c}">${ic}</span><div>${n}<small>${s}</small></div></div>`+
+    h+=`<div class="tr"><div class="lay"><span class="pg ${c}">${ic}</span><div>${n}<small>${sizeLabel(k)}</small></div></div>`+
       LVS.map(([l])=>`<div class="stp" data-k="${k}.${l}"></div>`).join("")+"</div>";
   }
   t.innerHTML=h;
@@ -177,7 +182,8 @@ function plan(){
 }
 function summary(){
   const p=plan();const nP=p.length,nR=p.reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
-  let tot=cfg.sol?nP*2:nP;if(cfg.cov){tot+=2;if(tot%2)tot++}
+  let tot=cfg.sol?nP*2:nP;
+  if(cfg.cov){tot+=2;if(cfg.mode==="single"){if(tot%2)tot++;tot++}else tot+=2}
   if(cfg.mode!=="single")tot=Math.ceil(tot/4)*4;
   const sheets=cfg.mode==="single"?Math.ceil(tot/2):tot/4;
   $("sum").textContent=nP?`${nP} Seite${nP>1?"n":""} · ${nR} Rätsel · ${sheets} A4-Blatt${sheets>1?"/Blätter":""}${cfg.mode!=="single"?" (Booklet, "+tot+" Seiten)":""}${cfg.sol?" mit Lösungen":""}${cfg.cov?" und Cover":""}`.replace("Blatt/Blätter","Blätter"):"Noch keine Seiten gewählt";
@@ -185,7 +191,11 @@ function summary(){
 }
 function toggle(id,key){const el=$(id);const upd=()=>{el.classList.toggle("on",!!cfg[key]);el.setAttribute("aria-checked",!!cfg[key])};
   el.addEventListener("click",()=>{cfg[key]=!cfg[key];save();upd();summary()});upd()}
-buildTable();toggle("osol","sol");toggle("ocut","cut");toggle("ocov","cov");
+buildTable();toggle("osol","sol");toggle("ocut","cut");toggle("ocov","cov");toggle("operf","perf");
+function perfUI(){$("perfrow").hidden=!cfg.perf;buildTable()}
+{const el=$("operfw");let h="";for(let i=3;i<=30;i++)h+=`<option value="${i}">${i} mm</option>`;el.innerHTML=h;el.value=String(cfg.perfw);
+  el.addEventListener("change",()=>{cfg.perfw=+el.value;save();buildTable()})}
+$("operf").addEventListener("click",perfUI);perfUI();
 function covUI(){$("covopt").hidden=!cfg.cov}
 function modeUI(){
   $("omode").innerHTML=MODES.map(([k,a,b])=>`<button class="len${cfg.mode===k?" on":""}" data-m="${k}">${a}<small>${b}</small></button>`).join("");
@@ -229,7 +239,7 @@ $("go").addEventListener("click",async()=>{
       for(let i=0;i<L.perPage;i++){
         prog();await tick();
         let puzzle=null;
-        for(let tries=0;tries<6&&!puzzle;tries++){try{const [gw,gh]=L.sizes?L.sizes[i]:[L.w,L.h];puzzle=HashiCore.generate(gw,gh,pg.level,seed())}catch(e){}}
+        for(let tries=0;tries<6&&!puzzle;tries++){try{const [gw,gh]=HashiPDF.sizesFor(pg.layout,perfMM())[i];puzzle=HashiCore.generate(gw,gh,pg.level,seed())}catch(e){}}
         if(!puzzle)throw new Error("Ein Rätsel konnte nicht erzeugt werden. Bitte noch einmal versuchen.");
         pz.push(puzzle);nrs.push(nr++);done++;
       }
@@ -242,13 +252,28 @@ $("go").addEventListener("click",async()=>{
       const ex=HashiCore.generate(6,5,"leicht",seed());
       const cov={type:"cover",example:ex,puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,count:total,solutions:cfg.sol};
       const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
-      if(cfg.mode==="single"){all=[cov,...all];if(all.length%2===0)all.push({type:"blank"});all.push(back)}
-      else{all=[cov,...all];while((all.length+1)%4)all.push({type:"blank"});all.push(back)}
+      // Innenseite Cover = Info-Seite, Innenseite Rückseite bleibt leer (keine Rätsel auf Umschlag-Rückseiten)
+      const info={type:"info",color:cfg.color,band:cfg.band,rows:[]};
+      if(cfg.mode==="single"){all=[cov,info,...all];if(all.length%2)all.push({type:"blank"});all.push(back)}
+      else{all=[cov,info,...all,{type:"blank"}];while((all.length+1)%4)all.push({type:"blank"});all.push(back)}
     }else if(cfg.mode!=="single"){while(all.length%4)all.push({type:"blank"})}
     // Booklet: Seitenzahlen = Seiten im Heft (Cover = Seite 1, ohne Zahl)
     if(cfg.mode!=="single")all=all.map((x,i)=>x.puzzles?{...x,pageNo:i+1}:x);
+    const info=all.find(x=>x.type==="info");
+    if(info){
+      const dd=new Date(),pad=n=>String(n).padStart(2,"0");
+      const cnt=l=>p.filter(x=>x.level===l).reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
+      const sol=all.find(x=>x.solution);
+      const first=all.find(x=>x.puzzles&&!x.solution);
+      info.rows=[["Band",cfg.band||"–"],["Erstellt am",`${pad(dd.getDate())}.${pad(dd.getMonth()+1)}.${dd.getFullYear()}`],
+        ["Rätsel",`${total} (Nr. ${cfg.nr} bis ${nr-1})`],
+        ["Schwierigkeit",LVS.map(([l,n])=>cnt(l)?`${cnt(l)} ${n.toLowerCase()}`:"").filter(Boolean).join(" · ")],
+        ["Rätsel ab",first?`Seite ${first.pageNo}`:"–"],["Lösungen",sol?`ab Seite ${sol.pageNo}`:"nicht enthalten"],
+        ["Druck",{single:"Einzelblätter",duplex:"Booklet, beidseitig",manual:"Booklet, ohne Duplex"}[cfg.mode]]];
+      info.footer=`Erstellt mit dem Hashi Generator · v${APP_VER}`;
+    }
     $("ptx").textContent="PDF wird erstellt …";await tick();
-    const bytes=HashiPDF.render(all,{cutLine:cfg.cut,title:"Hashi",mode:cfg.mode});
+    const bytes=HashiPDF.render(all,{cutLine:cfg.cut,title:"Hashi",mode:cfg.mode,perf:perfMM()});
     const d=new Date(),stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
     const name=`Hashi_${stamp}_Nr${cfg.nr}-${nr-1}.pdf`;
     if(pdfUrl)URL.revokeObjectURL(pdfUrl);

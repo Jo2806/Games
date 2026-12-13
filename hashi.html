@@ -95,11 +95,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="cl">Druck</div>
   <div class="df" id="omode"></div>
   <p class="hint mh" id="mhint"></p>
+  <button class="tgl" id="operf" role="switch"><span class="sw"></span>Perforationsstreifen</button>
+  <div class="st" id="perfrow"><span>Breite des Streifens</span><select class="spin" id="operfw" aria-label="Breite des Perforationsstreifens"></select></div>
   <button class="tgl" id="ocut" role="switch"><span class="sw"></span><span id="cutl">Schnittlinie in der Mitte</span></button>
   <button class="tgl" id="ocov" role="switch"><span class="sw"></span>Cover und Rückseite</button>
   <div id="covopt">
     <div class="st"><span>Bandnummer</span><input id="oband" maxlength="8" inputmode="text" autocomplete="off" spellcheck="false"></div>
-    <div class="cl">Farbe</div>
+    <div class="cl">Farbe <small style="color:var(--dim);font-size:12px">(bunter Kreis = eigene Farbe)</small></div>
     <div class="cols" id="ocol"></div>
   </div>
   <div class="st" id="pgrow"><span>Erste Seitenzahl</span><select class="spin" id="opg" aria-label="Erste Seitenzahl"></select></div>
@@ -564,56 +566,64 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
   // ------------------------------------------------------------ Layout
   const LAYOUTS = {
-    klein: { perPage: 6, w: 8, h: 8, name: '6 kleine' },
-    mittel: { perPage: 2, w: 12, h: 12, name: '2 mittlere' },
-    duo: { perPage: 2, w: 9, h: 10, sizes: [[9, 10], [14, 14]], name: '1 klein + 1 groß' },
-    gross: { perPage: 1, w: 16, h: 22, name: '1 großes' },
+    klein: { perPage: 6, name: '6 klein' },
+    mittel: { perPage: 2, name: '2 mittel' },
+    duo: { perPage: 2, name: '2 gemischt' },
+    gross: { perPage: 1, name: '1 groß' },
   };
   const M = { side: 9, top: 11, bottom: 22 };   // Seitenränder A5 in mm
   const LABEL = 7;                               // Platz für Raute + Nummer unter dem Rahmen
   const PAD = 0.72;                              // Rahmenabstand in Rasterweiten
+  const CELL = 6.5;                              // einheitliche Rasterweite aller Rätsel in mm
+  // Perforationsstreifen an der Blattmitte: Breite in mm (0 = aus)
+  let perfOn = 0;
+
+  const AH = PH - M.top - M.bottom;
+  const awOf = perf => A5W - 2 * M.side - (+perf || 0);
+  const fit = mm => Math.floor(mm / CELL - 2 * PAD) + 1;       // Rasterpunkte, die in mm passen
+  const ext = n => CELL * (n - 1 + 2 * PAD);                   // Rahmengröße für n Rasterpunkte
+
+  // Rastergrößen [w, h] je Rätsel eines Layouts, bei gleicher Rasterweite
+  function sizesFor(layout, perf) {
+    const aw = awOf(perf);
+    if (layout === 'klein') {
+      const w = fit((aw - 7) / 2), h = fit((AH - 3 * LABEL - 8) / 3);
+      return Array(6).fill([w, h]);
+    }
+    if (layout === 'mittel') {
+      const h = fit((AH - 2 * LABEL - 5) / 2), w = Math.min(h + 1, fit(aw * 0.8));
+      return [[w, h], [w, h]];
+    }
+    if (layout === 'duo') {
+      const avail = AH - 2 * LABEL - 5;
+      const sh = fit(avail * 0.38), sw = Math.min(sh + 1, fit(aw * 0.55));
+      const bh = fit(avail - ext(sh)), bw = Math.min(bh + 1, fit(aw * 0.82));
+      return [[sw, sh], [bw, bh]];
+    }
+    return [[fit(aw), fit(AH - LABEL)]];
+  }
 
   // Rahmen-Positionen (mm, relativ zur A5-Seite) je Layout
-  function slots(layout, side, w, h, w2, h2) {
-    const aw = A5W - 2 * M.side, ah = PH - M.top - M.bottom;
-    const frame = (fw, fh) => {
-      const cell = Math.min(fw / (w - 1 + 2 * PAD), fh / (h - 1 + 2 * PAD));
-      return { cell, fw: cell * (w - 1 + 2 * PAD), fh: cell * (h - 1 + 2 * PAD) };
-    };
+  function slots(layout, side, sizes, perf) {
+    const aw = awOf(perf), ah = AH;
+    const x0 = M.side + (side === 1 ? (+perf || 0) : 0);       // Streifen liegt an der Blattmitte
+    const fr = ([w, h]) => ({ cell: CELL, fw: ext(w), fh: ext(h) });
     const res = [];
     if (layout === 'klein') {
-      const gapX = 7, gapY = 4;
-      const fh = (ah - 3 * LABEL - 2 * gapY) / 3, fw = (aw - gapX) / 2;
-      const fr = frame(fw, fh);
-      const colX = [M.side + (fw - fr.fw) / 2, M.side + fw + gapX + (fw - fr.fw) / 2];
+      const gapY = 4, f = fr(sizes[0]);
+      const gapX = (aw - 2 * f.fw) / 3;
+      const rowH = (ah - 3 * LABEL - 2 * gapY) / 3;
       for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++)
-        res.push({ x: colX[c], y: M.top + r * (fh + LABEL + gapY) + (fh - fr.fh) / 2, ...fr });
-    } else if (layout === 'mittel') {
-      const gapY = 5;
-      const fh = (ah - 2 * LABEL - gapY) / 2;
-      const fr = frame(aw * 0.78, fh);
-      const left = M.side, right = M.side + aw - fr.fw;
+        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: M.top + r * (rowH + LABEL + gapY) + (rowH - f.fh) / 2, ...f });
+    } else if (layout === 'mittel' || layout === 'duo') {
       // wie im Heft versetzt: linke Seite oben links/unten rechts, rechte Seite gespiegelt
-      const xs = side === 0 ? [left, right] : [right, left];
-      res.push({ x: xs[0], y: M.top, ...fr });
-      res.push({ x: xs[1], y: M.top + fh + LABEL + gapY + (fh - fr.fh), ...fr });
-    } else if (layout === 'duo') {
-      // wie Heftseiten 31/89: kleines Rätsel oben, großes darunter, diagonal versetzt
-      const gapY = 5, avail = ah - 2 * LABEL - gapY;
-      const sH = avail * 0.34;
-      const s = frame(aw * 0.5, sH);
-      const big = (() => {
-        const fh = avail - s.fh, fw = aw * 0.8;
-        const cell = Math.min(fw / (w2 - 1 + 2 * PAD), fh / (h2 - 1 + 2 * PAD));
-        return { cell, fw: cell * (w2 - 1 + 2 * PAD), fh: cell * (h2 - 1 + 2 * PAD) };
-      })();
-      const top = side === 0 ? M.side : M.side + aw - s.fw;
-      const bot = side === 0 ? M.side + aw - big.fw : M.side;
-      res.push({ x: top, y: M.top, ...s });
-      res.push({ x: bot, y: M.top + ah - LABEL - big.fh, ...big });
+      const a = fr(sizes[0]), b = fr(sizes[1]);
+      const ta = side === 0 ? x0 : x0 + aw - a.fw, tb = side === 0 ? x0 + aw - b.fw : x0;
+      res.push({ x: ta, y: M.top, ...a });
+      res.push({ x: tb, y: M.top + ah - LABEL - b.fh, ...b });
     } else {
-      const fr = frame(aw, ah - LABEL);
-      res.push({ x: M.side + (aw - fr.fw) / 2, y: M.top + (ah - LABEL - fr.fh) / 2, ...fr });
+      const f = fr(sizes[0]);
+      res.push({ x: x0 + (aw - f.fw) / 2, y: M.top + (ah - LABEL - f.fh) / 2, ...f });
     }
     return res;
   }
@@ -675,8 +685,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
   function drawA5(pg, side, page) {
     const ox = side * A5W;
-    const q = page.puzzles[page.puzzles.length - 1];
-    const sl = slots(page.layout, side, page.puzzles[0].w, page.puzzles[0].h, q.w, q.h);
+    const sl = slots(page.layout, side, page.puzzles.map(p => [p.w, p.h]), perfOn);
     page.puzzles.forEach((p, i) => drawPuzzle(pg, ox, sl[i], p, page.nrs[i], page.solution));
     // Seitenzahl außen unten
     if (page.pageNo == null) return;
@@ -794,6 +803,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     if (!page || page.type === 'blank') return;
     if (page.type === 'cover') drawCover(pg, side * A5W, page);
     else if (page.type === 'back') drawBack(pg, side * A5W, page);
+    else if (page.type === 'info') drawInfo(pg, side, page);
     else drawA5(pg, side, page);
   }
   // Ausschießen. mode: 'single' = Einzelblätter (Seiten der Reihe nach, mittig schneiden),
@@ -816,8 +826,32 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     return out;
   }
 
+  // Innenseite des Covers: allgemeine Angaben zum Heft
+  function drawInfo(pg, side, c) {
+    const x = side * A5W + M.side + (side === 1 ? perfOn : 0) + 4, w = awOf(perfOn) - 8;
+    pg.rgbF(c.color); pg.rect(x, 24, 18, 2.2, 'f');
+    pg.rgbF(C.ink); pg.text('F2', 22, x, 40, 'Hashi');
+    pg.rgbF(C.ink2); pg.text('F1', 10, x, 47, 'Das Brückenrätsel' + (c.band ? ` · Band ${c.band}` : ''));
+    let y = 64;
+    const row = (k, v) => {
+      pg.rgbS('#c9ccd1'); pg.lw(0.2); pg.line(x, y - 4.6, x + w, y - 4.6);
+      pg.rgbF(C.ink2); pg.text('F1', 8.5, x, y, k);
+      pg.rgbF(C.ink); pg.text('F2', 8.5, x + 42, y, v);
+      y += 8.5;
+    };
+    for (const [k, v] of c.rows) row(k, v);
+    pg.rgbS('#c9ccd1'); pg.lw(0.2); pg.line(x, y - 4.6, x + w, y - 4.6);
+    y += 8;
+    pg.rgbF(C.ink2);
+    for (const l of wrap('F1', 8.5, 'Jedes Rätsel in diesem Heft hat genau eine Lösung. Sie lässt sich allein durch logisches Schließen finden, Raten ist nie nötig. Die Raute neben der Rätselnummer zeigt die Schwierigkeit: leer = leicht, halb gefüllt = mittel, voll = schwer.', w)) {
+      pg.text('F1', 8.5, x, y, l); y += 4.3;
+    }
+    pg.rgbF('#9ba1aa'); pg.text('F1', 7, x, PH - 16, c.footer || '');
+  }
+
   function render(a5pages, opts = {}) {
     const mode = opts.mode || 'single';
+    perfOn = +opts.perf || 0;
     const pages = [];
     for (const [l, r] of impose(a5pages, mode)) {
       const pg = new Page();
@@ -830,19 +864,25 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
         // Falzmarken oben und unten
         pg.line(A5W, 0, A5W, 4); pg.line(A5W, PH - 4, A5W, PH);
       }
+      if (perfOn) {
+        // Perforations-/Schnittlinien links und rechts der Blattmitte
+        pg.stroke(0.55); pg.lw(0.3); pg.cap(1); pg.dash(0.01, 1.4);
+        for (const [pp, x] of [[l, A5W - perfOn], [r, A5W + perfOn]]) if (pp && pp.type !== 'blank') pg.line(x, 0, x, PH);
+        pg.dash(0); pg.cap(0);
+      }
       pages.push(pg);
     }
     return buildPdf(pages, opts.title || 'Hashi');
   }
 
-  const api = { render, impose, LAYOUTS, slots };
+  const api = { render, impose, LAYOUTS, slots, sizesFor, CELL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HashiPDF = api;
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
 <script>
-const APP_VER="2026-12-13.4";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-13.5";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id);
@@ -858,16 +898,19 @@ try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getC
   isl(62,62,"2");isl(118,62,"3");isl(62,118,"1");isl(118,118,"2");
   $("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
 
-const LAYS=[["klein","6 klein","8×8","k"],["mittel","2 mittel","12×12","m"],["duo","2 gemischt","9×10+14×14","d"],["gross","1 groß","16×22","g"]];
+const LAYS=[["klein","6 klein","","k"],["mittel","2 mittel","","m"],["duo","2 gemischt","","d"],["gross","1 groß","","g"]];
+// Rastergrößen hängen vom Perforationsstreifen ab (gleiche Rasterweite für alle Rätsel)
+const sizeLabel=k=>{const z=HashiPDF.sizesFor(k,perfMM());const u=[...new Set(z.map(([w,h])=>w+"×"+h))];return u.join("+")};
 const LVS=[["leicht","Leicht"],["mittel","Mittel"],["schwer","Schwer"]];
 const DM={leicht:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   mittel:'<svg class="dm" viewBox="0 0 12 12"><path d="M1 6L11 6L6 11Z" fill="currentColor"/><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   schwer:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/></svg>'};
-const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single"};
+const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single",perf:false,perfw:10};
 const MODES=[["single","Einzelblätter","einseitig, schneiden"],["duplex","Booklet","beidseitig drucken"],["manual","Booklet","ohne Duplex"]];
 const MHINT={single:"Seiten der Reihe nach, je zwei pro Blatt. Blätter in der Mitte schneiden.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
 const COLS=[["#e6ef3a","Gelb"],["#f2a33a","Orange"],["#d9453b","Rot"],["#e05a9c","Pink"],["#9b6fd1","Lila"],["#4a90d9","Blau"],["#3fb8b0","Türkis"]];
 let cfg;try{cfg=Object.assign({},DEF,JSON.parse(ls.get("hashi.cfg")||"{}"))}catch(e){cfg=Object.assign({},DEF)}
+const perfMM=()=>cfg.perf?cfg.perfw:0;
 const save=()=>{const {pg,nr,...rest}=cfg;ls.set("hashi.cfg",JSON.stringify(rest))};
 const MAXP=30;
 
@@ -885,7 +928,7 @@ function buildTable(){
   const t=$("tbl");let h='<div class="tr hd"><span></span>'+LVS.map(([k,n])=>`<span>${DM[k]}${n}</span>`).join("")+"</div>";
   for(const [k,n,s,c] of LAYS){
     const ic=c==="k"?"<i></i>".repeat(6):c==="m"||c==="d"?"<i></i><i></i>":"<i></i>";
-    h+=`<div class="tr"><div class="lay"><span class="pg ${c}">${ic}</span><div>${n}<small>${s}</small></div></div>`+
+    h+=`<div class="tr"><div class="lay"><span class="pg ${c}">${ic}</span><div>${n}<small>${sizeLabel(k)}</small></div></div>`+
       LVS.map(([l])=>`<div class="stp" data-k="${k}.${l}"></div>`).join("")+"</div>";
   }
   t.innerHTML=h;
@@ -899,7 +942,8 @@ function plan(){
 }
 function summary(){
   const p=plan();const nP=p.length,nR=p.reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
-  let tot=cfg.sol?nP*2:nP;if(cfg.cov){tot+=2;if(tot%2)tot++}
+  let tot=cfg.sol?nP*2:nP;
+  if(cfg.cov){tot+=2;if(cfg.mode==="single"){if(tot%2)tot++;tot++}else tot+=2}
   if(cfg.mode!=="single")tot=Math.ceil(tot/4)*4;
   const sheets=cfg.mode==="single"?Math.ceil(tot/2):tot/4;
   $("sum").textContent=nP?`${nP} Seite${nP>1?"n":""} · ${nR} Rätsel · ${sheets} A4-Blatt${sheets>1?"/Blätter":""}${cfg.mode!=="single"?" (Booklet, "+tot+" Seiten)":""}${cfg.sol?" mit Lösungen":""}${cfg.cov?" und Cover":""}`.replace("Blatt/Blätter","Blätter"):"Noch keine Seiten gewählt";
@@ -907,7 +951,11 @@ function summary(){
 }
 function toggle(id,key){const el=$(id);const upd=()=>{el.classList.toggle("on",!!cfg[key]);el.setAttribute("aria-checked",!!cfg[key])};
   el.addEventListener("click",()=>{cfg[key]=!cfg[key];save();upd();summary()});upd()}
-buildTable();toggle("osol","sol");toggle("ocut","cut");toggle("ocov","cov");
+buildTable();toggle("osol","sol");toggle("ocut","cut");toggle("ocov","cov");toggle("operf","perf");
+function perfUI(){$("perfrow").hidden=!cfg.perf;buildTable()}
+{const el=$("operfw");let h="";for(let i=3;i<=30;i++)h+=`<option value="${i}">${i} mm</option>`;el.innerHTML=h;el.value=String(cfg.perfw);
+  el.addEventListener("change",()=>{cfg.perfw=+el.value;save();buildTable()})}
+$("operf").addEventListener("click",perfUI);perfUI();
 function covUI(){$("covopt").hidden=!cfg.cov}
 function modeUI(){
   $("omode").innerHTML=MODES.map(([k,a,b])=>`<button class="len${cfg.mode===k?" on":""}" data-m="${k}">${a}<small>${b}</small></button>`).join("");
@@ -951,7 +999,7 @@ $("go").addEventListener("click",async()=>{
       for(let i=0;i<L.perPage;i++){
         prog();await tick();
         let puzzle=null;
-        for(let tries=0;tries<6&&!puzzle;tries++){try{const [gw,gh]=L.sizes?L.sizes[i]:[L.w,L.h];puzzle=HashiCore.generate(gw,gh,pg.level,seed())}catch(e){}}
+        for(let tries=0;tries<6&&!puzzle;tries++){try{const [gw,gh]=HashiPDF.sizesFor(pg.layout,perfMM())[i];puzzle=HashiCore.generate(gw,gh,pg.level,seed())}catch(e){}}
         if(!puzzle)throw new Error("Ein Rätsel konnte nicht erzeugt werden. Bitte noch einmal versuchen.");
         pz.push(puzzle);nrs.push(nr++);done++;
       }
@@ -964,13 +1012,28 @@ $("go").addEventListener("click",async()=>{
       const ex=HashiCore.generate(6,5,"leicht",seed());
       const cov={type:"cover",example:ex,puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,count:total,solutions:cfg.sol};
       const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
-      if(cfg.mode==="single"){all=[cov,...all];if(all.length%2===0)all.push({type:"blank"});all.push(back)}
-      else{all=[cov,...all];while((all.length+1)%4)all.push({type:"blank"});all.push(back)}
+      // Innenseite Cover = Info-Seite, Innenseite Rückseite bleibt leer (keine Rätsel auf Umschlag-Rückseiten)
+      const info={type:"info",color:cfg.color,band:cfg.band,rows:[]};
+      if(cfg.mode==="single"){all=[cov,info,...all];if(all.length%2)all.push({type:"blank"});all.push(back)}
+      else{all=[cov,info,...all,{type:"blank"}];while((all.length+1)%4)all.push({type:"blank"});all.push(back)}
     }else if(cfg.mode!=="single"){while(all.length%4)all.push({type:"blank"})}
     // Booklet: Seitenzahlen = Seiten im Heft (Cover = Seite 1, ohne Zahl)
     if(cfg.mode!=="single")all=all.map((x,i)=>x.puzzles?{...x,pageNo:i+1}:x);
+    const info=all.find(x=>x.type==="info");
+    if(info){
+      const dd=new Date(),pad=n=>String(n).padStart(2,"0");
+      const cnt=l=>p.filter(x=>x.level===l).reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
+      const sol=all.find(x=>x.solution);
+      const first=all.find(x=>x.puzzles&&!x.solution);
+      info.rows=[["Band",cfg.band||"–"],["Erstellt am",`${pad(dd.getDate())}.${pad(dd.getMonth()+1)}.${dd.getFullYear()}`],
+        ["Rätsel",`${total} (Nr. ${cfg.nr} bis ${nr-1})`],
+        ["Schwierigkeit",LVS.map(([l,n])=>cnt(l)?`${cnt(l)} ${n.toLowerCase()}`:"").filter(Boolean).join(" · ")],
+        ["Rätsel ab",first?`Seite ${first.pageNo}`:"–"],["Lösungen",sol?`ab Seite ${sol.pageNo}`:"nicht enthalten"],
+        ["Druck",{single:"Einzelblätter",duplex:"Booklet, beidseitig",manual:"Booklet, ohne Duplex"}[cfg.mode]]];
+      info.footer=`Erstellt mit dem Hashi Generator · v${APP_VER}`;
+    }
     $("ptx").textContent="PDF wird erstellt …";await tick();
-    const bytes=HashiPDF.render(all,{cutLine:cfg.cut,title:"Hashi",mode:cfg.mode});
+    const bytes=HashiPDF.render(all,{cutLine:cfg.cut,title:"Hashi",mode:cfg.mode,perf:perfMM()});
     const d=new Date(),stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
     const name=`Hashi_${stamp}_Nr${cfg.nr}-${nr-1}.pdf`;
     if(pdfUrl)URL.revokeObjectURL(pdfUrl);

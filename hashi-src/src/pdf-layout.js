@@ -101,56 +101,64 @@
 
   // ------------------------------------------------------------ Layout
   const LAYOUTS = {
-    klein: { perPage: 6, w: 8, h: 8, name: '6 kleine' },
-    mittel: { perPage: 2, w: 12, h: 12, name: '2 mittlere' },
-    duo: { perPage: 2, w: 9, h: 10, sizes: [[9, 10], [14, 14]], name: '1 klein + 1 groß' },
-    gross: { perPage: 1, w: 16, h: 22, name: '1 großes' },
+    klein: { perPage: 6, name: '6 klein' },
+    mittel: { perPage: 2, name: '2 mittel' },
+    duo: { perPage: 2, name: '2 gemischt' },
+    gross: { perPage: 1, name: '1 groß' },
   };
   const M = { side: 9, top: 11, bottom: 22 };   // Seitenränder A5 in mm
   const LABEL = 7;                               // Platz für Raute + Nummer unter dem Rahmen
   const PAD = 0.72;                              // Rahmenabstand in Rasterweiten
+  const CELL = 6.5;                              // einheitliche Rasterweite aller Rätsel in mm
+  // Perforationsstreifen an der Blattmitte: Breite in mm (0 = aus)
+  let perfOn = 0;
+
+  const AH = PH - M.top - M.bottom;
+  const awOf = perf => A5W - 2 * M.side - (+perf || 0);
+  const fit = mm => Math.floor(mm / CELL - 2 * PAD) + 1;       // Rasterpunkte, die in mm passen
+  const ext = n => CELL * (n - 1 + 2 * PAD);                   // Rahmengröße für n Rasterpunkte
+
+  // Rastergrößen [w, h] je Rätsel eines Layouts, bei gleicher Rasterweite
+  function sizesFor(layout, perf) {
+    const aw = awOf(perf);
+    if (layout === 'klein') {
+      const w = fit((aw - 7) / 2), h = fit((AH - 3 * LABEL - 8) / 3);
+      return Array(6).fill([w, h]);
+    }
+    if (layout === 'mittel') {
+      const h = fit((AH - 2 * LABEL - 5) / 2), w = Math.min(h + 1, fit(aw * 0.8));
+      return [[w, h], [w, h]];
+    }
+    if (layout === 'duo') {
+      const avail = AH - 2 * LABEL - 5;
+      const sh = fit(avail * 0.38), sw = Math.min(sh + 1, fit(aw * 0.55));
+      const bh = fit(avail - ext(sh)), bw = Math.min(bh + 1, fit(aw * 0.82));
+      return [[sw, sh], [bw, bh]];
+    }
+    return [[fit(aw), fit(AH - LABEL)]];
+  }
 
   // Rahmen-Positionen (mm, relativ zur A5-Seite) je Layout
-  function slots(layout, side, w, h, w2, h2) {
-    const aw = A5W - 2 * M.side, ah = PH - M.top - M.bottom;
-    const frame = (fw, fh) => {
-      const cell = Math.min(fw / (w - 1 + 2 * PAD), fh / (h - 1 + 2 * PAD));
-      return { cell, fw: cell * (w - 1 + 2 * PAD), fh: cell * (h - 1 + 2 * PAD) };
-    };
+  function slots(layout, side, sizes, perf) {
+    const aw = awOf(perf), ah = AH;
+    const x0 = M.side + (side === 1 ? (+perf || 0) : 0);       // Streifen liegt an der Blattmitte
+    const fr = ([w, h]) => ({ cell: CELL, fw: ext(w), fh: ext(h) });
     const res = [];
     if (layout === 'klein') {
-      const gapX = 7, gapY = 4;
-      const fh = (ah - 3 * LABEL - 2 * gapY) / 3, fw = (aw - gapX) / 2;
-      const fr = frame(fw, fh);
-      const colX = [M.side + (fw - fr.fw) / 2, M.side + fw + gapX + (fw - fr.fw) / 2];
+      const gapY = 4, f = fr(sizes[0]);
+      const gapX = (aw - 2 * f.fw) / 3;
+      const rowH = (ah - 3 * LABEL - 2 * gapY) / 3;
       for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++)
-        res.push({ x: colX[c], y: M.top + r * (fh + LABEL + gapY) + (fh - fr.fh) / 2, ...fr });
-    } else if (layout === 'mittel') {
-      const gapY = 5;
-      const fh = (ah - 2 * LABEL - gapY) / 2;
-      const fr = frame(aw * 0.78, fh);
-      const left = M.side, right = M.side + aw - fr.fw;
+        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: M.top + r * (rowH + LABEL + gapY) + (rowH - f.fh) / 2, ...f });
+    } else if (layout === 'mittel' || layout === 'duo') {
       // wie im Heft versetzt: linke Seite oben links/unten rechts, rechte Seite gespiegelt
-      const xs = side === 0 ? [left, right] : [right, left];
-      res.push({ x: xs[0], y: M.top, ...fr });
-      res.push({ x: xs[1], y: M.top + fh + LABEL + gapY + (fh - fr.fh), ...fr });
-    } else if (layout === 'duo') {
-      // wie Heftseiten 31/89: kleines Rätsel oben, großes darunter, diagonal versetzt
-      const gapY = 5, avail = ah - 2 * LABEL - gapY;
-      const sH = avail * 0.34;
-      const s = frame(aw * 0.5, sH);
-      const big = (() => {
-        const fh = avail - s.fh, fw = aw * 0.8;
-        const cell = Math.min(fw / (w2 - 1 + 2 * PAD), fh / (h2 - 1 + 2 * PAD));
-        return { cell, fw: cell * (w2 - 1 + 2 * PAD), fh: cell * (h2 - 1 + 2 * PAD) };
-      })();
-      const top = side === 0 ? M.side : M.side + aw - s.fw;
-      const bot = side === 0 ? M.side + aw - big.fw : M.side;
-      res.push({ x: top, y: M.top, ...s });
-      res.push({ x: bot, y: M.top + ah - LABEL - big.fh, ...big });
+      const a = fr(sizes[0]), b = fr(sizes[1]);
+      const ta = side === 0 ? x0 : x0 + aw - a.fw, tb = side === 0 ? x0 + aw - b.fw : x0;
+      res.push({ x: ta, y: M.top, ...a });
+      res.push({ x: tb, y: M.top + ah - LABEL - b.fh, ...b });
     } else {
-      const fr = frame(aw, ah - LABEL);
-      res.push({ x: M.side + (aw - fr.fw) / 2, y: M.top + (ah - LABEL - fr.fh) / 2, ...fr });
+      const f = fr(sizes[0]);
+      res.push({ x: x0 + (aw - f.fw) / 2, y: M.top + (ah - LABEL - f.fh) / 2, ...f });
     }
     return res;
   }
@@ -212,8 +220,7 @@
 
   function drawA5(pg, side, page) {
     const ox = side * A5W;
-    const q = page.puzzles[page.puzzles.length - 1];
-    const sl = slots(page.layout, side, page.puzzles[0].w, page.puzzles[0].h, q.w, q.h);
+    const sl = slots(page.layout, side, page.puzzles.map(p => [p.w, p.h]), perfOn);
     page.puzzles.forEach((p, i) => drawPuzzle(pg, ox, sl[i], p, page.nrs[i], page.solution));
     // Seitenzahl außen unten
     if (page.pageNo == null) return;
@@ -331,6 +338,7 @@
     if (!page || page.type === 'blank') return;
     if (page.type === 'cover') drawCover(pg, side * A5W, page);
     else if (page.type === 'back') drawBack(pg, side * A5W, page);
+    else if (page.type === 'info') drawInfo(pg, side, page);
     else drawA5(pg, side, page);
   }
   // Ausschießen. mode: 'single' = Einzelblätter (Seiten der Reihe nach, mittig schneiden),
@@ -353,8 +361,32 @@
     return out;
   }
 
+  // Innenseite des Covers: allgemeine Angaben zum Heft
+  function drawInfo(pg, side, c) {
+    const x = side * A5W + M.side + (side === 1 ? perfOn : 0) + 4, w = awOf(perfOn) - 8;
+    pg.rgbF(c.color); pg.rect(x, 24, 18, 2.2, 'f');
+    pg.rgbF(C.ink); pg.text('F2', 22, x, 40, 'Hashi');
+    pg.rgbF(C.ink2); pg.text('F1', 10, x, 47, 'Das Brückenrätsel' + (c.band ? ` · Band ${c.band}` : ''));
+    let y = 64;
+    const row = (k, v) => {
+      pg.rgbS('#c9ccd1'); pg.lw(0.2); pg.line(x, y - 4.6, x + w, y - 4.6);
+      pg.rgbF(C.ink2); pg.text('F1', 8.5, x, y, k);
+      pg.rgbF(C.ink); pg.text('F2', 8.5, x + 42, y, v);
+      y += 8.5;
+    };
+    for (const [k, v] of c.rows) row(k, v);
+    pg.rgbS('#c9ccd1'); pg.lw(0.2); pg.line(x, y - 4.6, x + w, y - 4.6);
+    y += 8;
+    pg.rgbF(C.ink2);
+    for (const l of wrap('F1', 8.5, 'Jedes Rätsel in diesem Heft hat genau eine Lösung. Sie lässt sich allein durch logisches Schließen finden, Raten ist nie nötig. Die Raute neben der Rätselnummer zeigt die Schwierigkeit: leer = leicht, halb gefüllt = mittel, voll = schwer.', w)) {
+      pg.text('F1', 8.5, x, y, l); y += 4.3;
+    }
+    pg.rgbF('#9ba1aa'); pg.text('F1', 7, x, PH - 16, c.footer || '');
+  }
+
   function render(a5pages, opts = {}) {
     const mode = opts.mode || 'single';
+    perfOn = +opts.perf || 0;
     const pages = [];
     for (const [l, r] of impose(a5pages, mode)) {
       const pg = new Page();
@@ -367,12 +399,18 @@
         // Falzmarken oben und unten
         pg.line(A5W, 0, A5W, 4); pg.line(A5W, PH - 4, A5W, PH);
       }
+      if (perfOn) {
+        // Perforations-/Schnittlinien links und rechts der Blattmitte
+        pg.stroke(0.55); pg.lw(0.3); pg.cap(1); pg.dash(0.01, 1.4);
+        for (const [pp, x] of [[l, A5W - perfOn], [r, A5W + perfOn]]) if (pp && pp.type !== 'blank') pg.line(x, 0, x, PH);
+        pg.dash(0); pg.cap(0);
+      }
       pages.push(pg);
     }
     return buildPdf(pages, opts.title || 'Hashi');
   }
 
-  const api = { render, impose, LAYOUTS, slots };
+  const api = { render, impose, LAYOUTS, slots, sizesFor, CELL };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HashiPDF = api;
 })(typeof self !== 'undefined' ? self : this);
