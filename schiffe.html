@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schiffe versenken</title>
+<meta name="claude:search" content="Schiffe versenken als Logikrätsel für das iPhone (Battleship Solitaire). Vor dem Start stellt man Anzahl und Größe der Schiffe und die Feldgröße ein, das Rätsel wird möglichst eindeutig lösbar erzeugt. Man findet die Flotte anhand der Zahlen am Rand und setzt Wasser, Einzelschiffe, Mittelstücke und Endstücke. Dunkles Anthrazit-Design mit Champagner-Gold, drei Schwierigkeitsstufen, Tipp, Prüfen, Zurück und Anleitung.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b1c1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Schiffe">
+<link rel="apple-touch-icon" id="icon" href="">
+<link rel="icon" id="fav" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+[hidden]{display:none!important}
+#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:16px 20px 24px}
+#start h1{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:4px 0 2px;text-align:center}
+#start h1 span{color:var(--gold)}
+.sub{color:var(--dim);margin:0 0 18px;font-size:14px;text-align:center}
+.st{display:flex;align-items:center;gap:10px;height:48px}
+.st .sl{width:34px;font:500 15px "Geist Mono",monospace;color:var(--dim)}
+.st .sh{flex:1;display:flex;align-items:center}
+.st button{width:44px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:20px}
+.st button:disabled{opacity:.3}
+.st b{width:26px;text-align:center;font:500 18px "Geist Mono",monospace;color:var(--gold)}
+#sum{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 16px}
+.sz{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.sz .len:disabled{opacity:.3}
+#start .main{margin-top:4px}
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:0 16px 10px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:52px;flex:none}
+.bar div{display:flex;gap:8px}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:18px}
+#tm{font:500 16px "Geist Mono",monospace;color:var(--gold)}
+#top,#mid{display:flex}
+#top i,#rh{width:24px;flex:none}
+#ch,#g{flex:1;display:grid}
+#rh{display:grid}
+.h{display:flex;align-items:center;justify-content:center;font:500 17px "Geist Mono",monospace;color:var(--dim)}
+#ch .h{height:30px}
+.h.full{color:#7fae88}.h.over{color:#c0645c}
+#g{gap:1px;background:#4a4b4f;border:1px solid #4a4b4f;touch-action:none}
+.c{aspect-ratio:1;background:#26272a;display:flex;align-items:center;justify-content:center}
+.c.gv{background:#313238}
+.c.err{box-shadow:inset 0 0 0 2px #b5544c}
+.c u{display:block;width:84%;height:84%;background:#cdbf9c;text-decoration:none}
+.c.gv u{background:#efe8d6}
+.c s{display:block;width:26%;height:26%;border-radius:50%;background:#6b7c8f}
+#fl{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 0;--sg:24px}
+.fw{display:flex;flex-direction:column;gap:12px}
+.fr{display:flex;align-items:center;gap:14px}
+.fr em{width:30px;font:500 14px "Geist Mono",monospace;color:var(--dim);font-style:normal;text-align:right}
+.fs{display:flex;gap:14px}
+.sp{display:flex;gap:3px}
+.sp span{width:var(--sg,24px);height:var(--sg,24px);background:#4b4c51}
+.sp span:first-child{border-radius:calc(var(--sg,24px)/2) 0 0 calc(var(--sg,24px)/2)}
+.sp span:last-child{border-radius:0 calc(var(--sg,24px)/2) calc(var(--sg,24px)/2) 0}
+.sp span:only-child{border-radius:50%}
+.sp.f span{background:var(--gold)}
+#pal{display:flex;flex-direction:column;gap:6px;flex:none}
+.pr{display:flex;gap:5px}
+.pb{flex:1;min-width:0;height:54px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;color:var(--dim);padding:0}
+.pb b{display:flex;align-items:center;justify-content:center;height:22px;font-size:20px;color:var(--tx);font-weight:500;line-height:1}
+.pc{display:block;width:20px;height:20px;background:#cdbf9c}
+.pb.on{border-color:var(--gold);background:var(--gold-d)}
+.pb.on b{color:var(--gold)}
+.pb.on .pc{background:var(--gold)}
+.pr.s .pb{height:44px;flex-direction:row;gap:8px;font-size:13px}
+.pr.s .pb b{height:auto;font-size:18px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#mo{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:12}
+.hbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:440px;max-height:100%;overflow-y:auto}
+.hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hh h2{margin:0;font-size:24px}
+.hx{width:36px;height:36px;border-radius:10px;background:var(--tile);border:1px solid var(--line);font-size:16px}
+.hbox p{color:var(--dim);margin:0 0 14px;font-size:14px;line-height:1.45}
+.lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:6px 0 8px}
+.df{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.len{height:46px;border-radius:12px;background:var(--tile);border:1px solid var(--line);font-size:15px}
+.len.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
+.main{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin-top:6px}
+</style>
+</head>
+<body>
+<section id="start">
+  <h1>Schiffe <span>versenken</span></h1>
+  <p class="sub">Stelle Flotte und Feld ein, dann geht es los.</p>
+  <div class="lbl">Flotte</div>
+  <div id="stp"></div>
+  <div id="sum"></div>
+  <div class="lbl">Feldgröße</div>
+  <div class="sz" id="szb"></div>
+  <div class="lbl">Schwierigkeit</div>
+  <div class="df" id="dfb"></div>
+  <button class="main" id="go">Spiel starten</button>
+</section>
+<div id="app" hidden>
+  <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen">‹</button><button class="ib" id="mn" aria-label="Menü">⚙</button><button class="ib" id="hp" aria-label="Hilfe">?</button></div><span id="tm">00:00</span></div>
+  <div id="top"><i></i><div id="ch"></div></div>
+  <div id="mid"><div id="rh"></div><div id="g"></div></div>
+  <div id="fl"></div>
+  <div id="pal">
+    <div class="pr">
+      <button class="pb" data-t="1" aria-label="Wasser"><b>≈</b>Wasser</button>
+      <button class="pb" data-t="2" aria-label="Einzelschiff"><b><i class="pc" style="border-radius:50%"></i></b>1er</button>
+      <button class="pb" data-t="3" aria-label="Mittelstück"><b><i class="pc"></i></b>Mitte</button>
+      <button class="pb" data-t="4" aria-label="Ende oben rund"><b><i class="pc" style="border-radius:50% 50% 0 0"></i></b>Ende</button>
+      <button class="pb" data-t="5" aria-label="Ende rechts rund"><b><i class="pc" style="border-radius:0 50% 50% 0"></i></b>Ende</button>
+      <button class="pb" data-t="6" aria-label="Ende unten rund"><b><i class="pc" style="border-radius:0 0 50% 50%"></i></b>Ende</button>
+      <button class="pb" data-t="7" aria-label="Ende links rund"><b><i class="pc" style="border-radius:50% 0 0 50%"></i></b>Ende</button>
+      <button class="pb" data-t="0" aria-label="Löschen"><b>⌫</b>Löschen</button>
+    </div>
+    <div class="pr s">
+      <button class="pb" id="un"><b>↶</b>Zurück</button>
+      <button class="pb" id="hi"><b>✦</b>Tipp</button>
+      <button class="pb" id="ck"><b>✓</b>Prüfen</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="mo" hidden><div class="hbox" id="mb"></div></div>
+<script>
+const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// App-Icon (Home-Bildschirm und Browser-Tab), zur Laufzeit gezeichnet
+try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
+  x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
+  const p=(a,b,r)=>{x.fillStyle="#cdbf9c";x.beginPath();x.roundRect(a,b,22,22,r);x.fill()};
+  p(40,58,[11,0,0,11]);p(66,58,0);p(92,58,0);p(118,58,[0,11,11,0]);p(40,94,[11,0,0,11]);p(66,94,[0,11,11,0]);
+  x.fillStyle="#c9b17a";x.beginPath();x.arc(129,105,11,0,7);x.fill();
+  $("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
+
+const SIZES=[6,5,4,3,2,1],GV={Leicht:.3,Mittel:.15,Schwer:0};
+// Feldwerte: 0 leer, 1 Wasser, 2 Einzelschiff, 3 Mittelstück, 4 Ende (oben rund), 5 Ende (rechts rund), 6 Ende (unten rund), 7 Ende (links rund)
+const RAD=["","","50%","0","50% 50% 0 0","0 50% 50% 0","0 0 50% 50%","50% 0 0 50%"];
+let Z=10;
+
+// ==== PUZZLE ENGINE ====
+// Welches Stück gehört an Feld i, wenn f(j) sagt, wo Schiffsfelder liegen? 0 = ungültige Form
+function shape(i,f,z){z=z||Z;const r=i/z|0,c=i%z,e=(a,b)=>r+a>=0&&r+a<z&&c+b>=0&&c+b<z&&f(i+a*z+b),N=e(-1,0),E=e(0,1),So=e(1,0),W=e(0,-1),k=N+E+So+W;
+  if(k===0)return 2;if(k===2&&((N&&So)||(E&&W)))return 3;if(k===1)return N?6:E?7:So?4:5;return 0}
+function free(s,i,z){const r=i/z|0,c=i%z;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,x=c+b;if(y>=0&&y<z&&x>=0&&x<z&&s[y*z+x])return false}return true}
+// Flotte zufällig platzieren, Schiffe berühren sich nie (auch nicht diagonal)
+function place(z,fl){
+  for(let a=0;a<300;a++){const s=Array(z*z).fill(0);let ok=true;
+    for(const L of fl){let p=false;
+      for(let t=0;t<200&&!p;t++){const h=Math.random()<.5,r=rnd(h?z:z+1-L),c=rnd(h?z+1-L:z),cs=[];
+        for(let k=0;k<L;k++)cs.push((r+(h?0:k))*z+c+(h?k:0));
+        if(cs.every(i=>free(s,i,z))){cs.forEach(i=>s[i]=1);p=true}}
+      if(!p){ok=false;break}}
+    if(ok)return s}
+  return null}
+const POP=new Uint8Array(1<<14);for(let i=1;i<POP.length;i++)POP[i]=POP[i>>1]+(i&1);
+const patCache={};
+// alle Zeilenmuster einer Breite, gruppiert nach Anzahl Schiffsfelder; horizontale Läufe nur in vorhandenen Schiffslängen
+function patsFor(z,need){const key=z+"|"+need.join();if(patCache[key])return patCache[key];
+  const out=Array.from({length:z+1},()=>[]);
+  for(let m=0;m<1<<z;m++){let ok=true,run=0;
+    for(let c=0;c<=z;c++){if(c<z&&(m>>c&1))run++;else{if(run>=2&&!need[run])ok=false;run=0}}
+    if(ok)out[POP[m]].push(m)}
+  return patCache[key]=out}
+// Zählt Lösungen (bis limit) zeilenweise mit Randzahlen, Flotte, Diagonalregel und vorgegebenen Stücken
+function solve(z,R,C,need,gv,limit,budget){
+  const reqOn=Array(z).fill(0),reqOff=Array(z).fill(0),mids=[];
+  const on=(r,c)=>{if(r>=0&&r<z&&c>=0&&c<z)reqOn[r]|=1<<c},off=(r,c)=>{if(r>=0&&r<z&&c>=0&&c<z)reqOff[r]|=1<<c};
+  for(const [i,t] of gv){const r=i/z|0,c=i%z;on(r,c);
+    if(t===2){off(r-1,c);off(r+1,c);off(r,c-1);off(r,c+1)}
+    else if(t===4){on(r+1,c);off(r-1,c);off(r,c-1);off(r,c+1)}
+    else if(t===5){on(r,c-1);off(r,c+1);off(r-1,c);off(r+1,c)}
+    else if(t===6){on(r-1,c);off(r+1,c);off(r,c-1);off(r,c+1)}
+    else if(t===7){on(r,c+1);off(r,c-1);off(r-1,c);off(r+1,c)}
+    else mids.push([r,c])}
+  let maxL=0;for(let L=1;L<need.length;L++)if(need[L]>0)maxL=L;
+  const P=patsFor(z,need);
+  const cand=[];for(let r=0;r<z;r++)cand.push((R[r]<=z?P[R[r]]:[]).filter(m=>(m&reqOn[r])===reqOn[r]&&!(m&reqOff[r])));
+  const sols=[],rows=Array(z);let work=0,ab=false;
+  const bit=(m,c)=>c<0||c>=z?0:(m>>c)&1;
+  function dfs(r,prev,vp,col,used){
+    if(sols.length>=limit||ab)return;
+    if(r===z){const u=used.slice();
+      for(let c=0;c<z;c++)if(bit(prev,c)&&!bit(prev,c-1)&&!bit(prev,c+1)){const L=vp[c];if(++u[L]>(need[L]||0))return}
+      for(let L=1;L<need.length;L++)if(u[L]!==(need[L]||0))return;
+      for(const [mr,mc] of mids){const h=bit(rows[mr],mc-1)&&bit(rows[mr],mc+1),v=mr>0&&mr<z-1&&bit(rows[mr-1],mc)&&bit(rows[mr+1],mc);if(!(h||v))return}
+      sols.push(rows.slice());return}
+    const left=z-1-r;
+    for(const m of cand[r]){
+      if(++work>budget){ab=true;return}
+      if(((prev<<1)|(prev>>1))&m)continue;
+      let ok=true;const nc=col.slice();
+      for(let c=0;c<z;c++){const v=nc[c]-bit(m,c);if(v<0||v>left){ok=false;break}nc[c]=v}
+      if(!ok)continue;
+      const u=used.slice(),nv=new Array(z).fill(0);
+      for(let c=0;c<z;c++){
+        const b=bit(m,c),sg=b&&!bit(m,c-1)&&!bit(m,c+1),pb=bit(prev,c),psg=pb&&!bit(prev,c-1)&&!bit(prev,c+1);
+        if(sg){nv[c]=pb?vp[c]+1:1;if(nv[c]>maxL){ok=false;break}}
+        if(psg&&!b){const L=vp[c];if(++u[L]>(need[L]||0)){ok=false;break}}
+        if(b&&!bit(m,c-1)){let L=1;while(bit(m,c+L))L++;if(L>=2&&++u[L]>(need[L]||0)){ok=false;break}}
+      }
+      if(!ok)continue;
+      rows[r]=m;dfs(r+1,m,nv,nc,u);
+      if(sols.length>=limit||ab)return;
+    }
+  }
+  dfs(0,0,Array(z).fill(0),C.slice(),Array(7).fill(0));
+  return{sols,ab}}
+// Rätsel erzeugen: zufällige Lösung, dann so lange Vorgaben ergänzen, bis nur noch eine Lösung übrig ist
+function makePuzzle(z,fl,diff){
+  const need=Array(7).fill(0);fl.forEach(L=>need[L]++);
+  const deadline=Date.now()+2500;let best=null;
+  for(let att=0;att<60&&Date.now()<deadline;att++){
+    const S=place(z,fl);if(!S)return best;
+    const T=S.map((v,i)=>v?shape(i,j=>S[j],z):0);
+    const R=Array(z).fill(0),C=Array(z).fill(0);S.forEach((v,i)=>{if(v){R[i/z|0]++;C[i%z]++}});
+    const sid=Array(z*z).fill(-1),ln=[];
+    for(let i=0;i<z*z;i++){if(!S[i]||sid[i]>=0)continue;const id=ln.length,q=[i];let n=0;sid[i]=id;
+      while(q.length){const j=q.pop();n++;[[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>{const y=(j/z|0)+a,x=j%z+b,k=y*z+x;if(y>=0&&y<z&&x>=0&&x<z&&S[k]&&sid[k]<0){sid[k]=id;q.push(k)}})}
+      ln.push(n)}
+    const cells=S.map((v,i)=>v?i:-1).filter(i=>i>=0).sort(()=>Math.random()-.5);
+    const have=ln.map(()=>0),giv=new Set();
+    const can=i=>S[i]&&!giv.has(i)&&ln[sid[i]]>1&&have[sid[i]]<ln[sid[i]]-1;
+    const addG=i=>{giv.add(i);have[sid[i]]++};
+    const base=Math.round(GV[diff]*cells.length);
+    for(const i of cells){if(giv.size>=base)break;if(can(i))addG(i)}
+    const Sm=Array(z).fill(0);S.forEach((v,i)=>{if(v)Sm[i/z|0]|=1<<(i%z)});
+    let uniq=false;
+    for(let it=0;it<cells.length+1;it++){
+      const res=solve(z,R,C,need,[...giv].map(i=>[i,T[i]]),2,600000);
+      if(res.ab||!res.sols.length)break;
+      if(res.sols.length===1){uniq=true;break}
+      const alt=res.sols.find(s=>s.some((m,r)=>m!==Sm[r]))||res.sols[1];
+      const opts=cells.filter(i=>can(i)&&!((alt[i/z|0]>>(i%z))&1));
+      if(!opts.length)break;
+      addG(opts[rnd(opts.length)])}
+    const pz={S,T,R,C,giv,uniq};
+    if(uniq)return pz;
+    if(!best)best=pz;
+  }
+  return best}
+// ==== END ENGINE ====
+
+// ---- Einstellungen ----
+const DEF={cnt:{6:1,5:2,4:2,3:2,2:1,1:0},size:10,auto:true,diff:"Mittel"};
+function loadCfg(){try{const c=JSON.parse(ls.get("sv-cfg"));
+  if(c&&c.cnt&&c.size>=6&&c.size<=14&&GV[c.diff]!==undefined&&SIZES.every(L=>Number.isInteger(c.cnt[L])&&c.cnt[L]>=0&&c.cnt[L]<=4)&&SIZES.some(L=>c.cnt[L]>0))return c}catch(e){}
+  return JSON.parse(JSON.stringify(DEF))}
+let cfg=loadCfg();
+const saveCfg=()=>ls.set("sv-cfg",JSON.stringify(cfg));
+const fleetOf=cnt=>SIZES.flatMap(L=>Array(cnt[L]).fill(L));
+// Feldgröße passend zur Flotte: kleinstes Feld, das das längste Schiff fasst und höchstens ca. ein Drittel mit Schiffen füllt
+function autoSz(){const cells=SIZES.reduce((a,L)=>a+L*cfg.cnt[L],0),mx=Math.max(...SIZES.filter(L=>cfg.cnt[L]>0));
+  for(let n=6;n<=14;n++)if(n>=mx&&cells<=.33*n*n)return n;return 14}
+function cfgUI(){
+  const mx=Math.max(...SIZES.filter(L=>cfg.cnt[L]>0));
+  if(cfg.auto)cfg.size=autoSz();else cfg.size=Math.max(cfg.size,mx);
+  const tot=SIZES.reduce((a,L)=>a+cfg.cnt[L],0),cells=SIZES.reduce((a,L)=>a+L*cfg.cnt[L],0);
+  $("stp").innerHTML=SIZES.map(L=>'<div class="st"><span class="sl">'+L+'er</span><div class="sh"><div class="sp" style="--sg:12px">'+"<span></span>".repeat(L)+'</div></div><button data-l="'+L+'" data-d="-1"'+(cfg.cnt[L]<1||(tot<2&&cfg.cnt[L]===1)?" disabled":"")+'>−</button><b>'+cfg.cnt[L]+'</b><button data-l="'+L+'" data-d="1"'+(cfg.cnt[L]>=4?" disabled":"")+'>+</button></div>').join("");
+  $("sum").textContent=tot+(tot===1?" Schiff":" Schiffe")+" · "+cells+" Schiffsfelder · Feld "+cfg.size+"×"+cfg.size+(cfg.auto?" (automatisch)":"");
+  let z='<button class="len'+(cfg.auto?" on":"")+'" data-z="0">Auto</button>';
+  for(let n=6;n<=14;n++)z+='<button class="len'+(n===cfg.size?" on":"")+'" data-z="'+n+'"'+(n<mx?" disabled":"")+'>'+n+"</button>";
+  $("szb").innerHTML=z;
+  $("dfb").innerHTML=Object.keys(GV).map(d=>'<button class="len'+(d===cfg.diff?" on":"")+'" data-f="'+d+'">'+d+"</button>").join("")}
+$("start").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.id==="go"){saveCfg();newGame();return}
+  if(b.dataset.l)cfg.cnt[+b.dataset.l]+=+b.dataset.d;
+  else if(b.dataset.z!==undefined){const n=+b.dataset.z;if(n===0)cfg.auto=true;else{cfg.auto=false;cfg.size=n}}
+  else if(b.dataset.f)cfg.diff=b.dataset.f;
+  saveCfg();cfgUI()};
+function showStart(){$("app").hidden=true;$("start").hidden=false;closeM();cfgUI()}
+
+// ---- Spiel ----
+let S,T,R,C,g,giv,NEED,FL,FLs,tool=2,hist=[],t0,tEnd,won,errs=new Set(),drag=null,last=-1,snap,moved;
+const isS=i=>giv.has(i)||g[i]>=2;
+const dt=i=>giv.has(i)?T[i]:g[i];
+const fmt=ms=>{const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
+function newGame(){closeM();toast("Rätsel wird erzeugt …");setTimeout(build,40)}
+function build(){
+  const fl=fleetOf(cfg.cnt);let z=cfg.size,p=makePuzzle(z,fl,cfg.diff);
+  if(!p&&cfg.auto)for(z=cfg.size+1;z<=14&&!p;z++)p=makePuzzle(z,fl,cfg.diff);
+  if(!p){toast("Die Flotte passt nicht aufs Feld. Bitte Feld vergrößern oder Schiffe reduzieren.");return}
+  Z=p.S.length**.5|0;S=p.S;T=p.T;R=p.R;C=p.C;giv=p.giv;FL=fl;FLs=fl.join();NEED={};SIZES.forEach(L=>NEED[L]=fl.filter(x=>x===L).length);
+  g=Array(Z*Z).fill(0);hist=[];lastCyc=-1;errs=new Set();t0=Date.now();tEnd=0;won=false;tool=2;
+  $("start").hidden=true;$("app").hidden=false;tl();render();
+  toast(p.uniq?"Rätsel bereit":"Hinweis: Eindeutigkeit konnte nicht garantiert werden")}
+// Zusammenhängende Schiffsgruppen (d=true: auch diagonal), ok = gerade Linie
+function comps(d){const seen=new Set(),out=[];
+  for(let i=0;i<Z*Z;i++){if(seen.has(i)||!isS(i))continue;
+    const q=[i],cs=[];seen.add(i);
+    while(q.length){const j=q.pop();cs.push(j);const r=j/Z|0,c=j%Z;
+      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if((!a&&!b)||(!d&&a&&b))continue;const y=r+a,x=c+b,k=y*Z+x;
+        if(y<0||x<0||y>=Z||x>=Z||seen.has(k)||!isS(k))continue;seen.add(k);q.push(k)}}
+    const sp=a=>Math.max(...a)-Math.min(...a),ro=cs.map(x=>x/Z|0),co=cs.map(x=>x%Z),n=cs.length;
+    out.push({n,cs,ok:n===1||(sp(ro)===0&&sp(co)===n-1)||(sp(co)===0&&sp(ro)===n-1)})}
+  return out}
+function solved(){for(let i=0;i<Z;i++){let a=0,b=0;for(let j=0;j<Z;j++){if(isS(i*Z+j))a++;if(isS(j*Z+i))b++}if(a!==R[i]||b!==C[i])return false}
+  for(let i=0;i<Z*Z;i++)if(isS(i)&&!giv.has(i)&&g[i]!==shape(i,isS))return false;
+  const k=comps(true);return k.every(x=>x.ok)&&k.map(x=>x.n).sort((a,b)=>b-a).join()===FLs}
+function render(){
+  const cr=Array(Z).fill(0),cc=Array(Z).fill(0);
+  for(let i=0;i<Z*Z;i++)if(isS(i)){cr[i/Z|0]++;cc[i%Z]++}
+  const cl=(a,n)=>"h "+(a>n?"over":a===n?"full":"");
+  $("ch").style.gridTemplateColumns=$("g").style.gridTemplateColumns="repeat("+Z+",1fr)";$("rh").style.gridTemplateRows="repeat("+Z+",1fr)";
+  $("ch").innerHTML=C.map((n,c)=>'<b class="'+cl(cc[c],n)+'">'+n+"</b>").join("");
+  $("rh").innerHTML=R.map((n,r)=>'<b class="'+cl(cr[r],n)+'">'+n+"</b>").join("");
+  let h="";
+  for(let i=0;i<Z*Z;i++){const t=dt(i);let x="";
+    if(t>=2)x='<u style="border-radius:'+RAD[t]+'"></u>';
+    else if(t===1)x="<s></s>";
+    h+='<div class="c'+(giv.has(i)?" gv":"")+(errs.has(i)?" err":"")+'" data-i="'+i+'">'+x+"</div>"}
+  $("g").innerHTML=h;
+  // Legende: ein Schiff gilt als eingetragen, wenn seine Gruppe gerade ist und jedes Feld das passende Stück zeigt
+  const cnt={};comps(false).forEach(k=>{if(k.ok&&k.cs.every(j=>dt(j)===shape(j,isS)))cnt[k.n]=(cnt[k.n]||0)+1});
+  const rows=SIZES.filter(L=>NEED[L]>0),avail=Math.min(innerWidth,480)-32-44,H=$("fl").clientHeight-16;
+  let seg=24;rows.forEach(L=>{const k=NEED[L];seg=Math.min(seg,Math.floor(((avail-(k-1)*14)/k-(L-1)*3)/L))});
+  if(H>0)seg=Math.min(seg,Math.floor((H-(rows.length-1)*12)/rows.length));
+  $("fl").style.setProperty("--sg",Math.max(10,seg)+"px");
+  $("fl").innerHTML='<div class="fw">'+rows.map(L=>'<div class="fr"><em>'+L+'er</em><div class="fs">'+Array.from({length:NEED[L]},()=>{const f=cnt[L]>0;if(f)cnt[L]--;return '<div class="sp'+(f?" f":"")+'">'+"<span></span>".repeat(L)+"</div>"}).join("")+"</div></div>").join("")+"</div>";
+}
+function tl(){document.querySelectorAll("#pal [data-t]").forEach(b=>b.classList.toggle("on",+b.dataset.t===tool))}
+function cellAt(x,y){const e=document.elementFromPoint(x,y),c=e&&e.closest?e.closest(".c"):null;return c?+c.dataset.i:-1}
+function paint(i){if(i<0||i===last||giv.has(i)||won)return;last=i;
+  if(g[i]!==drag){if(!moved){hist.push(snap);moved=true}g[i]=drag;errs.clear();render()}}
+// Feste Reihenfolge bei jedem Tipp: Wasser, Einzelschiff, Mittelstück, Ende oben, rechts, unten, links, leer, dann wieder Wasser
+const CYCLE=[1,2,3,4,5,6,7,0];
+function cycle(i){const k=CYCLE.indexOf(g[i]),v=CYCLE[(k+1)%CYCLE.length];hist.push(g.join());g[i]=v;lastCyc=i;errs.clear();render();fin()}
+// lastCyc: Feld, das beim Durchschalten zuletzt geändert wurde. Wurde es dabei leer, setzt der nächste Tipp wieder Wasser statt des gewählten Werkzeugs.
+let cyc=-1,lastCyc=-1;
+$("g").addEventListener("pointerdown",e=>{const i=cellAt(e.clientX,e.clientY);if(i<0||giv.has(i)||won)return;
+  snap=g.join();moved=false;last=-1;
+  if(tool!==0&&(g[i]>=1||i===lastCyc)){cyc=i;return}
+  lastCyc=-1;drag=tool;paint(i)});
+$("g").addEventListener("pointermove",e=>{if(cyc>=0){if(cellAt(e.clientX,e.clientY)!==cyc)cyc=-1;return}if(drag!==null)paint(cellAt(e.clientX,e.clientY))});
+const up=e=>{if(cyc>=0){const i=cyc,ok=e&&e.type==="pointerup"&&cellAt(e.clientX,e.clientY)===i;cyc=-1;if(ok)cycle(i);return}
+  if(drag!==null){drag=null;fin()}};
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+document.querySelectorAll("#pal [data-t]").forEach(b=>b.onclick=()=>{tool=+b.dataset.t;lastCyc=-1;tl()});
+$("un").onclick=()=>{if(won||!hist.length)return;lastCyc=-1;g=hist.pop().split(",").map(Number);errs.clear();render()};
+$("hi").onclick=()=>{if(won)return;const c=[];for(let i=0;i<Z*Z;i++)if(!giv.has(i)&&g[i]!==(S[i]?T[i]:1))c.push(i);
+  if(!c.length)return toast("Nichts mehr zu tun");hist.push(g.join());const i=c[rnd(c.length)];g[i]=S[i]?T[i]:1;errs.clear();render();fin()};
+$("ck").onclick=()=>{if(won)return;errs=new Set();for(let i=0;i<Z*Z;i++)if(!giv.has(i)&&((g[i]>=2&&!S[i])||(g[i]===1&&S[i])||(g[i]>=2&&S[i]&&g[i]!==T[i])))errs.add(i);render();
+  toast(errs.size?errs.size+" Fehler markiert":"Bisher alles korrekt")};
+function fin(){if(!won&&solved()){won=true;tEnd=Date.now();const ms=tEnd-t0,k="sv-n-"+cfg.diff,b="sv-b-"+cfg.diff;
+  ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
+  showM('<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Schiffe gefunden ('+cfg.diff+', '+Z+'×'+Z+') in '+fmt(ms)+'.</p><button class="main" id="nw">Neues Rätsel</button>')}}
+function showM(h){$("mb").innerHTML=h;$("mo").hidden=false}
+function closeM(){$("mo").hidden=true}
+function menu(){const st=d=>{const n=ls.get("sv-n-"+d)||0,b=+ls.get("sv-b-"+d);return d+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
+  showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Schwierigkeit (gilt ab dem nächsten Rätsel)</div><div class="df">'+Object.keys(GV).map(d=>'<button class="len'+(d===cfg.diff?" on":"")+'" data-d="'+d+'">'+d+"</button>").join("")+"</div><p>"+Object.keys(GV).map(st).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main" id="cf" style="background:var(--tile);color:var(--tx);border:1px solid var(--line)">Flotte und Feld ändern</button>')}
+$("mn").onclick=menu;$("bk").onclick=showStart;
+$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Finde die versteckte Flotte. Anzahl und Größe der Schiffe sowie die Feldgröße stellst du vor dem Start ein. Das Rätsel wird so gebaut, dass es genau eine Lösung gibt. Gelingt das nicht, weist die App darauf hin.</p><p>Die Zahlen am Rand zeigen, wie viele Schiffsteile in der Zeile oder Spalte liegen. Sie werden grün, wenn die Zahl stimmt, und rot, wenn es zu viele sind.</p><p>Schiffe berühren sich nie, auch nicht diagonal. Einige Teile sind vorgegeben, von jedem Schiff aber nie alle.</p><p>Wähle unten das Stück: Wasser, Einzelschiff (Kreis), Mittelstück (Quadrat) oder ein Endstück. Beim Endstück zeigt die runde Seite nach außen, die gerade Seite dorthin, wo das Schiff weitergeht. Tippe oder wische über leere Felder, um das gewählte Stück zu setzen. Tippst du auf ein bereits gesetztes Feld, wechselt es bei jedem Tipp zur nächsten Variante: Wasser, Einzelschiff, Mittelstück, Ende (oben, rechts, unten, links), leer und danach wieder Wasser. Ist ein Feld durch das Durchschalten leer geworden, setzt der nächste Tipp darauf Wasser. Mit dem Löschen-Werkzeug kannst du außerdem über mehrere Felder wischen und sie leeren.</p><p>Unter dem Raster färbt sich ein Schiff gold, sobald es mit den passenden Stücken komplett eingetragen ist.</p>');
+$("mo").onclick=e=>{const t=e.target;
+  if(t.id==="mo"||t.closest(".hx"))closeM();
+  else if(t.dataset.d){cfg.diff=t.dataset.d;saveCfg();menu()}
+  else if(t.id==="nw")newGame()
+  else if(t.id==="cf")showStart()};
+setInterval(()=>{if(t0&&!$("app").hidden)$("tm").textContent=fmt((tEnd||Date.now())-t0)},500);
+addEventListener("resize",()=>{if(!$("app").hidden)render()});
+cfgUI();
+</script>
+</body>
+</html>

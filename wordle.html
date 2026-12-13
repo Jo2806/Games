@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wordle</title>
+<meta name="claude:search" content="Wordle-Quiz im Mastermind-Stil für das iPhone. Man wählt eine Wortlänge von 3 bis 8, errät ein deutsches Substantiv in zehn Versuchen und erhält schwarze und weiße Stecker als Hinweis. Dunkles Anthrazit-Design mit Champagner-Gold, Bildschirmtastatur und kleiner Uhr.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b1c1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wordle">
+<link rel="apple-touch-icon" id="icon" href="">
+<link rel="icon" id="fav" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:Geist,-apple-system,"SF Pro Text",system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.screen{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:0 16px 12px}
+[hidden]{display:none!important}
+#start{justify-content:center;align-items:center;text-align:center;gap:10px}
+h1{font-size:44px;font-weight:700;letter-spacing:-.03em;margin:0}
+h1 span{color:var(--gold)}
+.sub{color:var(--dim);margin:0 0 18px;font-size:15px}
+.lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.lens{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:300px}
+.len{height:56px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font:500 22px "Geist Mono",monospace}
+.len.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
+.main{margin-top:22px;width:100%;max-width:300px;height:54px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:17px}
+.ghost{background:var(--panel);border:1px solid var(--line);color:var(--tx)}
+header{display:flex;align-items:center;justify-content:space-between;height:44px;flex:none}
+header .back{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:20px}
+header .ttl{font-weight:600;font-size:17px;text-align:center;line-height:1.15}
+header .ttl small{display:block;color:var(--dim);font:500 12px "Geist Mono",monospace}
+#clock{min-width:80px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:500 15px "Geist Mono",monospace;color:var(--gold);display:flex;align-items:center;justify-content:center}
+#board{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 0 8px}
+.row{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px}
+.row.fut .t{opacity:.4}
+.tiles{display:flex;gap:4px}
+.t{width:var(--s);height:var(--s);border-radius:8px;background:var(--tile);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:calc(var(--s)*.5)}
+.t.act{border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(201,177,122,.15)}
+.pegs{display:flex;gap:3px;align-items:center}
+.p{width:10px;height:10px;border-radius:50%;border:1px solid var(--line)}
+.p.b{background:#050505;border-color:#cdbf9c}
+.p.w{background:#f4f0e6;border-color:#f4f0e6}
+.row.done .t{border-color:transparent}
+#kb{--kw:calc((100% - 36px)/10);flex:none;display:flex;flex-direction:column;gap:11px;margin:0 -12px;padding:8px 0 4px}
+.kr{display:flex;gap:4px;justify-content:center}
+.k{flex:0 0 var(--kw);height:44px;border-radius:6px;background:#4b4c51;box-shadow:0 1px 0 #0c0c0d;font-size:22px;font-weight:400;padding:0}
+.k:active{background:#6c6d72}
+.k.sp{visibility:hidden}
+.k.s-c{background:#4f7a5a;color:#fff}
+.k.s-p{background:#a98a3f;color:#fff}
+.k.s-a{background:#242528;color:#5c5c60;box-shadow:none}
+.k.s-m{background:linear-gradient(135deg,#4f7a5a 50%,#a98a3f 50%);color:#fff}
+.t.m-c{background:#4f7a5a;border-color:#4f7a5a;color:#fff}
+.t.m-p{background:#a98a3f;border-color:#a98a3f;color:#fff}
+.t.m-a{background:#242528;color:#6a6a6e}
+.pegs{display:none}
+.lens.tr{grid-template-columns:repeat(5,1fr)}
+.lens.tr .len{height:48px;font-size:19px}
+.lg{display:flex;gap:8px;width:128px}
+.rg{display:flex;gap:8px;width:128px;justify-content:flex-end}
+.k.w{display:flex;align-items:center;justify-content:center}
+.k.w svg{display:block}
+header .lg .back{display:flex;align-items:center;justify-content:center;padding:0}
+header .rg .back{display:flex;align-items:center;justify-content:center;padding:0}
+#hm,#hs{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);z-index:12}
+.hbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 20px 12px;width:100%;max-width:440px;max-height:100%;overflow-y:auto;text-align:left}
+.hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hh h2{margin:0;font-size:24px}
+.hx{width:36px;height:36px;border-radius:10px;background:var(--tile);border:1px solid var(--line);font-size:16px}
+.hbox p{color:var(--dim);margin:0 0 14px;font-size:14px;line-height:1.4}
+.hx0{display:flex;gap:6px;justify-content:center;margin:6px 0 18px}
+.hx0 .t{--s:44px}
+.hi{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:14px;line-height:1.35}
+.hi .t{--s:40px;flex:none}
+.hi .k{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.hbox h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:18px 0 10px;font-weight:500}
+.k.w{flex:0 0 calc(var(--kw)*1.5);background:#2f3033;font-size:20px}
+.k.go{flex:1;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:17px}
+#res{flex:none;display:flex;align-items:center;justify-content:space-between;height:64px;margin:6px -12px 0;padding:0 22px;border-radius:18px 18px 0 0;background:var(--panel);border:1px solid var(--line);border-bottom:0;font-size:15px;color:var(--dim)}
+#res b{font:600 20px "Geist Mono",monospace;color:var(--gold);letter-spacing:.1em}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);color:var(--tx);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#modal{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:flex-end;justify-content:center;padding:0;z-index:9}
+.card{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:12px 22px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-width:480px;text-align:center;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.card.down{animation:dn .24s ease forwards}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes dn{to{transform:translateY(100%)}}
+.card h2{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.card p{color:var(--dim);margin:0 0 4px}
+.card .w{font:600 26px "Geist Mono",monospace;color:var(--gold);letter-spacing:.12em;margin:10px 0 14px}
+.card .main{display:block;margin:10px auto 0;height:50px}
+.top{display:flex;align-items:center;gap:10px;height:30px;flex:none;padding-top:6px}
+.top b{font:500 14px "Geist Mono",monospace;color:var(--gold);min-width:42px}
+.bars{flex:1;display:flex;gap:4px}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--tile)}
+.bar.f{background:var(--gold)}
+.bar.c{background:var(--gold-d);box-shadow:inset 0 0 0 1px var(--gold)}
+.hsn{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+.hsn .len{height:38px;border-radius:10px;font-size:16px}
+.hst{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;text-align:center}
+.hst.sm{max-height:min(34vh,250px);overflow-y:auto;margin-top:8px}
+.hs{width:100%;border-collapse:separate;border-spacing:0;font-family:"Geist Mono",monospace;font-weight:500;white-space:nowrap}
+.hs th{background:var(--panel);font:500 10px Geist,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);height:30px;padding:0 3px;position:sticky;top:0;z-index:1}
+.hs td{height:34px;padding:0 3px;border-top:1px solid var(--line)}
+.hs tr.tp td:first-child{color:var(--gold);font-weight:700}
+.hs tr.hl td{background:var(--gold-d);color:var(--gold);font-weight:700;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.hs tr.hl td:first-child{border-left:1px solid var(--gold)}
+.hs tr.hl td:last-child{border-right:1px solid var(--gold)}
+@media(max-width:340px){.hs{font-size:10.5px!important}.hs th{font-size:9px;letter-spacing:0}}
+.hsf{margin-top:14px;text-align:center}
+.hsx0{height:34px;padding:0 14px;border-radius:10px;background:transparent;border:1px solid var(--line);color:var(--dim);font-size:13px}
+.hsq p{color:var(--tx);font-size:14px;line-height:1.4;margin:0 0 10px}
+.hsb2{display:flex;gap:8px}
+.hsb2 .main{margin-top:0;height:46px;font-size:15px;flex:1}
+.main.dng{background:#8a4a4a;color:#fff}
+.hs td.wd{-webkit-touch-callout:none;cursor:pointer;text-decoration:underline dotted var(--dim);text-underline-offset:3px}
+.hint{margin-top:8px;text-align:center;color:var(--dim);font-size:12px}
+.hp{position:fixed;z-index:40;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:3px;box-shadow:0 10px 30px rgba(0,0,0,.55);pointer-events:none}
+.hp .hr{display:flex;gap:2px}
+.hp .t{border-radius:4px;border-width:1px}
+.hse{padding:26px 10px;color:var(--dim);font-size:14px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.nhs{margin-top:2px;color:var(--gold);font-weight:600;font-size:15px}
+.card{max-height:94vh;overflow-y:auto}
+.ghost.sm0{margin-top:10px;height:48px}
+</style>
+</head>
+<body>
+<section id="start" class="screen">
+  <h1>Word<span>le</span></h1>
+  <p class="sub">Errate das gesuchte Substantiv.</p>
+  <div class="lbl">Wortlänge</div>
+  <div class="lens" id="lens"></div>
+  <div class="lbl" style="margin-top:14px">Versuche</div>
+  <div class="lens tr" id="tries"></div>
+  <button class="main" id="go">Spiel starten</button>
+  <button class="main ghost sm0" id="hs0">Bestenlisten</button>
+</section>
+<section id="game" class="screen" hidden>
+  <div class="top"><b id="cnt"></b><div class="bars" id="bars"></div></div>
+  <header>
+    <div class="lg"><button class="back" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="back" id="help" aria-label="Hilfe">?</button></div>
+    <div class="ttl">Wordle<small id="sub"></small></div>
+    <div class="rg"><button class="back" id="hsb" aria-label="Highscores"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button><div id="clock">00:00</div></div>
+  </header>
+  <div id="board"></div>
+  <div id="kb"></div>
+  <button id="res" hidden></button>
+</section>
+<div id="toast"></div>
+<div id="modal" hidden><div class="card" id="card"></div></div>
+<div id="hm" hidden><div class="hbox"><div class="hh"><h2>Anleitung</h2><button class="hx" id="hx">✕</button></div>
+<p>Errate das gesuchte Substantiv. Jeder Tipp hat genau so viele Buchstaben wie das Lösungswort. Umlaute schreibst du als AE, OE, UE und ß als SS.</p>
+<div class="hx0"><div class="t m-p">N</div><div class="t m-a">U</div><div class="t m-a">D</div><div class="t m-c">E</div><div class="t m-a">L</div></div>
+<div class="hi"><div class="t m-c">E</div><span>steht an der richtigen Stelle.</span></div>
+<div class="hi"><div class="t m-p">N</div><span>ist zwar im Lösungswort enthalten, aber an einer anderen Stelle.</span></div>
+<div class="hi"><div class="t m-a">U</div><span>ist nicht im Lösungswort enthalten.</span></div>
+<h3>Markierungen in der Tastatur</h3>
+<div class="hi"><div class="k s-m">E</div><span>steht an der richtigen Stelle, ist aber mehrfach im Lösungswort enthalten.</span></div>
+</div></div>
+<div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Highscore</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
+<script>
+const WORDS="BAD TAG ZUG HUT ARM OHR EIS AST ORT ZOO BUS TEE KUH TOR TON TAU SEE AXT EHE GAS HAI OST NOT TUER HAUS BAUM HUND BUCH BALL WALD MEER BERG SAND ROSE MOND BROT KAESE REIS WEIN BIER NASE HAND HAUT KOPF BANK BETT LAND GELD GAST HERZ JAHR KIND ZEIT WELT WORT KATZE TISCH FISCH STUHL TASSE BLUME APFEL BIRNE TRAUM LAMPE NACHT STERN WOLKE REGEN STEIN BRIEF KUECHE SCHAF PFERD VOGEL HONIG SPIEL FARBE STADT FLUSS KRAFT MUSIK GLUECK HUEGEL FREUND SCHULE GARTEN ZIMMER BRUECKE WINTER SOMMER HERBST KIRCHE BAECKER KAFFEE BANANE SCHUHE TASCHE MORGEN ABEND LEBEN BRUDER MUSEUM TREPPE BUECHER FENSTER SCHRANK SPIEGEL TELEFON KOENIGIN FRUECHTE GESICHT GEBAEUDE SCHWEIN ELEFANT FAHRRAD GEDANKE FLUGZEUG FRUEHLING HANDTUCH GESCHENK FREIHEIT KLEIDUNG LIEBLING SCHATTEN GEWITTER SCHULTER FERNSEHER KINDHEIT ABT AAL BAU BIT BOX DOM DUO EGO EID ELF EMU FAX FEE GEN GIN HEU HIT ION JOB KAI KOT LOB MAI MAL PIN POP RAD RAT REH RUM TIP UHU UFO WAL WUT ZAR ZEH ZIP BUG CAP ALGE ARZT ATOM AUGE AUTO BACH BAHN BAND BART BEET BEIL BILD BLUT BOOT BORD BOTE BURG CAFE CHOR DACH DAME DECK DIEB DING DORF DOSE DUFT ECHO ECKE EIER ELCH ENDE ENTE ERBE ERDE ESEL FACH FALL FARM FASS FELD FELL FERN FILM FLUG FLUR FORM FUND FUSS GABE GANG GANS GIFT GLAS GOLD GRAB HAAR HAFT HAHN HALS HARZ HASE HEER HELM HEMD HERD HIRT HOLZ HORN HOSE HUHN IDEE IGEL INFO JAGD JUDO KAHN KAMM KERN KIEL KINO KLEE KNIE KOCH KORB KURS LACK LAGE LAMM LAUB LAUF LEID LIED LOCH LOHN LUFT LUST MAIL MAIS MANN MARK MAST MAUS MEHL MIST MOOS MOPS NAME NEST NETZ NOTE NUSS OBST OFEN PAAR PARK PFAD PILZ PLAN POST PUTE RAND RANG RATE RAUM REIF REST RIND RING ROCK ROHR ROST RUHE SACK SAFT SAGE SALZ SATZ SEIL SENF SIEB SOHN SPUR STAB STIL TAKT TANK TANZ TEIG TEIL TEXT TIER TOPF TURM UFER VASE VIEH VOLK WAHL WAND WARE WERT WIND WIRT WITZ WOLF WURM ZAHN ZAUN ZELT ZIEL ZINK ZOLL ACKER ADLER AHORN ALARM AMPEL ANGST ASCHE ATLAS AUTOR BAUER BEERE BIENE BLATT BLECH BLICK BLITZ BLOCK BLUSE BOGEN BRAND BRILLE BRUST BUCHT DAUER DECKE DIENST DOLCH DRACHE DRAHT DRUCK DUNST EIMER ENKEL ERBSE ERNTE ESSIG FADEN FAHNE FALKE FEIER FEIND FERSE FEUER FLECK FLIEGE FLOSS FRAGE FRIST FUCHS GABEL GEIST GEMSE GRUND GURKE HAFEN HALDE HECKE HEFTE HEXE HITZE HOBBY HOTEL HUMOR INSEL JACKE KABEL KANAL KARTE KERZE KETTE KIOSK KLANG KNOPF KRAFT KRANZ KREIS KRIEG KRONE KUGEL KUNDE KURVE LADEN LAUBE LEHRE LEINE LICHT LIEBE LINIE LISTE LOEWE LUCHS LUNGE MAGEN MARKT MASKE MEILE MENGE METER MILCH MODUL MOTOR NADEL NIERE NUDEL OASE OLIVE OPFER ORDEN ORGEL PAUSE PERLE PFAHL PFLUG PHASE PIANO PLATZ PREIS PROBE PUNKT QUARK RADIO RAMPE RASEN REGAL REGEL REISE RINDE ROBBE ROMAN ROUTE RUDER RUMPF SAHNE SALAT SAUCE SAEGE SCHAL SCHEIN SEGEL SEIDE SEITE SERIE SOCKE SPEER SPORT STAAT STAHL STAUB STIER STIRN STOCK STOFF STORCH STUFE STUNDE SUPPE TAFEL TALER TANTE TAUBE TEICH THEMA THRON TIGER TINTE TITEL TOAST TONNE TREND TRUPP TUCH TULPE UNION VATER WACHE WAGEN WELLE WIESE WITWE WOCHE WUNDE WURST ZANGE ZEBRA ZEUGE ZIEGE ZUNGE ZWERG ZWIRN ABFALL ABSATZ ANFANG ANRUF ANZUG ARBEIT BALKON BERUF BESUCH BETRAG BEWEIS BILDER BLUMEN BRATEN BRIEFE BUDGET CHANCE DOKTOR ERFOLG FABRIK FARBEN FERIEN FIGUR FLOETE FRIEDE FRUCHT GEBIET GEGEND GEHALT GERICHT GESANG GEWINN GLAUBE GRENZE GRUPPE HAENDE HANDEL HEIMAT HIMMEL HOEHLE INHALT KAEFER KARTEN KLASSE KLEIDER KOFFER KOPIE KRISE KUNDEN KUPFER MARKEN MEDIEN METALL MITTAG MODELL MONATE NATUR ORANGE PAKET PALAST PAPIER PARTEI PERSON PLANET PREISE RAKETE RENTE RICHTER ROLLEN RUECKEN SALATE SCHALE SCHATZ SCHERZ SCHLAG SCHLOSS SCHMERZ SCHNEE SCHRITT SENDER SILBER SPIELE TABAK TERMIN TRAUBE UEBUNG UNFALL URLAUB VEREIN VERTRAG VOGELN WALZER WECKER WINDEL WORTE ZAHLEN ZEICHEN ZIMMER ZUNFT ANGEBOT ANTWORT ARTIKEL AUSFLUG AUSGANG BERICHT BUERGER BUTTER CHEMIE DENKMAL DIAMANT ENERGIE FAMILIE FASSADE FEBRUAR FRIEDEN GEDICHT GEMUESE GIRAFFE GITARRE KAMERAD KAPITEL KATALOG KINDERN KIRSCHE KLAVIER KOMPASS KOSTEN LOESUNG MAGAZIN MATRATZE MEDIZIN MEINUNG MITTWOCH MUSEEN NACHBAR NUDELN OKTOBER PAKETE PALMEN PFLANZE PLAKAT POLIZEI PROBLEM PROGRAMM PUBLIKUM QUADRAT RUCKSACK SAMSTAG SCHLAGER SEKUNDE SOLDAT SONNTAG SPRACHE STRASSE STUDENT SYMBOL TABELLE THEATER TOMATE TRAKTOR TRAUBEN TURNIER UNIFORM VERKEHR VERSUCH VITAMIN VORHANG WOHNUNG ZEITUNG ZEUGNIS ZITRONE ZUKUNFT ZWIEBEL ABSCHIED AUFGABE BAHNHOF BEGRIFF BETRIEB BILDSCHIRM COMPUTER DIREKTOR DREIECK EINKAUF ELEKTRIK ERGEBNIS FEIERTAG FEUERWEHR FLUGHAFEN FOTOGRAF FREITAG FREUNDIN GARDEROBE GEHEIMNIS GEMEINDE GETRAENK HANDWERK HOCHZEIT HOFFNUNG INTERNET KALENDER KARNEVAL KUENSTLER LITERATUR MITGLIED NACHBARN NOVEMBER PARKPLATZ PASSAGIER PERSONAL POSTKARTE PROFESSOR RECHNUNG RICHTUNG SAMMLUNG SCHNEIDER SEMINAR UMGEBUNG VERSION WAEHRUNG WERKZEUG ZUSCHAUER ABENTEUER ANZEIGE BEWEGUNG BIBLIOTHEK".split(" ");
+let MAX=8;const $=id=>document.getElementById(id);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let N=+ls.get("wq-len")||4,secret,rows,cur,pos,over,t0,tEnd,dead=new Set();MAX=+ls.get("wq-max")||8;
+
+// Icon
+try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);x.strokeStyle="#c9b17a";x.lineWidth=5;x.fillStyle="#2d2e31";x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();[["#050505",64,64],["#f4f0e6",116,64],["#f4f0e6",64,116],["#050505",116,116]].forEach(([f,a,b])=>{x.fillStyle=f;x.beginPath();x.arc(a,b,17,0,7);x.fill();x.strokeStyle="#c9b17a";x.lineWidth=2;x.stroke()});$("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
+
+// Start
+const lens=$("lens");
+for(let n=3;n<=8;n++){const b=document.createElement("button");b.className="len"+(n===N?" on":"");b.textContent=n;b.onclick=()=>{N=n;ls.set("wq-len",n);[...lens.children].forEach(c=>c.classList.toggle("on",+c.textContent===n))};lens.appendChild(b)}
+const tries=$("tries");
+for(let n=4;n<=13;n++){const b=document.createElement("button");b.className="len"+(n===MAX?" on":"");b.textContent=n;b.onclick=()=>{MAX=n;ls.set("wq-max",n);[...tries.children].forEach(c=>c.classList.toggle("on",+c.textContent===n))};tries.appendChild(b)}
+$("go").onclick=newGame;
+$("back").onclick=()=>{$("game").hidden=true;$("start").hidden=false;ls.set("wq-st","")};
+
+// Keyboard
+["QWERTZUIOP","ASDFGHJKL","_YXCVBNM<","!"].forEach(r=>{const d=document.createElement("div");d.className="kr";[...r].forEach(k=>{const b=document.createElement("button");b.className="k";if(k==="_"){b.className="k sp w";b.disabled=true;d.appendChild(b);return}if(k==="!"){b.className="k go";b.textContent="Prüfen";k="ENTER"}else if(k==="<"){b.className="k w";b.setAttribute("aria-label","Löschen");b.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 5.5H20a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9.6Q8.6 18.5 7.78 17.63L3.59 13.17Q2.5 12 3.59 10.83L7.78 6.37Q8.6 5.5 9.6 5.5z"/><path d="M11.9 9.2l4.6 5.6M16.5 9.2l-4.6 5.6"/></svg>';k="BACK"}else{b.textContent=k;b.dataset.l=k}b.onclick=()=>press(k);d.appendChild(b)});$("kb").appendChild(d)});
+document.addEventListener("keydown",e=>{if($("game").hidden||!$("modal").hidden||!$("hm").hidden||!$("hs").hidden)return;if(e.key==="Enter")press("ENTER");else if(e.key==="Backspace")press("BACK");else if(/^[a-zA-Z]$/.test(e.key))press(e.key.toUpperCase())});
+
+function newGame(){
+  const pool=[...new Set(WORDS)].filter(w=>w.length===N);
+  secret=pool[Math.floor(Math.random()*pool.length)];
+  rows=[];cur=Array(N).fill("");pos=0;over=false;dead=new Set();t0=Date.now();tEnd=0;
+  $("modal").hidden=true;$("res").hidden=true;$("kb").hidden=false;$("start").hidden=true;$("game").hidden=false;
+  render();tick();
+}
+function press(k){
+  if(over||busy)return;
+  if(k==="ENTER")return submit();
+  if(k==="BACK"){if(cur[pos])cur[pos]="";else if(pos>0){pos--;cur[pos]=""}}
+  else{cur[pos]=k;if(pos<N-1)pos++}
+  render();
+}
+let busy=false,warned=false,lastErr="";const KNOWN=new Set(WORDS),cache=new Map();
+async function isNoun(g){
+  if(KNOWN.has(g))return true;
+  if(cache.has(g))return cache.get(g);
+  const rep=(a,f,t)=>a.flatMap(w=>w.includes(f)?[w,w.split(f).join(t)]:[w]);
+  const vs=rep(rep(rep(rep([g],"AE","Ä"),"OE","Ö"),"UE","Ü"),"SS","ß").map(w=>w[0]+w.slice(1).toLowerCase());
+  const url="https://de.wiktionary.org/w/api.php?action=query&format=json&origin=*&prop=categories&cllimit=max&clcategories="+encodeURIComponent("Kategorie:Substantiv (Deutsch)")+"&titles="+encodeURIComponent(vs.join("|"));
+  const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{return await fetch(u,{signal:c.signal})}finally{clearTimeout(t)}};
+  const why=e=>e&&e.name==="AbortError"?"Zeitüberschreitung":e&&e.message==="Failed to fetch"||e&&e.name==="TypeError"?"Verbindung blockiert oder offline":(e&&e.message)||"Fehler";
+  // 1. Versuch: Wortart prüfen (bis zu zwei Anläufe)
+  for(let a=0;a<2;a++){
+    try{
+      const r=await get(url);if(!r.ok)throw new Error("HTTP "+r.status);
+      const d=await r.json();if(!d.query)throw new Error(d.error&&d.error.code?"API: "+d.error.code:"leere Antwort");
+      const ok=Object.values(d.query.pages||{}).some(p=>p.categories&&p.categories.length);
+      cache.set(g,ok);return ok;
+    }catch(e){lastErr=why(e)}
+  }
+  // 2. Versuch (Notlösung): nur prüfen, ob es im Wörterbuch einen Eintrag gibt
+  try{
+    let miss=0;
+    for(const v of vs){const r=await get("https://de.wiktionary.org/api/rest_v1/page/summary/"+encodeURIComponent(v));if(r.ok){cache.set(g,true);return true}if(r.status===404)miss++;else throw new Error("HTTP "+r.status)}
+    if(miss===vs.length){cache.set(g,false);return false}
+  }catch(e){const w=why(e);if(w!==lastErr)lastErr=w+" / "+lastErr}
+  return null;
+}
+async function submit(){
+  if(busy)return;
+  if(cur.includes(""))return toast("Bitte alle "+N+" Felder füllen");
+  busy=true;const ok=await isNoun(cur.join(""));busy=false;
+  if(ok===false)return toast("„"+cur.join("")+"“ ist kein bekanntes Substantiv");
+  if(ok===null&&!warned){warned=true;toast("Wörterbuch nicht erreichbar ("+lastErr+"), Wort nicht geprüft",4500)}
+  const g=cur.join(""),s=secret,m=Array(N).fill("a"),rem={};
+  for(let i=0;i<N;i++){if(g[i]===s[i])m[i]="c";else rem[s[i]]=(rem[s[i]]||0)+1}
+  for(let i=0;i<N;i++)if(m[i]==="a"&&rem[g[i]]>0){m[i]="p";rem[g[i]]--}
+  const ex=m.filter(x=>x==="c").length;
+  rows.push({g,m});cur=Array(N).fill("");pos=0;
+  if(ex===N){over=true;tEnd=Date.now();render();setTimeout(()=>end(true),500)}
+  else if(rows.length>=MAX){over=true;tEnd=Date.now();render();setTimeout(()=>end(false),500)}
+  else render();
+}
+function render(){
+  const b=$("board"),W=Math.min(innerWidth,480)-32,rh=b.clientHeight/MAX;
+  const pw=0,s=Math.max(18,Math.floor(Math.min(90,rh-6,(W-(N-1)*4)/N)));
+  b.style.setProperty("--s",s+"px");
+  let h="";
+  for(let i=0;i<MAX;i++){
+    const r=rows[i],pg='<div class="pegs" style="min-width:'+pw+'px">';
+    if(r){let p="";for(let j=0;j<N;j++)p+='<span class="p '+(j<r.ex?"b":j<r.ex+r.wh?"w":"")+'"></span>';
+      h+='<div class="row done"><div class="tiles">'+[...r.g].map((c,i)=>'<div class="t m-'+r.m[i]+'">'+c+'</div>').join("")+'</div>'+pg+p+'</div></div>'}
+    else if(i===rows.length&&!over)h+='<div class="row"><div class="tiles">'+cur.map((c,k)=>'<div class="t'+(k===pos?" act":"")+'" data-i="'+k+'">'+c+'</div>').join("")+'</div>'+pg+'</div></div>';
+    else h+='<div class="row fut"><div class="tiles">'+'<div class="t"></div>'.repeat(N)+'</div>'+pg+'</div></div>';
+  }
+  b.innerHTML=h;
+  b.querySelectorAll(".t[data-i]").forEach(t=>t.onclick=()=>{pos=+t.dataset.i;render()});
+  const used=rows.length;
+  $("cnt").textContent=Math.min(used+(over?0:1),MAX)+"/"+MAX;
+  $("bars").innerHTML=Array.from({length:MAX},(_,i)=>'<span class="bar'+(i<used?" f":i===used&&!over?" c":"")+'"></span>').join("");
+  $("sub").textContent=N+" Buchstaben";
+  const st={},gp={};
+  rows.forEach(r=>[...r.g].forEach((c,i)=>{const v=r.m[i];if(v==="c"){(gp[c]=gp[c]||new Set()).add(i);st[c]="c"}else if(v==="p"){if(st[c]!=="c")st[c]="p"}else if(!st[c])st[c]="a"}));
+  document.querySelectorAll("#kb .k[data-l]").forEach(b=>{const l=b.dataset.l,v=st[l],multi=v==="c"&&secret.split(l).length-1>gp[l].size;b.className="k"+(v?" s-"+(multi?"m":v):"")});
+  save();
+}
+// Laufende Runde sichern, damit sie nach einem Neuladen der Seite (z. B. durch iOS) weitergespielt werden kann
+function save(){if(!secret)return;if(over||$("game").hidden){ls.set("wq-st","");return}
+  ls.set("wq-st",JSON.stringify({N,MAX,secret,rows,cur,pos,t0,hb:Date.now()}))}
+function fm1(ms){const q=Math.floor(Math.max(0,+ms||0)/100),t=Math.floor(q/10);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")+"."+q%10}
+function fmt(ms){const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}
+function tick(){$("clock").textContent=fmt((tEnd||Date.now())-t0)}
+setInterval(()=>{if(!$("game").hidden){tick();save()}},1000);
+let tt;function toast(m,ms){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),ms||1600)}
+// Highscores (lokal im Browser, je Wortlänge eine Liste mit 20 Plätzen)
+const HS_N=20;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function hsLoad(){try{const o=JSON.parse(ls.get("wq-hs")||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}}
+function hsAdd(n,e){const o=hsLoad(),a=Array.isArray(o[n])?o[n]:[];let i=a.findIndex(x=>e.r<x.r||(e.r===x.r&&e.t<x.t));if(i<0)i=a.length;if(i>=HS_N)return 0;a.splice(i,0,e);a.length=Math.min(a.length,HS_N);o[n]=a;ls.set("wq-hs",JSON.stringify(o));return i+1}
+function fd(d){const x=new Date(+d);return isNaN(x)?"–":x.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})}
+function hsTable(n,hl,sm){const a=(Array.isArray(hsLoad()[n])?hsLoad()[n]:[]).slice(0,HS_N);
+  if(!a.length)return'<div class="hse">Noch keine Einträge</div>';
+  const fs=n<=5?14:n===6?13:n===7?12:11.5,wd=e=>String(e.w||"").replace(/[^A-Z]/g,"");
+  return'<div class="hst'+(sm?" sm":"")+'"><table class="hs" style="font-size:'+fs+'px"><thead><tr><th>Platz</th><th>Runde</th><th>Spielzeit</th><th>Wort</th><th>Datum</th></tr></thead><tbody>'+a.map((e,i)=>'<tr class="'+(i===hl?"hl ":"")+(i<3?"tp":"")+'"><td>'+(i+1)+'</td><td>'+(+e.r||0)+(+e.m?"/"+(+e.m):"")+'</td><td>'+fm1(e.t)+'</td>'+(wd(e)?'<td class="wd" data-n="'+n+'" data-i="'+i+'">'+wd(e)+'</td>':'<td>–</td>')+'<td>'+fd(e.d)+'</td></tr>').join("")+'</tbody></table></div>'}
+// Spielverlauf: Wort in der Tabelle gedrückt halten
+let hpT=0,hpEl=null;
+function hpHide(){clearTimeout(hpT);if(hpEl){hpEl.remove();hpEl=null}}
+function hpShow(td){
+  const e=((hsLoad()[+td.dataset.n]||[])[+td.dataset.i]);if(!e)return;
+  let rs=[];
+  if(Array.isArray(e.h))e.h.forEach(x=>{const [g,m]=String(x).split(":");if(/^[A-Z]+$/.test(g||"")&&/^[cpa]+$/.test(m||"")&&g.length===m.length)rs.push([g,m])});
+  if(!rs.length){const w=String(e.w||"").replace(/[^A-Z]/g,"");if(!w)return;rs=[[w,"c".repeat(w.length)]]}
+  const r=td.getBoundingClientRect(),L=rs[0][0].length,room=r.left-6-8-18;
+  const sz=Math.max(14,Math.min(28,Math.floor((room-(L-1)*2)/L))),W=L*sz+(L-1)*2+18,H=rs.length*sz+(rs.length-1)*3+18;
+  const d=document.createElement("div");d.className="hp";d.style.cssText="--s:"+sz+"px;left:"+Math.max(6,r.left-6-W)+"px;top:"+Math.max(56,Math.min(innerHeight-H-8,r.top+r.height/2-H/2))+"px";
+  d.innerHTML=rs.map(([g,m])=>'<div class="hr">'+[...g].map((c,i)=>'<div class="t m-'+m[i]+'">'+c+'</div>').join("")+'</div>').join("");
+  document.body.appendChild(d);hpEl=d}
+document.addEventListener("pointerdown",e=>{const td=e.target.closest&&e.target.closest("td.wd");hpHide();if(td)hpT=setTimeout(()=>hpShow(td),350)});
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,hpHide));
+document.addEventListener("scroll",hpHide,true);
+document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("td.wd"))e.preventDefault()});
+let hsRs=false,hsCur=4;
+function hsFoot(n,ask){const has=Array.isArray(hsLoad()[n])&&hsLoad()[n].length>0;
+  if(!hsRs||!has)return"";
+  if(!ask)return'<div class="hsf"><button class="hsx0" id="hsrst">Diese Liste zurücksetzen</button></div>';
+  return'<div class="hsf hsq"><p>Die Liste „Highscore '+n+' Buchstaben“ wirklich komplett löschen? Das lässt sich nicht rückgängig machen. Die anderen Listen bleiben erhalten.</p><div class="hsb2"><button class="main ghost" id="hsno">Abbrechen</button><button class="main dng" id="hsyes">Ja, zurücksetzen</button></div></div>'}
+function openHs(n,rs){
+  if(rs!==undefined)hsRs=!!rs;hsCur=n;
+  $("hst").textContent="Highscore "+n+" Buchstaben";
+  $("hsn").innerHTML=[3,4,5,6,7,8].map(k=>'<button class="len'+(k===n?" on":"")+'" data-n="'+k+'">'+k+'</button>').join("");
+  $("hsbody").innerHTML=hsTable(n,-1,false)+(Array.isArray(hsLoad()[n])&&hsLoad()[n].length?'<div class="hint">Wort gedrückt halten: Spielverlauf ansehen</div>':'')+hsFoot(n,false);$("hs").hidden=false}
+$("hsn").onclick=e=>{const b=e.target.closest("[data-n]");if(b)openHs(+b.dataset.n)};
+$("hsb").onclick=()=>openHs(N,false);
+$("hs0").onclick=()=>openHs(N,true);
+$("hsbody").onclick=e=>{const id=e.target.id;
+  if(id==="hsrst")$("hsbody").querySelector(".hsf").outerHTML=hsFoot(hsCur,true);
+  else if(id==="hsno")openHs(hsCur);
+  else if(id==="hsyes"){const o=hsLoad();delete o[hsCur];ls.set("wq-hs",JSON.stringify(o));openHs(hsCur);toast("Liste „"+hsCur+" Buchstaben“ zurückgesetzt",2200)}};
+$("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
+function fireworks(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+  c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30";c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
+  const x=c.getContext("2d");x.scale(dpr,dpr);
+  const cols=["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
+  function burst(){const cx=W*(.2+Math.random()*.6),cy=H*(.1+Math.random()*.35),col=R(cols),n=48;
+    for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.2,v=70+Math.random()*140;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.8+Math.random()*.7,c:Math.random()<.75?col:R(cols)})}}
+  [0,450,900,1500,2100].forEach(d=>setTimeout(burst,d));
+  (function f(now){const dt=Math.min(.05,(now-last)/1000);last=now;x.clearRect(0,0,W,H);
+    ps.forEach(p=>{p.vx*=.985;p.vy=p.vy*.985+90*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt/p.d;if(p.l>0){x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.3,0,7);x.fill()}});
+    ps=ps.filter(p=>p.l>0);x.globalAlpha=1;
+    if(now-s0<4200||ps.length)requestAnimationFrame(f);else c.remove()})(s0);
+}
+function end(win){
+  const rank=win?hsAdd(N,{r:rows.length,m:MAX,t:tEnd-t0,w:secret,h:rows.map(r=>r.g+":"+r.m.join("")),d:Date.now()}):0;
+  $("card").innerHTML='<div class="grab"></div>'+(win?"<h2>Geschafft!</h2><p>Gelöst in "+rows.length+(rows.length===1?" Versuch":" Versuchen")+" · "+fm1(tEnd-t0)+"</p>":"<h2>Leider verloren</h2><p>Das gesuchte Wort war</p>")+'<div class="w">'+secret+'</div>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+'</div>'+hsTable(N,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="again">Neue Runde</button><button class="main ghost" id="chg">Einstellungen ändern</button><button class="main ghost" id="view">Spielbrett ansehen</button>';
+  $("res").innerHTML='<span>'+(win?"Gelöst":"Verloren")+'</span><b>'+secret+'</b><span>▲ Ergebnis</span>';$("res").hidden=false;$("kb").hidden=true;render();openSheet();
+  if(rank){const h=$("card").querySelector(".hl");if(h){const p=h.closest(".hst");p.scrollTop=Math.max(0,h.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-p.clientHeight/2+17)}fireworks()}
+  $("view").onclick=closeSheet;
+  $("again").onclick=newGame;
+  $("chg").onclick=()=>{$("modal").hidden=true;$("game").hidden=true;$("start").hidden=false;ls.set("wq-st","")};
+}
+function openSheet(){$("card").classList.remove("down");$("modal").hidden=false}
+function closeSheet(){const c=$("card");c.classList.add("down");setTimeout(()=>{$("modal").hidden=true;c.classList.remove("down")},240)}
+$("res").onclick=openSheet;
+$("modal").onclick=e=>{if(e.target.id==="modal")closeSheet()};
+let y0=0;
+$("res").addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});
+$("res").addEventListener("touchend",e=>{if(y0-e.changedTouches[0].clientY>25){e.preventDefault();openSheet()}});
+$("card").addEventListener("touchstart",e=>{y0=e.touches[0].clientY},{passive:true});
+$("card").addEventListener("touchend",e=>{if(e.changedTouches[0].clientY-y0>40)closeSheet()});
+$("help").onclick=()=>{$("hm").hidden=false};
+$("hm").onclick=e=>{if(e.target.id==="hm"||e.target.id==="hx")$("hm").hidden=true};
+addEventListener("resize",()=>{if(!$("game").hidden)render()});
+addEventListener("pagehide",save);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+// Nach einem Neuladen die laufende Runde wiederherstellen
+try{const s=JSON.parse(ls.get("wq-st")||"null");
+  if(s&&typeof s.secret==="string"&&s.N>=3&&s.N<=8&&s.secret.length===s.N&&Array.isArray(s.rows)&&Array.isArray(s.cur)&&s.cur.length===s.N&&s.MAX>=4&&s.MAX<=13&&s.rows.length<s.MAX){
+    N=s.N;MAX=s.MAX;secret=s.secret;rows=s.rows;cur=s.cur;pos=Math.min(Math.max(+s.pos||0,0),N-1);over=false;dead=new Set();
+    t0=s.t0+(Date.now()-s.hb);tEnd=0;
+    $("start").hidden=true;$("game").hidden=false;render();tick();toast("Runde wiederhergestellt")}
+}catch(e){ls.set("wq-st","")}
+</script>
+</body>
+</html>
