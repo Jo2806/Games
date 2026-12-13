@@ -59,5 +59,6 @@ Generator for Hashi (bridge) puzzles as a printable PDF: A4 landscape, two A5 pa
 - The number of pages is chosen per layout and difficulty. Optional solution pages are appended in the same layout, with an optional dashed cut line between the two A5 halves.
 - Every puzzle has exactly one solution: the generator only accepts a puzzle once a solver that draws only forced conclusions has fully solved it. Ambiguous spots are repaired by changing the planned bridges there. Difficulty is the share of one-step lookahead deductions per island.
 - The PDF is written directly in the browser (standard PDF fonts, no library, works offline once loaded). On the iPhone it is shared via the share sheet (print, save to Files).
+- Optional cover and back page (option "Cover und Rückseite"): title page with a half solved puzzle, a color band in a selectable color (presets or any custom color) and a freely chosen volume number ("Bandnummer"); the back page has a short description with the puzzle count, the rules and a small solved example.
 - Puzzle and page numbering continue from the last run.
 - Source: `hashi-src/` (generator `js/hashi-core.js`, PDF layout `src/pdf-layout.js`, page `src/template.html`). Build with `hashi-src/build.sh <version>`, which writes `hashi.html`.

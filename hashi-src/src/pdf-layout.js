@@ -8,6 +8,19 @@
   const X = x => f(x * K), Y = y => f((PH - y) * K);
 
   function esc(s) { return s.replace(/[\\()]/g, m => '\\' + m); }
+  // WinAnsi-Kodierung für Sonderzeichen außerhalb von Latin-1
+  const WIN = { '–': '\x96', '—': '\x97', '„': '\x84', '“': '\x93', '”': '\x94', '‘': '\x91', '’': '\x92', '•': '\x95', '€': '\x80' };
+  const enc = s => s.replace(/[–—„“”‘’•€]/g, c => WIN[c]);
+  const FCH=" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÄÖÜäöüß–—·„“”’•é×";
+  const FW={"F1":[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,667,778,722,556,556,556,611,556,1000,278,333,333,333,222,350,556,584],"F2":[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,722,778,722,556,611,611,611,556,1000,278,500,500,500,278,350,556,584],"F3":[250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541,722,722,722,444,500,500,500,500,1000,250,444,444,444,333,350,444,564],"F4":[250,333,555,500,500,1000,833,278,333,333,500,570,250,333,250,278,500,500,500,500,500,500,500,500,500,500,333,333,570,570,570,500,930,722,667,722,722,667,611,778,778,389,500,778,667,944,722,778,611,778,722,556,667,722,722,1000,722,722,667,333,278,333,581,500,333,500,556,444,556,444,333,500,556,278,333,556,278,833,556,500,556,556,444,389,333,556,500,722,500,500,444,394,220,394,520,722,778,722,500,500,556,556,500,1000,250,500,500,500,333,350,444,570]};
+  const FIDX = new Map([...FCH].map((c, i) => [c, i]));
+  // Textbreite in mm
+  function textW(font, size, s, cs = 0) {
+    let w = 0;
+    for (const c of s) { const i = FIDX.get(c); w += i === undefined ? 556 : FW[font][i]; }
+    return (w / 1000 * size + cs * s.length) / K;
+  }
+  function hexRgb(h) { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 
   class Page {
     constructor() { this.ops = []; }
@@ -34,12 +47,22 @@
         mode].join(' '));
     }
     // font: F1 Helvetica, F2 Helvetica-Bold, F3 Times-Roman; Größe in pt; Basislinie y in mm
-    text(font, size, x, y, s) { this.ops.push(`BT /${font} ${f(size)} Tf ${X(x)} ${Y(y)} Td (${esc(s)}) Tj ET`); }
+    text(font, size, x, y, s, cs = 0) {
+      this.ops.push(`BT /${font} ${f(size)} Tf ${f(cs)} Tc ${X(x)} ${Y(y)} Td (${esc(enc(s))}) Tj ET`);
+    }
+    textR(font, size, x, y, s, cs = 0) { this.text(font, size, x - textW(font, size, s, cs), y, s, cs); }
+    textC(font, size, x, y, s, cs = 0) { this.text(font, size, x - textW(font, size, s, cs) / 2, y, s, cs); }
+    rgbF(h) { this.ops.push(hexRgb(h).map(f).join(' ') + ' rg'); }
+    rgbS(h) { this.ops.push(hexRgb(h).map(f).join(' ') + ' RG'); }
+    save() { this.ops.push('q'); }
+    restore() { this.ops.push('Q'); }
+    clip(x, y, w, h) { this.ops.push(`${X(x)} ${Y(y + h)} ${f(w * K)} ${f(h * K)} re W n`); }
+    rotate(deg, cx, cy) {   // Drehung um (cx, cy) in mm, gegen den Uhrzeigersinn
+      const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), px = cx * K, py = (PH - cy) * K;
+      this.ops.push(`1 0 0 1 ${f(px)} ${f(py)} cm ${f(c)} ${f(s)} ${f(-s)} ${f(c)} 0 0 cm 1 0 0 1 ${f(-px)} ${f(-py)} cm`);
+    }
   }
 
-  // Ziffernbreiten (em): Helvetica/-Bold 0.556, Times 0.5
-  const digitW = { F1: 0.556, F2: 0.556, F3: 0.5 };
-  const textW = (font, size, s) => s.length * digitW[font] * size / K;   // nur für Ziffern
 
   function buildPdf(pages, title) {
     const objs = [];
@@ -49,13 +72,14 @@
       F1: add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),
       F2: add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'),
       F3: add('<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>'),
+      F4: add('<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>'),
     };
     const kids = [];
     for (const p of pages) {
       const content = p.ops.join('\n');
       const cid = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
       kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${f(PW * K)} ${f(PH * K)}] ` +
-        `/Resources << /Font << /F1 ${fonts.F1} 0 R /F2 ${fonts.F2} 0 R /F3 ${fonts.F3} 0 R >> >> /Contents ${cid} 0 R >>`));
+        `/Resources << /Font << /F1 ${fonts.F1} 0 R /F2 ${fonts.F2} 0 R /F3 ${fonts.F3} 0 R /F4 ${fonts.F4} 0 R >> >> /Contents ${cid} 0 R >>`));
     }
     objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
     objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
@@ -125,13 +149,13 @@
     }
   }
 
-  function drawPuzzle(pg, ox, slot, p, nr, solution) {
+  function drawPuzzle(pg, ox, slot, p, nr, solution, o = {}) {
     const { x, y, cell, fw, fh } = slot;
     const gx = ox + x + PAD * cell, gy = y + PAD * cell;
     const cx = i => gx + i * cell, cy = j => gy + j * cell;
     // Rahmen
     pg.stroke(0); pg.lw(0.3); pg.dash(0);
-    pg.rect(ox + x, y, fw, fh);
+    if (o.paper) { pg.fill(1); pg.rect(ox + x, y, fw, fh, 'B'); } else pg.rect(ox + x, y, fw, fh);
     // gepunktetes Hilfsraster durch die Inselmitten
     pg.stroke(0.45); pg.lw(0.16); pg.cap(1); pg.dash(0.01, 0.62);
     for (let i = 0; i < p.w; i++) pg.line(cx(i), cy(0), cx(i), cy(p.h - 1));
@@ -139,9 +163,10 @@
     pg.dash(0); pg.cap(0);
     const r = cell * 0.43;
     if (solution) {
-      pg.stroke(0); pg.lw(Math.max(0.25, cell * 0.045));
+      if (o.ink) pg.rgbS(o.ink); else pg.stroke(0);
+      pg.lw(Math.max(0.25, cell * (o.ink ? 0.07 : 0.045)));
       const off = cell * 0.13;
-      for (const [a, b, v] of p.solution) {
+      for (const [a, b, v] of (o.bridges || p.solution)) {
         const [x1, y1] = p.islands[a], [x2, y2] = p.islands[b];
         const h = y1 === y2;
         const ax = cx(x1) + (h ? r : 0), ay = cy(y1) + (h ? 0 : r), bx = cx(x2) - (h ? r : 0), by = cy(y2) - (h ? 0 : r);
@@ -159,6 +184,7 @@
       const s = String(n);
       pg.text('F1', fs, cx(ix) - textW('F1', fs, s) / 2, cy(iy) + 0.359 * fs / K, s);
     }
+    if (o.noLabel) return;
     // Raute + Nummer
     const ly = y + fh + 3.6;
     diamond(pg, ox + x + 0.6, ly - 0.55, 2.7, p.level);
@@ -177,13 +203,136 @@
     else pg.text('F3', fs, ox + A5W - M.side - textW('F3', fs, s), yb, s);
   }
 
-  // a5pages: [{layout, puzzles, nrs, pageNo, solution}]
+  // ------------------------------------------------------------ Umschlag
+  const NAVY = '#2b4566', NAVY_D = '#1c2c42', BG = '#dcdddf', DECO = '#c6c8cc';
+
+  function background(pg, ox) {
+    pg.rgbF(BG); pg.rect(ox, 0, A5W, PH, 'f');
+    pg.rgbS(DECO); pg.lw(0.25); pg.cap(1); pg.dash(0.01, 1.1);
+    for (let x = 4; x < A5W; x += 9) pg.line(ox + x, 0, ox + x, PH);
+    for (let y = 3; y < PH; y += 9) pg.line(ox, y, ox + A5W, y);
+    pg.dash(0); pg.cap(0);
+  }
+  function decoIsland(pg, x, y, r, n) {
+    pg.rgbS(DECO); pg.rgbF(BG); pg.lw(0.9); pg.circle(x, y, r, 'B');
+    pg.rgbF(DECO); pg.textC('F1', r * 2 * K * 0.8, x, y + r * 0.58, n);
+  }
+  function emblem(pg, cx, cy, r) {
+    pg.rgbF(NAVY); pg.circle(cx, cy, r, 'f');
+    const s = r * 0.42, ir = r * 0.17;
+    pg.stroke(1); pg.lw(r * 0.05);
+    pg.line(cx - s, cy - s, cx + s, cy - s); pg.line(cx - s, cy - s, cx - s, cy + s);
+    pg.line(cx + s - r * 0.06, cy - s, cx + s - r * 0.06, cy + s); pg.line(cx + s + r * 0.06, cy - s, cx + s + r * 0.06, cy + s);
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      pg.rgbF(NAVY); pg.stroke(1); pg.circle(cx + dx * s, cy + dy * s, ir, 'B');
+    }
+  }
+  function starburst(pg, cx, cy, r, color) {
+    const pts = [];
+    for (let i = 0; i < 28; i++) {
+      const a = i / 28 * 2 * Math.PI, rr = i % 2 ? r * 0.86 : r;
+      pts.push([cx + Math.cos(a) * rr * 1.25, cy + Math.sin(a) * rr]);
+    }
+    pg.rgbF(color); pg.rgbS(NAVY_D); pg.lw(0.2); pg.poly(pts, 'B');
+  }
+  function wrap(font, size, text, maxW) {
+    const lines = []; let cur = '';
+    for (const w of text.split(' ')) {
+      const t = cur ? cur + ' ' + w : w;
+      if (textW(font, size, t) > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function drawCover(pg, ox, c) {
+    pg.save(); pg.clip(ox, 0, A5W, PH);
+    background(pg, ox);
+    decoIsland(pg, ox + 140, 92, 11, '3'); decoIsland(pg, ox + 143, 140, 9, '4');
+    decoIsland(pg, ox + 14, 160, 9, '2'); decoIsland(pg, ox + 118, 20, 8, '1');
+    pg.rgbF(NAVY); pg.rect(ox, 0, 6, PH, 'f');
+    pg.rgbF(NAVY_D); pg.text('F4', 24, ox + 15, 24, 'Rätselheft');
+    pg.rgbF(NAVY); pg.text('F2', 52, ox + 14, 46, 'HASHI', 3);
+    pg.rgbF(NAVY_D); pg.text('F1', 10.5, ox + 15.5, 54.5, 'Brückenrätsel für Kopf und Bleistift');
+    // Rätsel, halb gelöst, leicht gedreht
+    if (c.puzzle) {
+      const p = c.puzzle, cx = ox + 76, cy = 113;
+      pg.save(); pg.rotate(3, cx, cy);
+      const size = 98, cell = size / (p.w - 1 + 2 * PAD);
+      const part = p.solution.filter((_, i) => (i * 7) % 10 < 6);
+      drawPuzzle(pg, 0, { x: cx - size / 2, y: cy - size / 2, cell, fw: size, fh: size }, p, 0, true,
+        { paper: true, ink: NAVY, bridges: part, noLabel: true });
+      pg.restore();
+    }
+    // Stern
+    pg.save(); pg.rotate(12, ox + 32, 70);
+    starburst(pg, ox + 32, 70, 13, c.color);
+    pg.rgbF(NAVY_D);
+    const st = c.badge || ['Mit', 'Lösungen'];
+    st.forEach((t, i) => pg.textC('F2', 9, ox + 32, 70 - (st.length - 1) * 1.9 + i * 3.8 + 1.1, t));
+    pg.restore();
+    // Farbband unten
+    pg.rgbF(c.color); pg.rect(ox + 6, 176, A5W - 6, 22, 'f');
+    emblem(pg, ox + 25, 182, 15);
+    pg.rgbF(NAVY_D);
+    const num = String(c.band || '');
+    if (num) {
+      const nw = textW('F2', 40, num);
+      pg.textR('F2', 40, ox + A5W - 9, 194.5, num);
+      pg.textR('F1', 8, ox + A5W - 12 - nw, 194, c.levels || '');
+      pg.textR('F1', 8, ox + A5W - 12 - nw, 189.5, 'Band');
+    } else pg.textR('F1', 9, ox + A5W - 9, 194, c.levels || '');
+    pg.restore();
+  }
+
+  function drawBack(pg, ox, c) {
+    pg.save(); pg.clip(ox, 0, A5W, PH);
+    background(pg, ox);
+    pg.rgbF(NAVY); pg.rect(ox + A5W - 6, 0, 6, PH, 'f');
+    pg.rgbF(NAVY); pg.circle(ox + 30, 26, 104, 'f');
+    pg.fill(1);
+    pg.text('F2', 20, ox + 14, 30, 'HASHI', 1.5);
+    const txt = [
+      'Das Brückenrätsel ist schnell gelernt und lässt einen so bald nicht wieder los.',
+      'Verbinde die Inseln mit waagerechten und senkrechten Brücken, bis alle zu einem einzigen Netz zusammenhängen. Die Zahl auf jeder Insel verrät, wie viele Brücken dort enden.',
+      `Dieses Heft enthält ${c.count} Rätsel${c.levels ? ' (' + c.levels + ')' : ''}. Jedes hat genau eine Lösung, die sich allein durch Nachdenken finden lässt.`,
+    ];
+    let y = 40;
+    for (const para of txt) {
+      for (const l of wrap('F1', 10.5, para, 104)) { pg.text('F1', 10.5, ox + 14, y, l); y += 5.1; }
+      y += 2.4;
+    }
+    // Spielregeln mit Beispiel
+    const px = ox + 12, py = 134, pw = A5W - 30, ph = 38;
+    pg.fill(1); pg.stroke(0); pg.lw(0.3); pg.rect(px, py, pw, ph, 'B');
+    pg.rgbF(NAVY_D); pg.text('F2', 10, px + 5, py + 7.5, 'So wird gespielt');
+    const rules = ['Brücken verlaufen nur waagerecht oder senkrecht.', 'Zwischen zwei Inseln liegen höchstens zwei Brücken.',
+      'Brücken kreuzen sich nicht.', 'Am Ende hängen alle Inseln zusammen.'];
+    rules.forEach((r, i) => { pg.text('F1', 7.6, px + 5, py + 14 + i * 5.4, '•  ' + r); });
+    if (c.example) {
+      const p = c.example, size = 31, cell = size / (p.w - 1 + 2 * PAD);
+      drawPuzzle(pg, 0, { x: px + pw - size - 3.5, y: py + 3.5, cell, fw: size, fh: size }, p, 0, true, { noLabel: true });
+    }
+    pg.rgbF(c.color); pg.rect(ox, 182, A5W - 6, 16, 'f');
+    pg.rgbF(NAVY_D);
+    pg.text('F2', 10, ox + 12, 191.8, c.band ? `Band ${c.band}` : 'Hashi');
+    pg.textR('F1', 8.5, ox + A5W - 12, 191.6, 'Rätsel für logisches Denken');
+    pg.restore();
+  }
+
+  // a5pages: [{layout, puzzles, nrs, pageNo, solution}] oder {type: 'cover'|'back'|'blank', ...}
+  function drawAny(pg, side, page) {
+    if (!page || page.type === 'blank') return;
+    if (page.type === 'cover') drawCover(pg, side * A5W, page);
+    else if (page.type === 'back') drawBack(pg, side * A5W, page);
+    else drawA5(pg, side, page);
+  }
   function render(a5pages, opts = {}) {
     const pages = [];
     for (let i = 0; i < a5pages.length; i += 2) {
       const pg = new Page();
-      drawA5(pg, 0, a5pages[i]);
-      if (a5pages[i + 1]) drawA5(pg, 1, a5pages[i + 1]);
+      drawAny(pg, 0, a5pages[i]);
+      drawAny(pg, 1, a5pages[i + 1]);
       if (opts.cutLine !== false) {
         pg.stroke(0.75); pg.lw(0.15); pg.dash(2, 2);
         pg.line(A5W, 4, A5W, PH - 4); pg.dash(0);
