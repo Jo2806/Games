@@ -19,6 +19,7 @@ Guess a German noun.
 - Guesses are checked against the German Wiktionary (noun category). Words from the built-in list of about 700 common nouns are accepted without a lookup. If the dictionary cannot be reached, the guess is accepted and a hint is shown.
 - Highscores are stored locally in the browser (`localStorage`), one list of 20 places per word length. Ranking: fewer rounds first, then shorter time, then the older entry. Press and hold a word in the table to see the guess history.
 - A running round is saved and restored after a reload.
+- Tap the clock in the top right to switch between the running time and a clock symbol. The timer keeps running and the choice is remembered.
 
 ## schiffe.html
 
@@ -28,11 +29,13 @@ Battleship Solitaire: find the hidden fleet from the ship counts at the row and 
 - Puzzles are generated with a solution counter so that they are uniquely solvable whenever possible. Three difficulty levels control the number of given pieces.
 - Tap cycles a cell through water, single ship, middle piece, the four end pieces and empty. Drag paints the selected piece.
 - Undo, hint and check are available.
+- Highscores are stored locally in the browser (`localStorage`): a single list of 20 places, ranked by time. Columns: place, fleet (ship length, superscript = number of ships), field size, time, date. Tapping the field size shows the solved board in small.
+- Tap the clock in the top bar to switch between the running time and a clock symbol. The timer keeps running and the choice is remembered.
 
 ## Versioning and diagnostics
 
 - The version (`vYYYY-MM-DD.N`) is shown at the bottom right of each start screen and is defined by the `APP_VER` constant in the script.
-- Tap the title five times quickly to toggle a hidden diagnostics overlay with viewport and safe-area values. It was added to debug layout differences of iOS home screen web apps.
+- Tap the title (start screen) or, in Schiffe versenken, the empty area of the top bar five times quickly to toggle a hidden diagnostics overlay with viewport and safe-area values. It was added to debug layout differences of iOS home screen web apps.
 
 ## Deployment
 
