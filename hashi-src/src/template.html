@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hashi Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b1c1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hashi">
+<link rel="apple-touch-icon" id="icon" href="">
+<link rel="icon" id="fav" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--bp);background:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+[hidden]{display:none!important}
+#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:12px 20px 60px}
+#start h1{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:4px 0 2px;text-align:center}
+#start h1 span{color:var(--gold)}
+.sub{color:var(--dim);margin:0 0 14px;font-size:14px;text-align:center}
+.lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:14px 0 8px}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 10px}
+.tr{display:grid;grid-template-columns:102px repeat(3,minmax(0,1fr));align-items:center;gap:6px;min-height:58px;border-top:1px solid var(--line)}
+.tr.hd{min-height:34px;border-top:0}
+.tr.hd span{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--dim)}
+.lay{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.15;white-space:nowrap}
+.lay small{display:block;color:var(--dim);font:500 11px "Geist Mono",monospace;margin-top:2px}
+.pg{flex:none;width:22px;height:30px;border:1.5px solid var(--dim);border-radius:3px;display:grid;gap:2px;padding:2px}
+.pg i{border:1px solid var(--dim);border-radius:1px}
+.pg.k{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}
+.pg.m{grid-template-rows:1fr 1fr}.pg.m i{width:70%}.pg.m i:last-child{justify-self:end}
+.stp{display:flex;align-items:center;justify-content:center;gap:2px}
+.stp button{width:25px;height:30px;border-radius:9px;background:var(--tile);border:1px solid var(--line);font-size:17px;line-height:1;padding:0}
+.stp button:disabled{opacity:.3}
+.stp b{min-width:20px;text-align:center;font:500 16px "Geist Mono",monospace;color:var(--dim)}
+.stp b.nz{color:var(--gold)}
+.dm{width:11px;height:11px;flex:none}
+#sum{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0;min-height:18px}
+.tgl{display:flex;align-items:center;gap:12px;height:46px;font-size:15px;color:var(--tx);padding:0;background:transparent;border:0;width:100%;text-align:left}
+.sw{position:relative;width:52px;height:30px;border-radius:999px;background:var(--tile);border:1px solid var(--line);flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.2s}
+.tgl.on .sw{background:var(--gold-d);border-color:var(--gold)}
+.tgl.on .sw::after{left:25px;background:var(--gold)}
+.st{display:flex;align-items:center;justify-content:space-between;height:46px;font-size:15px}
+.st .stp button{width:42px;height:32px;border-radius:10px;font-size:18px;background:var(--panel)}
+.st .stp b{min-width:46px;color:var(--gold)}
+.main{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin-top:14px}
+.main:disabled{opacity:.4}
+.main.ghost{background:var(--panel);border:1px solid var(--line);color:var(--tx)}
+#prog{margin-top:14px}
+.bar{height:8px;border-radius:99px;background:var(--tile);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .15s}
+#ptx{margin-top:8px;text-align:center;color:var(--dim);font:500 13px "Geist Mono",monospace}
+#res{margin-top:6px}
+#res .row{display:flex;gap:8px}
+#res .row .main{flex:1}
+.hint{margin-top:10px;text-align:center;color:var(--dim);font-size:12px;line-height:1.45}
+#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--bp) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none;user-select:none}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<section id="start">
+  <div id="ver"></div>
+  <h1>Hashi <span>Generator</span></h1>
+  <p class="sub">Brückenrätsel als A4-PDF, je zwei A5-Seiten nebeneinander.</p>
+  <div class="lbl">Seiten je Layout und Schwierigkeit</div>
+  <div class="tbl" id="tbl"></div>
+  <div id="sum"></div>
+  <div class="lbl">Optionen</div>
+  <button class="tgl" id="osol" role="switch"><span class="sw"></span>Lösungsseiten anhängen</button>
+  <button class="tgl" id="ocut" role="switch"><span class="sw"></span>Schnittlinie in der Mitte</button>
+  <div class="st"><span>Erste Seitenzahl</span><div class="stp" id="opg"></div></div>
+  <div class="st"><span>Erste Rätselnummer</span><div class="stp" id="onr"></div></div>
+  <button class="main" id="go">PDF erzeugen</button>
+  <div id="prog" hidden><div class="bar"><i id="pbar"></i></div><div id="ptx"></div></div>
+  <div id="res" hidden>
+    <div class="row"><button class="main" id="shr">Teilen / Drucken</button><button class="main ghost" id="opn">Öffnen</button></div>
+    <p class="hint" id="rinfo"></p>
+  </div>
+  <p class="hint">Jedes Rätsel hat genau eine Lösung. Das wird beim Erzeugen mit einem Löser geprüft, der nur zwingende Schlüsse zieht.</p>
+</section>
+<div id="toast"></div>
+<script>
+/*__CORE__*/
+</script>
+<script>
+/*__PDF__*/
+</script>
+<script>
+const APP_VER="__VERSION__";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
+fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+// App-Icon (Home-Bildschirm und Tab), zur Laufzeit gezeichnet
+try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
+  x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
+  x.strokeStyle="#cdbf9c";x.lineWidth=4;x.beginPath();x.moveTo(62,62);x.lineTo(118,62);x.moveTo(62,62);x.lineTo(62,118);
+  x.moveTo(113,62);x.lineTo(113,118);x.moveTo(123,62);x.lineTo(123,118);x.stroke();
+  const isl=(a,b,n)=>{x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=4;x.beginPath();x.arc(a,b,17,0,7);x.fill();x.stroke();
+    x.fillStyle="#ece8df";x.font="600 20px -apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,a,b+1)};
+  isl(62,62,"2");isl(118,62,"3");isl(62,118,"1");isl(118,118,"2");
+  $("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
+
+const LAYS=[["klein","6 klein","8×8","k"],["mittel","2 mittel","12×12","m"],["gross","1 groß","16×22","g"]];
+const LVS=[["leicht","Leicht"],["mittel","Mittel"],["schwer","Schwer"]];
+const DM={leicht:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  mittel:'<svg class="dm" viewBox="0 0 12 12"><path d="M1 6L11 6L6 11Z" fill="currentColor"/><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  schwer:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/></svg>'};
+const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1};
+let cfg;try{cfg=Object.assign({},DEF,JSON.parse(ls.get("hashi.cfg")||"{}"))}catch(e){cfg=Object.assign({},DEF)}
+const save=()=>ls.set("hashi.cfg",JSON.stringify(cfg));
+const MAXP=30;
+
+function stepper(el,get,set,min,max){
+  el.innerHTML='<button aria-label="weniger">−</button><b></b><button aria-label="mehr">+</button>';
+  const [m,b,p]=[el.children[0],el.children[1],el.children[2]];
+  const upd=()=>{const v=get();b.textContent=v;b.classList.toggle("nz",v>0);m.disabled=v<=min;p.disabled=v>=max};
+  let t=null;const rep=(d)=>{const v=Math.min(max,Math.max(min,get()+d));set(v);upd();summary()};
+  for(const [btn,d] of [[m,-1],[p,1]]){
+    btn.addEventListener("click",()=>rep(d));
+  }
+  upd();return upd;
+}
+function buildTable(){
+  const t=$("tbl");let h='<div class="tr hd"><span></span>'+LVS.map(([k,n])=>`<span>${DM[k]}${n}</span>`).join("")+"</div>";
+  for(const [k,n,s,c] of LAYS){
+    const ic=c==="k"?"<i></i>".repeat(6):c==="m"?"<i></i><i></i>":"<i></i>";
+    h+=`<div class="tr"><div class="lay"><span class="pg ${c}">${ic}</span><div>${n}<small>${s}</small></div></div>`+
+      LVS.map(([l])=>`<div class="stp" data-k="${k}.${l}"></div>`).join("")+"</div>";
+  }
+  t.innerHTML=h;
+  t.querySelectorAll(".stp").forEach(el=>{const key=el.dataset.k;
+    stepper(el,()=>cfg.pages[key]||0,v=>{cfg.pages[key]=v;save()},0,MAXP)});
+}
+function plan(){
+  const out=[];
+  for(const [k] of LAYS)for(const [l] of LVS){const n=cfg.pages[k+"."+l]||0;for(let i=0;i<n;i++)out.push({layout:k,level:l})}
+  return out;
+}
+function summary(){
+  const p=plan();const nP=p.length,nR=p.reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
+  const tot=cfg.sol?nP*2:nP,sheets=Math.ceil(tot/2);
+  $("sum").textContent=nP?`${nP} Seite${nP>1?"n":""} · ${nR} Rätsel · ${sheets} A4-Blatt${sheets>1?"/Blätter":""}${cfg.sol?" mit Lösungen":""}`.replace("Blatt/Blätter","Blätter"):"Noch keine Seiten gewählt";
+  $("go").disabled=!nP;
+}
+function toggle(id,key){const el=$(id);const upd=()=>{el.classList.toggle("on",!!cfg[key]);el.setAttribute("aria-checked",!!cfg[key])};
+  el.addEventListener("click",()=>{cfg[key]=!cfg[key];save();upd();summary()});upd()}
+buildTable();toggle("osol","sol");toggle("ocut","cut");
+stepper($("opg"),()=>cfg.pg,v=>{cfg.pg=v;save()},1,999);
+stepper($("onr"),()=>cfg.nr,v=>{cfg.nr=v;save()},1,9999);
+summary();
+
+let toastT;function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
+const seed=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){return Math.floor(Math.random()*4294967296)}};
+const tick=()=>new Promise(r=>setTimeout(r,0));
+let pdfFile=null,pdfUrl=null,busy=false;
+
+$("go").addEventListener("click",async()=>{
+  if(busy)return;busy=true;$("go").disabled=true;$("res").hidden=true;$("prog").hidden=false;
+  const p=plan(),total=p.reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
+  let done=0,nr=cfg.nr,pageNo=cfg.pg;const a5=[];const t0=Date.now();
+  const prog=()=>{$("pbar").style.width=(100*done/total)+"%";$("ptx").textContent=`Rätsel ${Math.min(done+1,total)} von ${total} …`};
+  try{
+    for(const pg of p){
+      const L=HashiPDF.LAYOUTS[pg.layout],pz=[],nrs=[];
+      for(let i=0;i<L.perPage;i++){
+        prog();await tick();
+        let puzzle=null;
+        for(let tries=0;tries<6&&!puzzle;tries++){try{puzzle=HashiCore.generate(L.w,L.h,pg.level,seed())}catch(e){}}
+        if(!puzzle)throw new Error("Ein Rätsel konnte nicht erzeugt werden. Bitte noch einmal versuchen.");
+        pz.push(puzzle);nrs.push(nr++);done++;
+      }
+      a5.push({layout:pg.layout,puzzles:pz,nrs,pageNo:pageNo++});
+    }
+    const all=cfg.sol?a5.concat(a5.map(x=>({...x,solution:true,pageNo:pageNo++}))):a5;
+    $("ptx").textContent="PDF wird erstellt …";await tick();
+    const bytes=HashiPDF.render(all,{cutLine:cfg.cut,title:"Hashi"});
+    const d=new Date(),stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const name=`Hashi_${stamp}_Nr${cfg.nr}-${nr-1}.pdf`;
+    if(pdfUrl)URL.revokeObjectURL(pdfUrl);
+    const blob=new Blob([bytes],{type:"application/pdf"});
+    pdfFile=new File([blob],name,{type:"application/pdf"});pdfUrl=URL.createObjectURL(blob);
+    $("pbar").style.width="100%";
+    $("rinfo").textContent=`${name} · ${Math.ceil(all.length/2)} A4-Blätter · ${((Date.now()-t0)/1000).toFixed(1)} s`;
+    $("prog").hidden=true;$("res").hidden=false;
+    // Nächster Lauf setzt die Nummerierung fort
+    cfg.nr=nr;cfg.pg=pageNo;save();
+    $("opg").querySelector("b").textContent=cfg.pg;$("onr").querySelector("b").textContent=cfg.nr;
+  }catch(e){$("prog").hidden=true;toast(e.message||String(e))}
+  busy=false;$("go").disabled=false;summary();
+});
+$("shr").addEventListener("click",async()=>{
+  if(!pdfFile)return;
+  try{if(navigator.canShare&&navigator.canShare({files:[pdfFile]})){await navigator.share({files:[pdfFile],title:pdfFile.name});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=pdfUrl;a.download=pdfFile.name;document.body.appendChild(a);a.click();a.remove();
+});
+$("opn").addEventListener("click",()=>{if(!pdfUrl)return;const w=window.open(pdfUrl,"_blank");if(!w)location.href=pdfUrl});
+</script>
+</body>
+</html>

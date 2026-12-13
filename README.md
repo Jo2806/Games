@@ -1,12 +1,13 @@
 # Games
 
-Two small single-file web games for iPhone (plain HTML, CSS and JavaScript, no build step, no server).
+Small single-file web apps for iPhone (plain HTML, CSS and JavaScript, no build step, no server).
 They are meant to be installed as home screen web apps via Safari (Share, then "Add to Home Screen").
 
 Live (GitHub Pages):
 
 - Wordle: https://jo2806.github.io/Games/wordle.html
 - Schiffe versenken (Battleship Solitaire): https://jo2806.github.io/Games/schiffe.html
+- Hashi Generator (printable bridge puzzles): https://jo2806.github.io/Games/hashi.html
 
 The user interface is in German. Umlauts are typed as AE, OE, UE and the sharp s as SS.
 
@@ -49,3 +50,14 @@ Battleship Solitaire: find the hidden fleet from the ship counts at the row and 
 ## Deployment
 
 GitHub Pages serves the repository root from the `main` branch. All data stays on the device; there is no backend.
+
+## hashi.html
+
+Generator for Hashi (bridge) puzzles as a printable PDF: A4 landscape, two A5 pages side by side.
+
+- Page layouts as in the print templates: 6 small puzzles (8x8), 2 medium puzzles staggered (12x12) or 1 large puzzle (16x22). Each puzzle has a frame, a dotted helper grid through the island centers and its number with a difficulty diamond below (empty = easy, half filled = medium, filled = hard). The page number sits large at the outer bottom corner.
+- The number of pages is chosen per layout and difficulty. Optional solution pages are appended in the same layout, with an optional dashed cut line between the two A5 halves.
+- Every puzzle has exactly one solution: the generator only accepts a puzzle once a solver that draws only forced conclusions has fully solved it. Ambiguous spots are repaired by changing the planned bridges there. Difficulty is the share of one-step lookahead deductions per island.
+- The PDF is written directly in the browser (standard PDF fonts, no library, works offline once loaded). On the iPhone it is shared via the share sheet (print, save to Files).
+- Puzzle and page numbering continue from the last run.
+- Source: `hashi-src/` (generator `js/hashi-core.js`, PDF layout `src/pdf-layout.js`, page `src/template.html`). Build with `hashi-src/build.sh <version>`, which writes `hashi.html`.
