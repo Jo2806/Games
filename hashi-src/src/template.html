@@ -142,14 +142,14 @@ try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getC
 
 const LAYS=[["klein","6 klein","","k"],["mittel","2 mittel","","m"],["duo","2 gemischt","","d"],["gross","1 groß","","g"]];
 // Rastergrößen hängen vom Perforationsstreifen ab (gleiche Rasterweite für alle Rätsel)
-const sizeLabel=k=>{const z=HashiPDF.sizesFor(k,perfMM());const u=[...new Set(z.map(([w,h])=>w+"×"+h))];return u.join("+")};
+const sizeLabel=k=>{const z=HashiPDF.sizesFor(k);const u=[...new Set(z.map(([w,h])=>(w-1)+"×"+(h-1)))];return u.join("+")};
 const LVS=[["leicht","Leicht"],["mittel","Mittel"],["schwer","Schwer"]];
 const DM={leicht:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   mittel:'<svg class="dm" viewBox="0 0 12 12"><path d="M1 6L11 6L6 11Z" fill="currentColor"/><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   schwer:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/></svg>'};
 const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single",perf:false,perfw:10};
 const MODES=[["single","Einzelblätter","einseitig, schneiden"],["duplex","Booklet","beidseitig drucken"],["manual","Booklet","ohne Duplex"]];
-const MHINT={single:"Nur Vorderseiten: jede Seite ist eine rechte Seite mit Seitenzahl rechts unten und Bund links. Je zwei Seiten pro A4-Blatt, in der Mitte schneiden.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
+const MHINT={single:"Nur Vorderseiten, jede Seite mit Seitenzahl rechts unten und Bund links. Den Blattstapel in der Mitte schneiden und den rechten A5-Stapel unter den linken legen, dann stimmt die Reihenfolge. Die Rückseite umgedreht hinten anlegen.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
 const COLS=[["#e6ef3a","Gelb"],["#f2a33a","Orange"],["#d9453b","Rot"],["#e05a9c","Pink"],["#9b6fd1","Lila"],["#4a90d9","Blau"],["#3fb8b0","Türkis"]];
 let cfg;try{cfg=Object.assign({},DEF,JSON.parse(ls.get("hashi.cfg")||"{}"))}catch(e){cfg=Object.assign({},DEF)}
 const perfMM=()=>cfg.perf?cfg.perfw:0;
@@ -241,7 +241,7 @@ $("go").addEventListener("click",async()=>{
       for(let i=0;i<L.perPage;i++){
         prog();await tick();
         let puzzle=null;
-        for(let tries=0;tries<6&&!puzzle;tries++){try{const [gw,gh]=HashiPDF.sizesFor(pg.layout,perfMM())[i];puzzle=HashiCore.generate(gw,gh,pg.level,seed())}catch(e){}}
+        for(let tries=0;tries<6&&!puzzle;tries++){try{const [gw,gh]=HashiPDF.sizesFor(pg.layout)[i];puzzle=HashiCore.generate(gw,gh,pg.level,seed())}catch(e){}}
         if(!puzzle)throw new Error("Ein Rätsel konnte nicht erzeugt werden. Bitte noch einmal versuchen.");
         pz.push(puzzle);nrs.push(nr++);done++;
       }
@@ -256,11 +256,14 @@ $("go").addEventListener("click",async()=>{
       const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
       // Innenseite Cover = Info-Seite, Innenseite Rückseite bleibt leer (keine Rätsel auf Umschlag-Rückseiten)
       const info={type:"info",color:cfg.color,band:cfg.band,rows:[]};
-      if(cfg.mode==="single"){all=[cov,info,...all,back]}
+      if(cfg.mode==="single"){all=[cov,info,...all];if((all.length+1)%2)all.push({type:"tips",color:cfg.color});all.push(back)}
       else{all=[cov,info,...all,{type:"blank"}];while((all.length+1)%4)all.push({type:"blank"});all.push(back)}
     }else if(cfg.mode!=="single"){while(all.length%4)all.push({type:"blank"})}
+    else if(all.length%2)all.push({type:"tips",color:cfg.color});
     // Booklet: Seitenzahlen = Seiten im Heft (Cover = Seite 1, ohne Zahl)
     if(cfg.mode!=="single")all=all.map((x,i)=>x.puzzles?{...x,pageNo:i+1}:x);
+    // Lösungsseiten: Nummer der zugehörigen Rätselseite merken
+    all.forEach(s=>{if(s.solution){const q=all.find(x=>x.puzzles&&!x.solution&&x.nrs[0]===s.nrs[0]);s.ref=q?q.pageNo:null}});
     const info=all.find(x=>x.type==="info");
     if(info){
       const dd=new Date(),pad=n=>String(n).padStart(2,"0");

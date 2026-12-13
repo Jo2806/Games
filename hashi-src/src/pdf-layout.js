@@ -100,17 +100,18 @@
   }
 
   // ------------------------------------------------------------ Layout
+  // Rastergrößen wie in den Heftvorlagen (Rasterpunkte; Felder = Punkte - 1)
   const LAYOUTS = {
-    klein: { perPage: 6, name: '6 klein' },
-    mittel: { perPage: 2, name: '2 mittel' },
-    duo: { perPage: 2, name: '2 gemischt' },
-    gross: { perPage: 1, name: '1 groß' },
+    klein: { perPage: 6, name: '6 klein', sizes: Array(6).fill([7, 7]) },
+    mittel: { perPage: 2, name: '2 mittel', sizes: [[12, 12], [12, 12]] },
+    duo: { perPage: 2, name: '2 gemischt', sizes: [[9, 9], [14, 14]] },
+    gross: { perPage: 1, name: '1 groß', sizes: [[16, 22]] },
   };
-  const M = { side: 9, top: 11, bottom: 22 };   // Seitenränder A5 in mm
-  const LABEL = 7;                               // Platz für Raute + Nummer unter dem Rahmen
+  const M = { side: 8, top: 5, bottom: 12 };   // Seitenränder A5 in mm
+  const LABEL = 5.5;                             // Platz für Raute + Nummer unter dem Rahmen
+  const GAP = 2;                                 // Mindestabstand zwischen Rätseln
   const PAD = 0.72;                              // Rahmenabstand in Rasterweiten
-  const CELL = 6.5;                              // einheitliche Rasterweite aller Rätsel in mm
-  // Perforationsstreifen an der Blattmitte: Breite in mm (0 = aus)
+  // Perforationsstreifen am Bund: Breite in mm (0 = aus)
   let perfOn = 0;
   // Einzelblätter: jede Seite ist eine rechte Seite (nur Vorderseiten), Bund links
   let allRecto = false;
@@ -118,28 +119,22 @@
 
   const AH = PH - M.top - M.bottom;
   const awOf = perf => A5W - 2 * M.side - (+perf || 0);
-  const fit = mm => Math.floor(mm / CELL - 2 * PAD) + 1;       // Rasterpunkte, die in mm passen
-  const ext = n => CELL * (n - 1 + 2 * PAD);                   // Rahmengröße für n Rasterpunkte
+  const span = n => n - 1 + 2 * PAD;                           // Rahmengröße in Rasterweiten
 
-  // Rastergrößen [w, h] je Rätsel eines Layouts, bei gleicher Rasterweite
-  function sizesFor(layout, perf) {
-    const aw = awOf(perf);
-    if (layout === 'klein') {
-      const w = fit((aw - 7) / 2), h = fit((AH - 3 * LABEL - 8) / 3);
-      return Array(6).fill([w, h]);
-    }
-    if (layout === 'mittel') {
-      const h = fit((AH - 2 * LABEL - 5) / 2), w = Math.min(h + 1, fit(aw * 0.8));
-      return [[w, h], [w, h]];
-    }
-    if (layout === 'duo') {
-      const avail = AH - 2 * LABEL - 5;
-      const sh = fit(avail * 0.38), sw = Math.min(sh + 1, fit(aw * 0.55));
-      const bh = fit(avail - ext(sh)), bw = Math.min(bh + 1, fit(aw * 0.82));
-      return [[sw, sh], [bw, bh]];
-    }
-    return [[fit(aw), fit(AH - LABEL)]];
+  // Einheitliche Rasterweite: so groß, dass jedes Layout mit seinen Rastergrößen noch luftig passt
+  function cellFor(perf) {
+    const aw = awOf(perf), z = k => LAYOUTS[k].sizes;
+    const [kw, kh] = z('klein')[0], [mw, mh] = z('mittel')[0], [sw, sh] = z('duo')[0], [bw, bh] = z('duo')[1], [gw, gh] = z('gross')[0];
+    return Math.min(
+      (aw - 3 * GAP) / (2 * span(kw)), (AH - 3 * LABEL - 2 * GAP) / (3 * span(kh)),
+      aw / span(mw) * 0.85, (AH - 2 * LABEL - GAP) / (2 * span(mh)),
+      aw / span(bw) * 0.9, (AH - 2 * LABEL - GAP) / (span(sh) + span(bh)),
+      aw / span(gw), (AH - LABEL) / span(gh));
   }
+  let CELL = cellFor(0);
+  const ext = n => CELL * span(n);
+
+  function sizesFor(layout) { return LAYOUTS[layout].sizes; }
 
   // Rahmen-Positionen (mm, relativ zur A5-Seite) je Layout
   function slots(layout, side, sizes, perf) {
@@ -148,15 +143,15 @@
     const fr = ([w, h]) => ({ cell: CELL, fw: ext(w), fh: ext(h) });
     const res = [];
     if (layout === 'klein') {
-      const gapY = 4, f = fr(sizes[0]);
-      const gapX = (aw - 2 * f.fw) / 3;
-      const rowH = (ah - 3 * LABEL - 2 * gapY) / 3;
+      const f = fr(sizes[0]);
+      const gapX = (aw - 2 * f.fw) / 3, gapY = (ah - 3 * (f.fh + LABEL)) / 2;
       for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++)
-        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: M.top + r * (rowH + LABEL + gapY) + (rowH - f.fh) / 2, ...f });
+        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: M.top + r * (f.fh + LABEL + gapY), ...f });
     } else if (layout === 'mittel' || layout === 'duo') {
       // wie im Heft versetzt: linke Seite oben links/unten rechts, rechte Seite gespiegelt
       const a = fr(sizes[0]), b = fr(sizes[1]);
-      const ta = side === 0 ? x0 : x0 + aw - a.fw, tb = side === 0 ? x0 + aw - b.fw : x0;
+      const inset = Math.min(6, (aw - Math.max(a.fw, b.fw)) / 2);
+      const ta = side === 0 ? x0 + inset : x0 + aw - inset - a.fw, tb = side === 0 ? x0 + aw - inset - b.fw : x0 + inset;
       res.push({ x: ta, y: M.top, ...a });
       res.push({ x: tb, y: M.top + ah - LABEL - b.fh, ...b });
     } else {
@@ -225,10 +220,15 @@
     const ox = side * A5W, ps = recto(side) ? 1 : 0;
     const sl = slots(page.layout, ps, page.puzzles.map(p => [p.w, p.h]), perfOn);
     page.puzzles.forEach((p, i) => drawPuzzle(pg, ox, sl[i], p, page.nrs[i], page.solution));
+    // Lösungsseite: Verweis auf die zugehörige Rätselseite, unten mittig
+    if (page.solution && page.ref != null) {
+      const cx = ox + M.side + (ps === 1 ? perfOn : 0) + awOf(perfOn) / 2;
+      pg.fill(0.35); pg.textC('F1', 8.5, cx, PH - 8, `Lösungen zu Seite ${page.ref}`); pg.fill(0);
+    }
     // Seitenzahl außen unten
     if (page.pageNo == null) return;
-    const s = String(page.pageNo), fs = 24;
-    const yb = PH - 10;
+    const s = String(page.pageNo), fs = 20;
+    const yb = PH - 6.5;
     if (ps === 0) pg.text('F3', fs, ox + M.side, yb, s);
     else pg.text('F3', fs, ox + A5W - M.side - textW('F3', fs, s), yb, s);
   }
@@ -342,6 +342,7 @@
     if (page.type === 'cover') drawCover(pg, side * A5W, page);
     else if (page.type === 'back') drawBack(pg, side * A5W, page);
     else if (page.type === 'info') drawInfo(pg, side, page);
+    else if (page.type === 'tips') drawTips(pg, side, page);
     else drawA5(pg, side, page);
   }
   // Ausschießen. mode: 'single' = Einzelblätter (Seiten der Reihe nach, mittig schneiden),
@@ -349,8 +350,13 @@
   // (erst alle Vorderseiten, dann alle Rückseiten). a5pages muss bei Booklets ein Vielfaches von 4 sein.
   function impose(a5pages, mode) {
     if (mode === 'single') {
-      const sheets = [];
-      for (let i = 0; i < a5pages.length; i += 2) sheets.push([a5pages[i], a5pages[i + 1]]);
+      // Schnittstapel: Blattstapel mittig schneiden, dann den rechten A5-Stapel unter den linken legen.
+      // Blatt i trägt links Seite i und rechts Seite S + i.
+      // Bei ungerader Seitenzahl kommt die leere Hälfte ganz nach oben (Blatt 1 links),
+      // damit die Rückseite das allerletzte A5-Blatt im Stapel ist.
+      const P = a5pages.length % 2 ? [{ type: 'blank' }].concat(a5pages) : a5pages;
+      const S = P.length / 2, sheets = [];
+      for (let i = 0; i < S; i++) sheets.push([P[i], P[S + i]]);
       return sheets;
     }
     const N = a5pages.length, fronts = [], backs = [];
@@ -387,9 +393,37 @@
     pg.rgbF('#9ba1aa'); pg.text('F1', 7, x, PH - 16, c.footer || '');
   }
 
+  // Tipps-Seite: gleicht bei Einzelblättern eine ungerade Seitenzahl aus
+  function drawTips(pg, side, c) {
+    const x = side * A5W + M.side + (recto(side) ? perfOn : 0) + 4, w = awOf(perfOn) - 8;
+    pg.rgbF(c.color); pg.rect(x, 24, 18, 2.2, 'f');
+    pg.rgbF(C.ink); pg.text('F2', 22, x, 40, 'Lösungstipps');
+    pg.rgbF(C.ink2); pg.text('F1', 10, x, 47, 'Wie man ein Hashi Schritt für Schritt knackt');
+    const tips = [
+      ['Volle Inseln', 'Eine 8 in der Mitte, eine 6 am Rand und eine 4 in der Ecke brauchen zu jedem Nachbarn zwei Brücken. Damit fängt man am besten an.'],
+      ['Fast volle Inseln', 'Eine 7 in der Mitte, eine 5 am Rand und eine 3 in der Ecke haben zu jedem Nachbarn mindestens eine Brücke.'],
+      ['Nur ein Nachbar', 'Erreicht eine Insel nur noch eine einzige andere Insel, gehen alle ihre Brücken dorthin.'],
+      ['Keine Inselgruppen', 'Zwei Einsen dürfen nicht miteinander verbunden werden, und zwei Zweien nicht doppelt. Sonst entsteht ein abgeschlossenes Teilnetz.'],
+      ['Kreuzungen sperren', 'Jede gezogene Brücke versperrt alle Wege, die sie kreuzt. Oft bleibt einer Insel danach nur noch eine Richtung.'],
+      ['Zusammenhang', 'Am Ende hängt alles zusammen. Gibt es für ein Teilnetz nur noch einen Weg nach draußen, muss dort eine Brücke liegen.'],
+      ['Abhaken', 'Ist eine Insel fertig, hilft ein kleiner Haken daneben. So sieht man sofort, wo noch etwas fehlt.']];
+    let y = 62;
+    tips.forEach(([h, t], i) => {
+      pg.rgbS('#c9ccd1'); pg.lw(0.2); pg.line(x, y - 5, x + w, y - 5);
+      pg.rgbF(c.color); pg.text('F2', 9, x, y, String(i + 1));
+      pg.rgbF(C.ink); pg.text('F2', 9, x + 7, y, h);
+      y += 4.6;
+      pg.rgbF(C.ink2);
+      for (const l of wrap('F1', 8.3, t, w - 7)) { pg.text('F1', 8.3, x + 7, y, l); y += 4.1; }
+      y += 5.5;
+    });
+    pg.rgbS('#c9ccd1'); pg.lw(0.2); pg.line(x, y - 5, x + w, y - 5);
+  }
+
   function render(a5pages, opts = {}) {
     const mode = opts.mode || 'single';
     perfOn = +opts.perf || 0;
+    CELL = cellFor(perfOn);
     allRecto = mode === 'single';
     const pages = [];
     for (const [l, r] of impose(a5pages, mode)) {
@@ -406,8 +440,10 @@
       if (perfOn) {
         // Perforations-/Schnittlinie am Bund jeder Seite
         pg.stroke(0.55); pg.lw(0.3); pg.cap(1); pg.dash(0.01, 1.4);
-        const px = sd => sd * A5W + (recto(sd) ? perfOn : A5W - perfOn);
-        for (const [pp, sd] of [[l, 0], [r, 1]]) if (pp && pp.type !== 'blank') pg.line(px(sd), 0, px(sd), PH);
+        // Bund: rechte Seiten links, linke Seiten rechts. Die Rückseite wird bei Einzelblättern
+        // umgedreht hinten angelegt, ihr Bund liegt daher rechts.
+        const px = (sd, pp) => sd * A5W + (recto(sd) && !(allRecto && pp.type === 'back') ? perfOn : A5W - perfOn);
+        for (const [pp, sd] of [[l, 0], [r, 1]]) if (pp && pp.type !== 'blank') pg.line(px(sd, pp), 0, px(sd, pp), PH);
         pg.dash(0); pg.cap(0);
       }
       pages.push(pg);
@@ -415,7 +451,7 @@
     return buildPdf(pages, opts.title || 'Hashi');
   }
 
-  const api = { render, impose, LAYOUTS, slots, sizesFor, CELL };
+  const api = { render, impose, LAYOUTS, slots, sizesFor, cellFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HashiPDF = api;
 })(typeof self !== 'undefined' ? self : this);
