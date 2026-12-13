@@ -53,8 +53,9 @@
   }
 
   // ------------------------------------------------------------ Propagation
-  // Lokale Regeln: Summen, Kreuzungen, zwei Inseln dürfen sich nicht gegenseitig absättigen.
-  function localProp(m, lo, hi) {
+  // Lokale Regeln: Summen, Kreuzungen. Mit iso zusätzlich: zwei Inseln dürfen sich nicht
+  // gegenseitig absättigen (z. B. zwei Einsen nicht verbinden).
+  function localProp(m, lo, hi, iso = true) {
     const { n, E, inc, cross, need, ea, eb } = m;
     let changed = true;
     while (changed) {
@@ -83,7 +84,7 @@
             if (hi[f] > 0) { if (lo[f] > 0) return false; hi[f] = 0; changed = true; }
           }
         }
-        if (n > 2 && hi[e] > lo[e] && hi[e] === need[ea[e]] && hi[e] === need[eb[e]]) {
+        if (iso && n > 2 && hi[e] > lo[e] && hi[e] === need[ea[e]] && hi[e] === need[eb[e]]) {
           hi[e]--; changed = true;
         }
       }
@@ -125,7 +126,10 @@
     return true;
   }
 
-  function propagate(m, lo, hi) { return localProp(m, lo, hi) && globalOK(m, lo, hi); }
+  // Stufe 1: nur Zählen + Kreuzungen. Stufe 2: zusätzlich Teilnetz-Schlüsse (Isolation, Zusammenhang).
+  function propagate(m, lo, hi, tier = 2) {
+    return tier < 2 ? localProp(m, lo, hi, false) : localProp(m, lo, hi, true) && globalOK(m, lo, hi);
+  }
 
   // Stufe 2: Einen Schritt vorausdenken (Isolations- und Verbindungs-Schlüsse).
   function lookahead(m, lo, hi, stats) {
@@ -180,12 +184,13 @@
     return { count: aborted ? -1 : count, solution: first, nodes };
   }
 
-  // Logisches Lösen: Stufe 1 = lokale Regeln, Stufe 2 = einen Schritt vorausdenken.
+  // Logisches Lösen mit gestuften Techniken:
+  // 1 = Zählen und Kreuzungen, 2 = + Teilnetz-Schlüsse, 3 = + einen Schritt vorausdenken.
   // Alle Schlüsse sind zwingend: ist danach alles entschieden, ist die Lösung eindeutig.
-  function logicSolve(m) {
+  function logicSolve(m, tier = 3) {
     const { lo, hi } = initDomains(m);
-    if (!propagate(m, lo, hi)) return { ok: false };
-    if (isSolved(lo, hi)) return { ok: true, solved: true, steps: 0, lo, hi };
+    if (!propagate(m, lo, hi, tier)) return { ok: false };
+    if (isSolved(lo, hi) || tier < 3) return { ok: true, solved: isSolved(lo, hi), steps: 0, lo, hi };
     const stats = { steps: 0 };
     if (!lookahead(m, lo, hi, stats)) return { ok: false };
     return { ok: true, solved: isSolved(lo, hi), steps: stats.steps, lo, hi };
@@ -247,10 +252,12 @@
   }
 
   // Schwierigkeit = Anteil der Vorausdenk-Schritte je Insel (0 = nur einfache Abzählregeln)
+  // tier = nötige Technikstufe (siehe logicSolve). Ein Rätsel gilt nur dann als mittel/schwer,
+  // wenn es mit der Stufe darunter NICHT lösbar ist. schwer braucht zusätzlich spürbar viel Vorausdenken.
   const LEVELS = {
-    leicht: { min: 0, max: 0.02, dbl: 0.30, loops: 0.10 },
-    mittel: { min: 0.02, max: 0.08, dbl: 0.38, loops: 0.22 },
-    schwer: { min: 0.08, max: 99, dbl: 0.45, loops: 0.35 },
+    leicht: { tier: 1, min: 0, dbl: 0.30, loops: 0.10 },
+    mittel: { tier: 2, min: 0, open: 0.12, dbl: 0.38, loops: 0.22 },
+    schwer: { tier: 3, min: 0.03, open: 0.12, dbl: 0.45, loops: 0.35 },
   };
   const DENSITY = 0.30;
 
@@ -298,11 +305,16 @@
         for (let e = 0; e < m.E; e++) if (sol[e]) { need[m.ea[e]] += sol[e]; need[m.eb[e]] += sol[e]; }
         if (need.some(d => d === 0)) break;
         m.need = need;
-        const res = logicSolve(m);
+        const res = logicSolve(m, cfg.tier);
         if (!res.ok) break;  // sollte nicht vorkommen
         if (res.solved) {
           const ratio = res.steps / m.n;
-          if (ratio < cfg.min || ratio > cfg.max) break;
+          if (ratio < cfg.min) break;
+          if (cfg.tier > 1) {   // zu leicht für diese Stufe? Nach Stufe darunter muss genug offen bleiben.
+            const low = logicSolve(m, cfg.tier - 1);
+            let open = 0; for (let e = 0; e < m.E; e++) if (low.lo[e] !== low.hi[e]) open++;
+            if (low.solved || open < cfg.open * m.E) break;
+          }
           const islands = P.map((p, i) => [p[0], p[1], need[i]]);
           const solution = [];
           for (let e = 0; e < m.E; e++) if (sol[e] > 0) solution.push([m.ea[e], m.eb[e], sol[e]]);
