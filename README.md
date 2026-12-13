@@ -55,10 +55,11 @@ GitHub Pages serves the repository root from the `main` branch. All data stays o
 
 Generator for Hashi (bridge) puzzles as a printable PDF: A4 landscape, two A5 pages side by side.
 
-- Page layouts as in the print templates: 6 small puzzles (8x8), 2 medium puzzles staggered (12x12) or 1 large puzzle (16x22). Each puzzle has a frame, a dotted helper grid through the island centers and its number with a difficulty diamond below (empty = easy, half filled = medium, filled = hard). The page number sits large at the outer bottom corner.
+- Page layouts as in the print templates: 6 small puzzles (8x8), 2 medium puzzles staggered (12x12), 2 mixed puzzles (a small 9x10 at the top and a large 14x14 below, staggered diagonally) or 1 large puzzle (16x22). Each puzzle has a frame, a dotted helper grid through the island centers and its number with a difficulty diamond below (empty = easy, half filled = medium, filled = hard). The page number sits large at the outer bottom corner.
 - The number of pages is chosen per layout and difficulty. Optional solution pages are appended in the same layout, with an optional dashed cut line between the two A5 halves.
 - Every puzzle has exactly one solution: the generator only accepts a puzzle once a solver that draws only forced conclusions has fully solved it. Ambiguous spots are repaired by changing the planned bridges there. Difficulty is the share of one-step lookahead deductions per island.
 - The PDF is written directly in the browser (standard PDF fonts, no library, works offline once loaded). On the iPhone it is shared via the share sheet (print, save to Files).
 - Optional cover and back page (option "Cover und Rückseite"): title page with a half solved puzzle, a color band in a selectable color (presets or any custom color) and a freely chosen volume number ("Bandnummer"); the back page has a short description with the puzzle count, the rules and a small solved example.
-- Puzzle and page numbering continue from the last run.
+- Print modes: single sheets (pages in order, two per sheet, cut in the middle), booklet for duplex printing (short edge, fold and staple; pages padded to a multiple of 4, page numbers are the booklet page numbers, the cover counts as page 1) and booklet without duplex (all front sides first, then all back sides).
+- First page number and first puzzle number are picked in spin fields (a wheel on the iPhone) and always start at 01 (the first page number only in single sheet mode).
 - Source: `hashi-src/` (generator `js/hashi-core.js`, PDF layout `src/pdf-layout.js`, page `src/template.html`). Build with `hashi-src/build.sh <version>`, which writes `hashi.html`.

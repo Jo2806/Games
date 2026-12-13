@@ -100,6 +100,7 @@
   const LAYOUTS = {
     klein: { perPage: 6, w: 8, h: 8, name: '6 kleine' },
     mittel: { perPage: 2, w: 12, h: 12, name: '2 mittlere' },
+    duo: { perPage: 2, w: 9, h: 10, sizes: [[9, 10], [14, 14]], name: '1 klein + 1 groß' },
     gross: { perPage: 1, w: 16, h: 22, name: '1 großes' },
   };
   const M = { side: 9, top: 11, bottom: 22 };   // Seitenränder A5 in mm
@@ -107,7 +108,7 @@
   const PAD = 0.72;                              // Rahmenabstand in Rasterweiten
 
   // Rahmen-Positionen (mm, relativ zur A5-Seite) je Layout
-  function slots(layout, side, w, h) {
+  function slots(layout, side, w, h, w2, h2) {
     const aw = A5W - 2 * M.side, ah = PH - M.top - M.bottom;
     const frame = (fw, fh) => {
       const cell = Math.min(fw / (w - 1 + 2 * PAD), fh / (h - 1 + 2 * PAD));
@@ -130,6 +131,20 @@
       const xs = side === 0 ? [left, right] : [right, left];
       res.push({ x: xs[0], y: M.top, ...fr });
       res.push({ x: xs[1], y: M.top + fh + LABEL + gapY + (fh - fr.fh), ...fr });
+    } else if (layout === 'duo') {
+      // wie Heftseiten 31/89: kleines Rätsel oben, großes darunter, diagonal versetzt
+      const gapY = 5, avail = ah - 2 * LABEL - gapY;
+      const sH = avail * 0.34;
+      const s = frame(aw * 0.5, sH);
+      const big = (() => {
+        const fh = avail - s.fh, fw = aw * 0.8;
+        const cell = Math.min(fw / (w2 - 1 + 2 * PAD), fh / (h2 - 1 + 2 * PAD));
+        return { cell, fw: cell * (w2 - 1 + 2 * PAD), fh: cell * (h2 - 1 + 2 * PAD) };
+      })();
+      const top = side === 0 ? M.side : M.side + aw - s.fw;
+      const bot = side === 0 ? M.side + aw - big.fw : M.side;
+      res.push({ x: top, y: M.top, ...s });
+      res.push({ x: bot, y: M.top + ah - LABEL - big.fh, ...big });
     } else {
       const fr = frame(aw, ah - LABEL);
       res.push({ x: M.side + (aw - fr.fw) / 2, y: M.top + (ah - LABEL - fr.fh) / 2, ...fr });
@@ -194,9 +209,11 @@
 
   function drawA5(pg, side, page) {
     const ox = side * A5W;
-    const sl = slots(page.layout, side, page.puzzles[0].w, page.puzzles[0].h);
+    const q = page.puzzles[page.puzzles.length - 1];
+    const sl = slots(page.layout, side, page.puzzles[0].w, page.puzzles[0].h, q.w, q.h);
     page.puzzles.forEach((p, i) => drawPuzzle(pg, ox, sl[i], p, page.nrs[i], page.solution));
     // Seitenzahl außen unten
+    if (page.pageNo == null) return;
     const s = String(page.pageNo), fs = 24;
     const yb = PH - 10;
     if (side === 0) pg.text('F3', fs, ox + M.side, yb, s);
@@ -327,22 +344,46 @@
     else if (page.type === 'back') drawBack(pg, side * A5W, page);
     else drawA5(pg, side, page);
   }
+  // Ausschießen. mode: 'single' = Einzelblätter (Seiten der Reihe nach, mittig schneiden),
+  // 'duplex' = Booklet für beidseitigen Druck (kurze Kante), 'manual' = Booklet ohne Duplex
+  // (erst alle Vorderseiten, dann alle Rückseiten). a5pages muss bei Booklets ein Vielfaches von 4 sein.
+  function impose(a5pages, mode) {
+    if (mode === 'single') {
+      const sheets = [];
+      for (let i = 0; i < a5pages.length; i += 2) sheets.push([a5pages[i], a5pages[i + 1]]);
+      return sheets;
+    }
+    const N = a5pages.length, fronts = [], backs = [];
+    for (let i = 0; i < N / 4; i++) {
+      fronts.push([a5pages[N - 1 - 2 * i], a5pages[2 * i]]);
+      backs.push([a5pages[2 * i + 1], a5pages[N - 2 - 2 * i]]);
+    }
+    if (mode === 'manual') return fronts.concat(backs);
+    const out = [];
+    fronts.forEach((f, i) => out.push(f, backs[i]));
+    return out;
+  }
+
   function render(a5pages, opts = {}) {
+    const mode = opts.mode || 'single';
     const pages = [];
-    for (let i = 0; i < a5pages.length; i += 2) {
+    for (const [l, r] of impose(a5pages, mode)) {
       const pg = new Page();
-      drawAny(pg, 0, a5pages[i]);
-      drawAny(pg, 1, a5pages[i + 1]);
-      if (opts.cutLine !== false) {
-        pg.stroke(0.75); pg.lw(0.15); pg.dash(2, 2);
-        pg.line(A5W, 4, A5W, PH - 4); pg.dash(0);
+      drawAny(pg, 0, l);
+      drawAny(pg, 1, r);
+      pg.stroke(0.75); pg.lw(0.15);
+      if (mode === 'single') {
+        if (opts.cutLine !== false) { pg.dash(2, 2); pg.line(A5W, 4, A5W, PH - 4); pg.dash(0); }
+      } else if (opts.cutLine !== false) {
+        // Falzmarken oben und unten
+        pg.line(A5W, 0, A5W, 4); pg.line(A5W, PH - 4, A5W, PH);
       }
       pages.push(pg);
     }
     return buildPdf(pages, opts.title || 'Hashi');
   }
 
-  const api = { render, LAYOUTS, slots };
+  const api = { render, impose, LAYOUTS, slots };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HashiPDF = api;
 })(typeof self !== 'undefined' ? self : this);
