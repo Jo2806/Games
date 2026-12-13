@@ -37,8 +37,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:0 16px 10px}
 .bar{display:flex;align-items:center;justify-content:space-between;height:52px;flex:none}
 .bar div{display:flex;gap:8px}
-.ib{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:18px}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:18px;padding:0;display:flex;align-items:center;justify-content:center}
 #tm{font:500 15px "Geist Mono",monospace;color:var(--gold)}
+.bar{position:relative}
+#tm.bump{animation:bump .7s ease-out}
+@keyframes bump{0%{transform:scale(1)}18%{transform:scale(1.14);color:#e08a6a;border-color:#e08a6a}100%{transform:scale(1)}}
+#pen{position:absolute;right:6px;top:44px;z-index:5;pointer-events:none;opacity:0;font:600 13px "Geist Mono",monospace;color:#e8a283;background:#2a2220;border:1px solid #7a4d3c;border-radius:999px;padding:3px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#pen.on{animation:pen 1.7s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes pen{0%{opacity:0;transform:translateY(-14px) scale(.6)}14%{opacity:1;transform:translateY(0) scale(1.12)}26%{transform:translateY(0) scale(1)}70%{opacity:1;transform:translateY(6px) scale(1)}100%{opacity:0;transform:translateY(16px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){#tm.bump{animation:none}#pen.on{animation:penr 1.4s linear forwards}@keyframes penr{0%,80%{opacity:1}100%{opacity:0}}}
 #tm.ib{width:auto;min-width:80px;padding:0 10px;display:flex;align-items:center;justify-content:center}
 #top,#mid{display:flex}
 #top i,#rh{width:24px;flex:none}
@@ -53,6 +60,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .c.err{box-shadow:inset 0 0 0 2px #b5544c}
 .c u{display:block;width:84%;height:84%;background:#cdbf9c;text-decoration:none}
 .c.gv u{background:#efe8d6}
+.c u.an{background:transparent;border:2px solid #cdbf9c;border-radius:26%;box-sizing:border-box;width:76%;height:76%}
 .c s{display:block;width:26%;height:26%;border-radius:50%;background:#6b7c8f}
 #fl{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 0;--sg:24px}
 .fw{display:flex;flex-direction:column;gap:12px}
@@ -67,14 +75,17 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .sp.f span{background:var(--gold)}
 #pal{display:flex;flex-direction:column;gap:6px;flex:none}
 .pr{display:flex;gap:5px}
-.pb{flex:1;min-width:0;height:54px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;color:var(--dim);padding:0}
-.pb b{display:flex;align-items:center;justify-content:center;height:22px;font-size:20px;color:var(--tx);font-weight:500;line-height:1}
+.pb{flex:1;min-width:0;height:54px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9.5px;color:var(--dim);padding:0}
+.pb b{display:flex;align-items:center;justify-content:center;height:24px;font-size:20px;color:var(--tx);font-weight:500;line-height:1}
 .pc{display:block;width:20px;height:20px;background:#cdbf9c}
 .pb.on{border-color:var(--gold);background:var(--gold-d)}
 .pb.on b{color:var(--gold)}
 .pb.on .pc{background:var(--gold)}
+.pc.an{background:transparent;border:2px solid #cdbf9c;border-radius:6px;box-sizing:border-box}
+.pb.on .pc.an{background:transparent;border-color:var(--gold)}
+.pb svg,.ib svg{display:block;flex:none}
 .pr.s .pb{height:44px;flex-direction:row;gap:8px;font-size:13px}
-.pr.s .pb b{height:auto;font-size:18px}
+.pr.s .pb b{height:24px;font-size:18px}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #mo,#hs,#sp{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:12}
@@ -139,25 +150,25 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <button class="main ghost" id="hs0">Bestenliste</button>
 </section>
 <div id="app" hidden>
-  <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen">‹</button><button class="ib" id="mn" aria-label="Menü">⚙</button><button class="ib" id="hp" aria-label="Hilfe">?</button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
+  <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
   <div id="top"><i></i><div id="ch"></div></div>
   <div id="mid"><div id="rh"></div><div id="g"></div></div>
   <div id="fl"></div>
   <div id="pal">
     <div class="pr">
-      <button class="pb" data-t="1" aria-label="Wasser"><b>≈</b>Wasser</button>
-      <button class="pb" data-t="2" aria-label="Einzelschiff"><b><i class="pc" style="border-radius:50%"></i></b>1er</button>
+      <button class="pb" data-t="1" aria-label="Wasser"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5q2.25-3 4.5 0t4.5 0t4.5 0t4.5 0"/><path d="M3 15.5q2.25-3 4.5 0t4.5 0t4.5 0t4.5 0"/></svg></b>Wasser</button>
+      <button class="pb" data-t="8" aria-label="Beliebige Form"><b><i class="pc an"></i></b>Schiff</button>
       <button class="pb" data-t="3" aria-label="Mittelstück"><b><i class="pc"></i></b>Mitte</button>
       <button class="pb" data-t="4" aria-label="Ende oben rund"><b><i class="pc" style="border-radius:50% 50% 0 0"></i></b>Ende</button>
       <button class="pb" data-t="5" aria-label="Ende rechts rund"><b><i class="pc" style="border-radius:0 50% 50% 0"></i></b>Ende</button>
       <button class="pb" data-t="6" aria-label="Ende unten rund"><b><i class="pc" style="border-radius:0 0 50% 50%"></i></b>Ende</button>
       <button class="pb" data-t="7" aria-label="Ende links rund"><b><i class="pc" style="border-radius:50% 0 0 50%"></i></b>Ende</button>
-      <button class="pb" data-t="0" aria-label="Löschen"><b>⌫</b>Löschen</button>
+      <button class="pb" data-t="0" aria-label="Löschen"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9l-6-6.5z"/><path d="M13 9.8l4.4 4.4M17.4 9.8L13 14.2"/></svg></b>Löschen</button>
     </div>
     <div class="pr s">
-      <button class="pb" id="un"><b>↶</b>Zurück</button>
-      <button class="pb" id="hi"><b>✦</b>Tipp</button>
-      <button class="pb" id="ck"><b>✓</b>Prüfen</button>
+      <button class="pb" id="un"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></b>Zurück</button>
+      <button class="pb" id="hi"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></b>Tipp</button>
+      <button class="pb" id="ck"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></b>Prüfen</button>
     </div>
   </div>
 </div>
@@ -166,7 +177,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2>Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div id="hsbody"></div></div></div>
 <div id="sp" hidden><div class="spb" id="spb"></div></div>
 <script>
-const APP_VER="2026-12-13.4";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-13.5";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -182,6 +193,7 @@ try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getC
 const SIZES=[6,5,4,3,2,1],GV={Leicht:.3,Mittel:.15,Schwer:0};
 // Cell values: 0 empty, 1 water, 2 single ship, 3 middle piece, 4 end (round side up), 5 end (round side right), 6 end (round side down), 7 end (round side left)
 const RAD=["","","50%","0","50% 50% 0 0","0 50% 50% 0","0 0 50% 50%","50% 0 0 50%"];
+// Cell value 8 = "any shape": a ship piece whose final form is not decided yet
 let Z=10;
 
 // ==== PUZZLE ENGINE ====
@@ -317,7 +329,7 @@ $("start").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retu
 function showStart(){$("app").hidden=true;$("start").hidden=false;closeM();cfgUI()}
 
 // ---- Game ----
-let S,T,R,C,g,giv,NEED,FL,FLs,tool=2,hist=[],t0,tEnd,won,errs=new Set(),drag=null,last=-1,snap,moved;
+let S,T,R,C,g,giv,NEED,FL,FLs,tool=8,hist=[],t0,tEnd,won,errs=new Set(),drag=null,last=-1,snap,moved;
 const isS=i=>giv.has(i)||g[i]>=2;
 const dt=i=>giv.has(i)?T[i]:g[i];
 const fmt=ms=>{const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
@@ -328,7 +340,7 @@ function build(){
   if(!p&&cfg.auto)for(z=cfg.size+1;z<=14&&!p;z++)p=makePuzzle(z,fl,cfg.diff);
   if(!p){toast("Die Flotte passt nicht aufs Feld. Bitte Feld vergrößern oder Schiffe reduzieren.");return}
   Z=p.S.length**.5|0;S=p.S;T=p.T;R=p.R;C=p.C;giv=p.giv;FL=fl;FLs=fl.join();NEED={};SIZES.forEach(L=>NEED[L]=fl.filter(x=>x===L).length);
-  g=Array(Z*Z).fill(0);hist=[];lastCyc=-1;errs=new Set();t0=Date.now();tEnd=0;won=false;tool=2;
+  g=Array(Z*Z).fill(0);hist=[];lastCyc=-1;errs=new Set();t0=Date.now();tEnd=0;won=false;tool=8;
   $("start").hidden=true;$("app").hidden=false;tl();render();tickT();
   toast(p.uniq?"Rätsel bereit":"Hinweis: Eindeutigkeit konnte nicht garantiert werden")}
 // Connected ship groups (d=true: also diagonally), ok = straight line
@@ -353,7 +365,8 @@ function render(){
   $("rh").innerHTML=R.map((n,r)=>'<b class="'+cl(cr[r],n)+'">'+n+"</b>").join("");
   let h="";
   for(let i=0;i<Z*Z;i++){const t=dt(i);let x="";
-    if(t>=2)x='<u style="border-radius:'+RAD[t]+'"></u>';
+    if(t===8)x='<u class="an"></u>';
+    else if(t>=2)x='<u style="border-radius:'+RAD[t]+'"></u>';
     else if(t===1)x="<s></s>";
     h+='<div class="c'+(giv.has(i)?" gv":"")+(errs.has(i)?" err":"")+'" data-i="'+i+'">'+x+"</div>"}
   $("g").innerHTML=h;
@@ -370,8 +383,8 @@ function tl(){document.querySelectorAll("#pal [data-t]").forEach(b=>b.classList.
 function cellAt(x,y){const e=document.elementFromPoint(x,y),c=e&&e.closest?e.closest(".c"):null;return c?+c.dataset.i:-1}
 function paint(i){if(i<0||i===last||giv.has(i)||won)return;last=i;
   if(g[i]!==drag){if(!moved){hist.push(snap);moved=true}g[i]=drag;errs.clear();render()}}
-// Fixed order on every tap: water, single ship, middle, end up, right, down, left, empty, then water again
-const CYCLE=[1,2,3,4,5,6,7,0];
+// Fixed order on every tap: water, any shape, single ship, middle, end up, right, down, left, empty, then water again
+const CYCLE=[1,8,2,3,4,5,6,7,0];
 function cycle(i){const k=CYCLE.indexOf(g[i]),v=CYCLE[(k+1)%CYCLE.length];hist.push(g.join());g[i]=v;lastCyc=i;errs.clear();render();fin()}
 // lastCyc: the cell last changed while cycling. If it became empty, the next tap sets water instead of the selected tool.
 let cyc=-1,lastCyc=-1;
@@ -386,8 +399,10 @@ addEventListener("pointerup",up);addEventListener("pointercancel",up);
 document.querySelectorAll("#pal [data-t]").forEach(b=>b.onclick=()=>{tool=+b.dataset.t;lastCyc=-1;tl()});
 $("un").onclick=()=>{if(won||!hist.length)return;lastCyc=-1;g=hist.pop().split(",").map(Number);errs.clear();render()};
 $("hi").onclick=()=>{if(won)return;const c=[];for(let i=0;i<Z*Z;i++)if(!giv.has(i)&&g[i]!==(S[i]?T[i]:1))c.push(i);
-  if(!c.length)return toast("Nichts mehr zu tun");hist.push(g.join());const i=c[rnd(c.length)];g[i]=S[i]?T[i]:1;errs.clear();render();fin()};
-$("ck").onclick=()=>{if(won)return;errs=new Set();for(let i=0;i<Z*Z;i++)if(!giv.has(i)&&((g[i]>=2&&!S[i])||(g[i]===1&&S[i])||(g[i]>=2&&S[i]&&g[i]!==T[i])))errs.add(i);render();
+  if(!c.length)return toast("Nichts mehr zu tun");hist.push(g.join());const i=c[rnd(c.length)];g[i]=S[i]?T[i]:1;errs.clear();t0-=30000;penFx();tickT();render();fin()};
+// Hint penalty: +30 s on the clock with a small animated label
+function penFx(){const p=$("pen"),t=$("tm");[p,t].forEach(e=>e.classList.remove("on","bump"));void p.offsetWidth;p.classList.add("on");t.classList.add("bump");clearTimeout(penFx.k);penFx.k=setTimeout(()=>{p.classList.remove("on");t.classList.remove("bump")},1800)}
+$("ck").onclick=()=>{if(won)return;errs=new Set();for(let i=0;i<Z*Z;i++)if(!giv.has(i)&&((g[i]>=2&&!S[i])||(g[i]===1&&S[i])||(g[i]>=2&&g[i]!==8&&S[i]&&g[i]!==T[i])))errs.add(i);render();
   toast(errs.size?errs.size+" Fehler markiert":"Bisher alles korrekt")};
 function fin(){if(!won&&solved()){won=true;tEnd=Date.now();const ms=tEnd-t0,k="sv-n-"+cfg.diff,b="sv-b-"+cfg.diff;
   ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
@@ -445,7 +460,7 @@ function fireworks(){
 function menu(){const st=d=>{const n=ls.get("sv-n-"+d)||0,b=+ls.get("sv-b-"+d);return d+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
   showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Schwierigkeit (gilt ab dem nächsten Rätsel)</div><div class="df">'+Object.keys(GV).map(d=>'<button class="len'+(d===cfg.diff?" on":"")+'" data-d="'+d+'">'+d+"</button>").join("")+"</div><p>"+Object.keys(GV).map(st).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main" id="cf" style="background:var(--tile);color:var(--tx);border:1px solid var(--line)">Flotte und Feld ändern</button>')}
 $("mn").onclick=menu;$("bk").onclick=showStart;
-$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Finde die versteckte Flotte. Anzahl und Größe der Schiffe sowie die Feldgröße stellst du vor dem Start ein. Das Rätsel wird so gebaut, dass es genau eine Lösung gibt. Gelingt das nicht, weist die App darauf hin.</p><p>Die Zahlen am Rand zeigen, wie viele Schiffsteile in der Zeile oder Spalte liegen. Sie werden grün, wenn die Zahl stimmt, und rot, wenn es zu viele sind.</p><p>Schiffe berühren sich nie, auch nicht diagonal. Einige Teile sind vorgegeben, von jedem Schiff aber nie alle.</p><p>Wähle unten das Stück: Wasser, Einzelschiff (Kreis), Mittelstück (Quadrat) oder ein Endstück. Beim Endstück zeigt die runde Seite nach außen, die gerade Seite dorthin, wo das Schiff weitergeht. Tippe oder wische über leere Felder, um das gewählte Stück zu setzen. Tippst du auf ein bereits gesetztes Feld, wechselt es bei jedem Tipp zur nächsten Variante: Wasser, Einzelschiff, Mittelstück, Ende (oben, rechts, unten, links), leer und danach wieder Wasser. Ist ein Feld durch das Durchschalten leer geworden, setzt der nächste Tipp darauf Wasser. Mit dem Löschen-Werkzeug kannst du außerdem über mehrere Felder wischen und sie leeren.</p><p>Unter dem Raster färbt sich ein Schiff gold, sobald es mit den passenden Stücken komplett eingetragen ist.</p>');
+$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Finde die versteckte Flotte. Anzahl und Größe der Schiffe sowie die Feldgröße stellst du vor dem Start ein. Das Rätsel wird so gebaut, dass es genau eine Lösung gibt. Gelingt das nicht, weist die App darauf hin.</p><p>Die Zahlen am Rand zeigen, wie viele Schiffsteile in der Zeile oder Spalte liegen. Sie werden grün, wenn die Zahl stimmt, und rot, wenn es zu viele sind.</p><p>Schiffe berühren sich nie, auch nicht diagonal. Einige Teile sind vorgegeben, von jedem Schiff aber nie alle.</p><p>Wähle unten das Stück: Wasser, „Schiff“ (ein Schiffsteil, dessen Form du noch nicht festlegst, als Quadrat mit Rahmen), Mittelstück (Quadrat) oder ein Endstück. Beim Endstück zeigt die runde Seite nach außen, die gerade Seite dorthin, wo das Schiff weitergeht. Tippe oder wische über leere Felder, um das gewählte Stück zu setzen. Tippst du auf ein bereits gesetztes Feld, wechselt es bei jedem Tipp zur nächsten Variante: Wasser, Schiff, Einzelschiff (Kreis), Mittelstück, Ende (oben, rechts, unten, links), leer und danach wieder Wasser. Ist ein Feld durch das Durchschalten leer geworden, setzt der nächste Tipp darauf Wasser. Mit dem Löschen-Werkzeug kannst du außerdem über mehrere Felder wischen und sie leeren.</p><p>„Prüfen“ meldet ein „Schiff“-Teil nicht als Fehler, wenn dort wirklich ein Schiff liegt. Gelöst ist das Rätsel aber erst, wenn jedes Schiffsteil seine endgültige Form hat.</p><p>Unter dem Raster färbt sich ein Schiff gold, sobald es mit den passenden Stücken komplett eingetragen ist.</p><p>Ein Tipp kostet 30 Sekunden auf der Uhr.</p>');
 $("mo").onclick=e=>{const t=e.target;
   if(t.id==="mo"||t.closest(".hx"))closeM();
   else if(t.dataset.d){cfg.diff=t.dataset.d;saveCfg();menu()}
