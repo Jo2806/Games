@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Schiffe versenken</title>
-<meta name="claude:search" content="Schiffe versenken als Logikrätsel für das iPhone (Battleship Solitaire). Vor dem Start stellt man Anzahl und Größe der Schiffe und die Feldgröße ein, das Rätsel wird möglichst eindeutig lösbar erzeugt. Man findet die Flotte anhand der Zahlen am Rand und setzt Wasser, Einzelschiffe, Mittelstücke und Endstücke. Dunkles Anthrazit-Design mit Champagner-Gold, drei Schwierigkeitsstufen, Tipp, Prüfen, Zurück und Anleitung.">
+<meta name="claude:search" content="Battleship Solitaire for iPhone: configure fleet and field size, then find all ships from the row and column counts. Place water, single ships, middle and end pieces. Dark anthracite design with champagne gold, three difficulty levels, installable as a home screen web app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1b1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,11 +13,11 @@
 <link rel="icon" id="fav" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
 <style>
-:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box}
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
-html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
-body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:transparent}
+html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--bp);background:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 #start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:16px 20px 24px}
@@ -87,7 +87,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .len{height:46px;border-radius:12px;background:var(--tile);border:1px solid var(--line);font-size:15px}
 .len.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
 .main{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin-top:6px}
-#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none;user-select:none}
+#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--bp) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none;user-select:none}
 </style>
 </head>
 <body>
@@ -130,10 +130,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="toast"></div>
 <div id="mo" hidden><div class="hbox" id="mb"></div></div>
 <script>
-const APP_VER="2026-12-13.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-13.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
+fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-// App-Icon (Home-Bildschirm und Browser-Tab), zur Laufzeit gezeichnet
+// App icon (home screen and browser tab), drawn at runtime
 try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
   x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
   const p=(a,b,r)=>{x.fillStyle="#cdbf9c";x.beginPath();x.roundRect(a,b,22,22,r);x.fill()};
@@ -142,16 +144,16 @@ try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getC
   $("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
 
 const SIZES=[6,5,4,3,2,1],GV={Leicht:.3,Mittel:.15,Schwer:0};
-// Feldwerte: 0 leer, 1 Wasser, 2 Einzelschiff, 3 Mittelstück, 4 Ende (oben rund), 5 Ende (rechts rund), 6 Ende (unten rund), 7 Ende (links rund)
+// Cell values: 0 empty, 1 water, 2 single ship, 3 middle piece, 4 end (round side up), 5 end (round side right), 6 end (round side down), 7 end (round side left)
 const RAD=["","","50%","0","50% 50% 0 0","0 50% 50% 0","0 0 50% 50%","50% 0 0 50%"];
 let Z=10;
 
 // ==== PUZZLE ENGINE ====
-// Welches Stück gehört an Feld i, wenn f(j) sagt, wo Schiffsfelder liegen? 0 = ungültige Form
+// Which piece belongs on cell i, given f(j) tells where ship cells are? 0 = invalid shape
 function shape(i,f,z){z=z||Z;const r=i/z|0,c=i%z,e=(a,b)=>r+a>=0&&r+a<z&&c+b>=0&&c+b<z&&f(i+a*z+b),N=e(-1,0),E=e(0,1),So=e(1,0),W=e(0,-1),k=N+E+So+W;
   if(k===0)return 2;if(k===2&&((N&&So)||(E&&W)))return 3;if(k===1)return N?6:E?7:So?4:5;return 0}
 function free(s,i,z){const r=i/z|0,c=i%z;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,x=c+b;if(y>=0&&y<z&&x>=0&&x<z&&s[y*z+x])return false}return true}
-// Flotte zufällig platzieren, Schiffe berühren sich nie (auch nicht diagonal)
+// Place the fleet randomly; ships never touch, not even diagonally
 function place(z,fl){
   for(let a=0;a<300;a++){const s=Array(z*z).fill(0);let ok=true;
     for(const L of fl){let p=false;
@@ -163,14 +165,14 @@ function place(z,fl){
   return null}
 const POP=new Uint8Array(1<<14);for(let i=1;i<POP.length;i++)POP[i]=POP[i>>1]+(i&1);
 const patCache={};
-// alle Zeilenmuster einer Breite, gruppiert nach Anzahl Schiffsfelder; horizontale Läufe nur in vorhandenen Schiffslängen
+// All row patterns of a given width, grouped by number of ship cells; horizontal runs only use ship lengths that exist
 function patsFor(z,need){const key=z+"|"+need.join();if(patCache[key])return patCache[key];
   const out=Array.from({length:z+1},()=>[]);
   for(let m=0;m<1<<z;m++){let ok=true,run=0;
     for(let c=0;c<=z;c++){if(c<z&&(m>>c&1))run++;else{if(run>=2&&!need[run])ok=false;run=0}}
     if(ok)out[POP[m]].push(m)}
   return patCache[key]=out}
-// Zählt Lösungen (bis limit) zeilenweise mit Randzahlen, Flotte, Diagonalregel und vorgegebenen Stücken
+// Counts solutions (up to a limit) row by row, honoring the clues, the fleet, the diagonal rule and the given pieces
 function solve(z,R,C,need,gv,limit,budget){
   const reqOn=Array(z).fill(0),reqOff=Array(z).fill(0),mids=[];
   const on=(r,c)=>{if(r>=0&&r<z&&c>=0&&c<z)reqOn[r]|=1<<c},off=(r,c)=>{if(r>=0&&r<z&&c>=0&&c<z)reqOff[r]|=1<<c};
@@ -214,7 +216,7 @@ function solve(z,R,C,need,gv,limit,budget){
   }
   dfs(0,0,Array(z).fill(0),C.slice(),Array(7).fill(0));
   return{sols,ab}}
-// Rätsel erzeugen: zufällige Lösung, dann so lange Vorgaben ergänzen, bis nur noch eine Lösung übrig ist
+// Generate a puzzle: random solution, then add givens until only one solution remains
 function makePuzzle(z,fl,diff){
   const need=Array(7).fill(0);fl.forEach(L=>need[L]++);
   const deadline=Date.now()+2500;let best=null;
@@ -249,7 +251,7 @@ function makePuzzle(z,fl,diff){
   return best}
 // ==== END ENGINE ====
 
-// ---- Einstellungen ----
+// ---- Settings ----
 const DEF={cnt:{6:1,5:2,4:2,3:2,2:1,1:0},size:10,auto:true,diff:"Mittel"};
 function loadCfg(){try{const c=JSON.parse(ls.get("sv-cfg"));
   if(c&&c.cnt&&c.size>=6&&c.size<=14&&GV[c.diff]!==undefined&&SIZES.every(L=>Number.isInteger(c.cnt[L])&&c.cnt[L]>=0&&c.cnt[L]<=4)&&SIZES.some(L=>c.cnt[L]>0))return c}catch(e){}
@@ -257,7 +259,7 @@ function loadCfg(){try{const c=JSON.parse(ls.get("sv-cfg"));
 let cfg=loadCfg();
 const saveCfg=()=>ls.set("sv-cfg",JSON.stringify(cfg));
 const fleetOf=cnt=>SIZES.flatMap(L=>Array(cnt[L]).fill(L));
-// Feldgröße passend zur Flotte: kleinstes Feld, das das längste Schiff fasst und höchstens ca. ein Drittel mit Schiffen füllt
+// Field size for a fleet: the smallest field that fits the longest ship and is at most about one third filled with ships
 function autoSz(){const cells=SIZES.reduce((a,L)=>a+L*cfg.cnt[L],0),mx=Math.max(...SIZES.filter(L=>cfg.cnt[L]>0));
   for(let n=6;n<=14;n++)if(n>=mx&&cells<=.33*n*n)return n;return 14}
 function cfgUI(){
@@ -278,7 +280,7 @@ $("start").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retu
   saveCfg();cfgUI()};
 function showStart(){$("app").hidden=true;$("start").hidden=false;closeM();cfgUI()}
 
-// ---- Spiel ----
+// ---- Game ----
 let S,T,R,C,g,giv,NEED,FL,FLs,tool=2,hist=[],t0,tEnd,won,errs=new Set(),drag=null,last=-1,snap,moved;
 const isS=i=>giv.has(i)||g[i]>=2;
 const dt=i=>giv.has(i)?T[i]:g[i];
@@ -293,7 +295,7 @@ function build(){
   g=Array(Z*Z).fill(0);hist=[];lastCyc=-1;errs=new Set();t0=Date.now();tEnd=0;won=false;tool=2;
   $("start").hidden=true;$("app").hidden=false;tl();render();
   toast(p.uniq?"Rätsel bereit":"Hinweis: Eindeutigkeit konnte nicht garantiert werden")}
-// Zusammenhängende Schiffsgruppen (d=true: auch diagonal), ok = gerade Linie
+// Connected ship groups (d=true: also diagonally), ok = straight line
 function comps(d){const seen=new Set(),out=[];
   for(let i=0;i<Z*Z;i++){if(seen.has(i)||!isS(i))continue;
     const q=[i],cs=[];seen.add(i);
@@ -319,7 +321,7 @@ function render(){
     else if(t===1)x="<s></s>";
     h+='<div class="c'+(giv.has(i)?" gv":"")+(errs.has(i)?" err":"")+'" data-i="'+i+'">'+x+"</div>"}
   $("g").innerHTML=h;
-  // Legende: ein Schiff gilt als eingetragen, wenn seine Gruppe gerade ist und jedes Feld das passende Stück zeigt
+  // Legend: a ship counts as entered when its group is straight and every cell shows the matching piece
   const cnt={};comps(false).forEach(k=>{if(k.ok&&k.cs.every(j=>dt(j)===shape(j,isS)))cnt[k.n]=(cnt[k.n]||0)+1});
   const rows=SIZES.filter(L=>NEED[L]>0),avail=Math.min(innerWidth,480)-32-44,H=$("fl").clientHeight-16;
   let seg=24;rows.forEach(L=>{const k=NEED[L];seg=Math.min(seg,Math.floor(((avail-(k-1)*14)/k-(L-1)*3)/L))});
@@ -332,10 +334,10 @@ function tl(){document.querySelectorAll("#pal [data-t]").forEach(b=>b.classList.
 function cellAt(x,y){const e=document.elementFromPoint(x,y),c=e&&e.closest?e.closest(".c"):null;return c?+c.dataset.i:-1}
 function paint(i){if(i<0||i===last||giv.has(i)||won)return;last=i;
   if(g[i]!==drag){if(!moved){hist.push(snap);moved=true}g[i]=drag;errs.clear();render()}}
-// Feste Reihenfolge bei jedem Tipp: Wasser, Einzelschiff, Mittelstück, Ende oben, rechts, unten, links, leer, dann wieder Wasser
+// Fixed order on every tap: water, single ship, middle, end up, right, down, left, empty, then water again
 const CYCLE=[1,2,3,4,5,6,7,0];
 function cycle(i){const k=CYCLE.indexOf(g[i]),v=CYCLE[(k+1)%CYCLE.length];hist.push(g.join());g[i]=v;lastCyc=i;errs.clear();render();fin()}
-// lastCyc: Feld, das beim Durchschalten zuletzt geändert wurde. Wurde es dabei leer, setzt der nächste Tipp wieder Wasser statt des gewählten Werkzeugs.
+// lastCyc: the cell last changed while cycling. If it became empty, the next tap sets water instead of the selected tool.
 let cyc=-1,lastCyc=-1;
 $("g").addEventListener("pointerdown",e=>{const i=cellAt(e.clientX,e.clientY);if(i<0||giv.has(i)||won)return;
   snap=g.join();moved=false;last=-1;
@@ -371,17 +373,17 @@ if(window.ResizeObserver){let lh=0,lw=0;new ResizeObserver(()=>{if($("app").hidd
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(!$("app").hidden)render()});
 addEventListener("orientationchange",()=>setTimeout(()=>{if(!$("app").hidden)render()},300));
 addEventListener("pageshow",()=>{if(!$("app").hidden)render()});
-// Versteckte Messanzeige: 5 schnelle Tipps auf den Titel oder die Uhr
+// Hidden diagnostics: tap the title or the clock 5 times quickly to toggle the viewport readout
 let dbgOn=false,dbgTaps=[],dbgLog=[],dbgSig="";
 function dbgInfo(tag){
   const p=document.createElement("div");p.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.body.appendChild(p);
   const cs=getComputedStyle(p),vv=window.visualViewport,game=!$("app").hidden;
   const U=["vh","lvh","svh","dvh"].map(k=>{const d=document.createElement("div");d.style.cssText="position:fixed;visibility:hidden;height:100"+k;document.body.appendChild(d);const h=d.offsetHeight;d.remove();return k+h}).join(" ");
-  const l=tag+" | v"+APP_VER+" | in "+innerWidth+"x"+innerHeight+" vv "+(vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" y"+Math.round(vv.offsetTop):"-")+" "+U+" oh "+outerHeight+" scr "+screen.width+"x"+screen.height+" ins "+cs.paddingTop+"/"+cs.paddingBottom+" html "+document.documentElement.clientHeight+" body "+document.body.clientHeight+(game?" grid "+$("g").clientWidth+"x"+$("g").clientHeight+" fl "+$("fl").clientHeight+" sg "+$("fl").style.getPropertyValue("--sg"):"")+" sa "+(navigator.standalone?1:0);
+  const l=tag+" | v"+APP_VER+" | in "+innerWidth+"x"+innerHeight+" vv "+(vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" y"+Math.round(vv.offsetTop):"-")+" "+U+" oh "+outerHeight+" gap "+document.documentElement.style.getPropertyValue("--gapb")+" scr "+screen.width+"x"+screen.height+" ins "+cs.paddingTop+"/"+cs.paddingBottom+" html "+document.documentElement.clientHeight+" body "+document.body.clientHeight+(game?" grid "+$("g").clientWidth+"x"+$("g").clientHeight+" fl "+$("fl").clientHeight+" sg "+$("fl").style.getPropertyValue("--sg"):"")+" sa "+(navigator.standalone?1:0);
   p.remove();return l}
 function dbgAdd(tag){try{dbgLog.push((new Date()).toLocaleTimeString("de-DE")+" "+dbgInfo(tag));if(dbgLog.length>30)dbgLog.shift();dbgShow()}catch(e){}}
 function dbgShow(){let d=$("dbg");if(!dbgOn){if(d)d.remove();return}
-  if(!d){d=document.createElement("pre");d.id="dbg";d.style.cssText="position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:99;margin:0;padding:8px;background:rgba(0,0,0,.88);color:#8f8;font:9px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;border:1px solid #484;border-radius:8px;pointer-events:none;max-height:45vh;overflow:hidden";document.body.appendChild(d)}
+  if(!d){d=document.createElement("pre");d.id="dbg";d.style.cssText="position:fixed;left:6px;right:6px;bottom:calc(var(--bp) + 6px);z-index:99;margin:0;padding:8px;background:rgba(0,0,0,.88);color:#8f8;font:9px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;border:1px solid #484;border-radius:8px;pointer-events:none;max-height:45vh;overflow:hidden";document.body.appendChild(d)}
   d.textContent=dbgLog.slice(-14).join("\n")}
 document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("#start h1,#tm")))return;const n=Date.now();dbgTaps=dbgTaps.filter(t=>n-t<2000);dbgTaps.push(n);if(dbgTaps.length>=5){dbgTaps=[];dbgOn=!dbgOn;if(dbgOn)dbgAdd("an");dbgShow()}});
 addEventListener("resize",()=>dbgAdd("resize"));
