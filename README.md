@@ -25,11 +25,20 @@ Guess a German noun.
 
 Battleship Solitaire: find the hidden fleet from the ship counts at the row and column ends.
 
-- Configurable fleet (ships of length 1 to 6, 0 to 4 each) and field size (auto or 6 to 14). Default: 1x6, 2x5, 2x4, 2x3, 1x2, 0x1 on 10x10.
-- Puzzles are generated with a solution counter so that they are uniquely solvable whenever possible. Three difficulty levels control the number of given pieces.
-- Tap cycles a cell through water, single ship, middle piece, the four end pieces and empty. Drag paints the selected piece.
-- Undo, hint and check are available.
-- Highscores are stored locally in the browser (`localStorage`): a single list of 20 places, ranked by time. Columns: place, fleet (ship length, superscript = number of ships), field size, time, date. Tapping the field size shows the solved board in small.
+- **Game size** (top of the start screen): Small, Medium (default), Large and Mega. Each is a fleet preset and always uses the automatic field size.
+  - Small: 1x4, 1x3, 2x2, 2x1 (7x7)
+  - Medium: 1x5, 1x4, 2x3, 2x2, 2x1 (8x8)
+  - Large: 1x6, 2x5, 2x4, 2x3, 1x2 (10x10)
+  - Mega: 2x6, 3x5, 3x4, 3x3, 3x2 (13x13)
+- The fleet can be adjusted afterwards (ships of length 1 to 6, 0 to 4 each). The field size is automatic by default (a switch) or fixed from 5x5 to 14x14 in a select.
+- **Givens** ("Vorgaben"): Minimal (only as many given pieces as needed for a unique puzzle), Medium (about 15 % of the ship cells) or Many (about 30 %). At least one cell of every ship stays open and single ships are never given.
+- Puzzles are generated with a solution counter so that they are uniquely solvable; if the solver budget runs out, a few extra givens are added.
+- **Pieces:** water, "any ship" (shape still undecided), single ship (circle, only available if the fleet contains 1-ships), middle piece, four end pieces and erase. Tapping a filled cell cycles from the selected piece to the right through all pieces; the first tap always sets the selected piece. Drag paints the selected piece.
+- A puzzle counts as solved only when all counts match, the fleet is exact and no "any ship" cell is left. Check does not flag an "any ship" cell that lies on a real ship.
+- The legend under the board shows the fleet and fills in gold for every ship that is completely and correctly entered. It scales dynamically so that nothing overlaps.
+- Undo, hint and check are available. A hint costs 30 seconds on the clock, shown with an animated "+30" badge.
+- After solving, fireworks play over the finished board and the result dialog follows after a short pause.
+- **Highscores** are stored locally in the browser (`localStorage`): one independent list of 20 places per game size, ranked by time. Columns: place, fleet (ship length, superscript = number of ships), field size, time, date. Tapping the field size shows the solved board in small. A list can be reset (with confirmation) from the start screen only. The single list of earlier versions is migrated once into the Large list.
 - Tap the clock in the top bar to switch between the running time and a clock symbol. The timer keeps running and the choice is remembered.
 
 ## Versioning and diagnostics
