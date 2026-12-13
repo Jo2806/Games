@@ -141,7 +141,7 @@ const LVS=[["leicht","Leicht"],["mittel","Mittel"],["schwer","Schwer"]];
 const DM={leicht:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   mittel:'<svg class="dm" viewBox="0 0 12 12"><path d="M1 6L11 6L6 11Z" fill="currentColor"/><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   schwer:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/></svg>'};
-const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#e6ef3a",mode:"single"};
+const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single"};
 const MODES=[["single","Einzelblätter","einseitig, schneiden"],["duplex","Booklet","beidseitig drucken"],["manual","Booklet","ohne Duplex"]];
 const MHINT={single:"Seiten der Reihe nach, je zwei pro Blatt. Blätter in der Mitte schneiden.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
 const COLS=[["#e6ef3a","Gelb"],["#f2a33a","Orange"],["#d9453b","Rot"],["#e05a9c","Pink"],["#9b6fd1","Lila"],["#4a90d9","Blau"],["#3fb8b0","Türkis"]];
@@ -195,6 +195,7 @@ function modeUI(){
   $("pgrow").hidden=cfg.mode!=="single";
 }
 modeUI();
+
 $("ocov").addEventListener("click",covUI);covUI();
 $("oband").value=cfg.band;$("oband").addEventListener("input",e=>{cfg.band=e.target.value.trim();save()});
 function buildCols(){
@@ -238,8 +239,9 @@ $("go").addEventListener("click",async()=>{
     if(cfg.cov){
       const used=LVS.map(l=>l[0]).filter(l=>p.some(x=>x.level===l));
       const levels=used.length>1?used[0]+" – "+used[used.length-1]:used[0];
-      const cov={type:"cover",puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,badge:cfg.sol?["Mit","Lösungen"]:["Logik","pur"]};
-      const back={type:"back",example:HashiCore.generate(6,6,"leicht",seed()),color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
+      const ex=HashiCore.generate(6,5,"leicht",seed());
+      const cov={type:"cover",example:ex,puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,count:total,solutions:cfg.sol};
+      const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
       if(cfg.mode==="single"){all=[cov,...all];if(all.length%2===0)all.push({type:"blank"});all.push(back)}
       else{all=[cov,...all];while((all.length+1)%4)all.push({type:"blank"});all.push(back)}
     }else if(cfg.mode!=="single"){while(all.length%4)all.push({type:"blank"})}

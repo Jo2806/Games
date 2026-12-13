@@ -513,6 +513,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     text(font, size, x, y, s, cs = 0) {
       this.ops.push(`BT /${font} ${f(size)} Tf ${f(cs)} Tc ${X(x)} ${Y(y)} Td (${esc(enc(s))}) Tj ET`);
     }
+    textS(font, size, x, y, s, lw, cs = 0) {   // nur Umriss
+      this.ops.push(`BT /${font} ${f(size)} Tf ${f(cs)} Tc ${f(lw * K)} w 1 Tr ${X(x)} ${Y(y)} Td (${esc(enc(s))}) Tj 0 Tr ET`);
+    }
     textR(font, size, x, y, s, cs = 0) { this.text(font, size, x - textW(font, size, s, cs), y, s, cs); }
     textC(font, size, x, y, s, cs = 0) { this.text(font, size, x - textW(font, size, s, cs) / 2, y, s, cs); }
     rgbF(h) { this.ops.push(hexRgb(h).map(f).join(' ') + ' rg'); }
@@ -683,38 +686,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     else pg.text('F3', fs, ox + A5W - M.side - textW('F3', fs, s), yb, s);
   }
 
-  // ------------------------------------------------------------ Umschlag
-  const NAVY = '#2b4566', NAVY_D = '#1c2c42', BG = '#dcdddf', DECO = '#c6c8cc';
-
-  function background(pg, ox) {
-    pg.rgbF(BG); pg.rect(ox, 0, A5W, PH, 'f');
-    pg.rgbS(DECO); pg.lw(0.25); pg.cap(1); pg.dash(0.01, 1.1);
-    for (let x = 4; x < A5W; x += 9) pg.line(ox + x, 0, ox + x, PH);
-    for (let y = 3; y < PH; y += 9) pg.line(ox, y, ox + A5W, y);
-    pg.dash(0); pg.cap(0);
-  }
-  function decoIsland(pg, x, y, r, n) {
-    pg.rgbS(DECO); pg.rgbF(BG); pg.lw(0.9); pg.circle(x, y, r, 'B');
-    pg.rgbF(DECO); pg.textC('F1', r * 2 * K * 0.8, x, y + r * 0.58, n);
-  }
-  function emblem(pg, cx, cy, r) {
-    pg.rgbF(NAVY); pg.circle(cx, cy, r, 'f');
-    const s = r * 0.42, ir = r * 0.17;
-    pg.stroke(1); pg.lw(r * 0.05);
-    pg.line(cx - s, cy - s, cx + s, cy - s); pg.line(cx - s, cy - s, cx - s, cy + s);
-    pg.line(cx + s - r * 0.06, cy - s, cx + s - r * 0.06, cy + s); pg.line(cx + s + r * 0.06, cy - s, cx + s + r * 0.06, cy + s);
-    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      pg.rgbF(NAVY); pg.stroke(1); pg.circle(cx + dx * s, cy + dy * s, ir, 'B');
-    }
-  }
-  function starburst(pg, cx, cy, r, color) {
-    const pts = [];
-    for (let i = 0; i < 28; i++) {
-      const a = i / 28 * 2 * Math.PI, rr = i % 2 ? r * 0.86 : r;
-      pts.push([cx + Math.cos(a) * rr * 1.25, cy + Math.sin(a) * rr]);
-    }
-    pg.rgbF(color); pg.rgbS(NAVY_D); pg.lw(0.2); pg.poly(pts, 'B');
-  }
+  // ------------------------------------------------------------ Umschlag (Design „Seitenband“)
   function wrap(font, size, text, maxW) {
     const lines = []; let cur = '';
     for (const w of text.split(' ')) {
@@ -724,79 +696,96 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     if (cur) lines.push(cur);
     return lines;
   }
+  // Rätselheft-Anmutung: hellgrauer Grund, blasse Inseln, weißes Rätselblatt mit Bleistift-Brücken,
+  // dunkelblaue Schrift und eine große Fläche in der Bandfarbe.
+  const C = { bg: '#e2e3e5', deco: '#cfd1d4', ink: '#22395a', ink2: '#4f5f75' };
+  const lum = h => { const [r, g, b] = hexRgb(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const onAcc = acc => (lum(acc) > 0.55 ? C.ink : '#ffffff');
+
+  function classicBg(pg, ox, deco) {
+    pg.rgbF(C.bg); pg.rect(ox, 0, A5W, PH, 'f');
+    pg.rgbS(C.deco); pg.lw(0.25); pg.cap(1); pg.dash(0.01, 1.2);
+    for (let x = 5; x < A5W; x += 10) pg.line(ox + x, 0, ox + x, PH);
+    for (let y = 5; y < PH; y += 10) pg.line(ox, y, ox + A5W, y);
+    pg.dash(0); pg.cap(0);
+    for (const [x, y, r, n] of deco) {
+      pg.rgbS(C.deco); pg.rgbF(C.bg); pg.lw(1); pg.circle(ox + x, y, r, 'B');
+      pg.rgbF(C.deco); pg.textC('F1', r * 1.6 * K, ox + x, y + r * 0.58, n);
+    }
+  }
+  function sheet(pg, p, cx, cy, size, rot) {
+    pg.save(); pg.rotate(rot, cx, cy);
+    pg.rgbF('#9a9da3'); pg.rect(cx - size / 2 + 1.2, cy - size / 2 + 1.2, size, size, 'f');   // Schatten
+    const cell = size / (p.w - 1 + 2 * PAD);
+    const part = p.solution.filter((_, i) => (i * 7) % 10 < 6);
+    drawPuzzle(pg, 0, { x: cx - size / 2, y: cy - size / 2, cell, fw: size, fh: size }, p, 0, true,
+      { paper: true, ink: C.ink, bridges: part, noLabel: true });
+    pg.restore();
+  }
+  function title(pg, x, y, col, size = 46, sub = true, subCol) {
+    pg.rgbF(col); pg.text('F2', size, x, y, 'Hashi', -0.5);
+    if (sub) { pg.rgbF(subCol || col); pg.text('F1', size * 0.24, x + 1, y + size * 0.16, 'Das Brückenrätsel'); }
+  }
+  function seal(pg, cx, cy, r, fill, txtCol, lines) {
+    pg.rgbF(fill); pg.circle(cx, cy, r, 'f');
+    pg.rgbS(txtCol); pg.lw(0.3); pg.circle(cx, cy, r - 1.3, 'S');
+    pg.rgbF(txtCol);
+    lines.forEach((t, i) => pg.textC('F2', 7.2, cx, cy - (lines.length - 1) * 1.6 + i * 3.2 + 1, t));
+  }
+  const sealText = c => (c.solutions ? ['Mit', 'Lösungen'] : ['Logik', 'pur']);
+  const levelsText = c => c.levels || '';
+  const bandNum = c => c.band || '';
+
+  // Seitenband – breiter Streifen in der Bandfarbe rechts mit senkrechter Bandnummer
+  function cSeite(pg, ox, c, acc) {
+    classicBg(pg, ox, [[18, 186, 10, '4'], [96, 20, 7, '1']]);
+    const on = onAcc(acc), bw = 34;
+    pg.rgbF(acc); pg.rect(ox + A5W - bw, 0, bw, PH, 'f');
+    title(pg, ox + 12, 40, C.ink, 46, true, C.ink2);
+    if (c.puzzle) sheet(pg, c.puzzle, ox + 62, 112, 86, 2);
+    pg.save(); pg.rotate(90, ox + A5W - 9, 196);
+    pg.rgbF(on); pg.text('F2', 9, ox + A5W - 9, 196, 'BAND', 2);
+    pg.text('F2', 64, ox + A5W - 9 + 18, 196, bandNum(c), -2);
+    pg.restore();
+    pg.rgbF(C.ink); pg.text('F2', 9, ox + 12, 182, levelsText(c));
+    pg.rgbF(C.ink2); pg.text('F1', 8.5, ox + 12, 188, `${c.count} Rätsel`);
+    seal(pg, ox + 92, 168, 12, acc, on, sealText(c));
+  }
 
   function drawCover(pg, ox, c) {
     pg.save(); pg.clip(ox, 0, A5W, PH);
-    background(pg, ox);
-    decoIsland(pg, ox + 140, 92, 11, '3'); decoIsland(pg, ox + 143, 140, 9, '4');
-    decoIsland(pg, ox + 14, 160, 9, '2'); decoIsland(pg, ox + 118, 20, 8, '1');
-    pg.rgbF(NAVY); pg.rect(ox, 0, 6, PH, 'f');
-    pg.rgbF(NAVY_D); pg.text('F4', 24, ox + 15, 24, 'Rätselheft');
-    pg.rgbF(NAVY); pg.text('F2', 52, ox + 14, 46, 'HASHI', 3);
-    pg.rgbF(NAVY_D); pg.text('F1', 10.5, ox + 15.5, 54.5, 'Brückenrätsel für Kopf und Bleistift');
-    // Rätsel, halb gelöst, leicht gedreht
-    if (c.puzzle) {
-      const p = c.puzzle, cx = ox + 76, cy = 113;
-      pg.save(); pg.rotate(3, cx, cy);
-      const size = 98, cell = size / (p.w - 1 + 2 * PAD);
-      const part = p.solution.filter((_, i) => (i * 7) % 10 < 6);
-      drawPuzzle(pg, 0, { x: cx - size / 2, y: cy - size / 2, cell, fw: size, fh: size }, p, 0, true,
-        { paper: true, ink: NAVY, bridges: part, noLabel: true });
-      pg.restore();
-    }
-    // Stern
-    pg.save(); pg.rotate(12, ox + 32, 70);
-    starburst(pg, ox + 32, 70, 13, c.color);
-    pg.rgbF(NAVY_D);
-    const st = c.badge || ['Mit', 'Lösungen'];
-    st.forEach((t, i) => pg.textC('F2', 9, ox + 32, 70 - (st.length - 1) * 1.9 + i * 3.8 + 1.1, t));
-    pg.restore();
-    // Farbband unten
-    pg.rgbF(c.color); pg.rect(ox + 6, 176, A5W - 6, 22, 'f');
-    emblem(pg, ox + 25, 182, 15);
-    pg.rgbF(NAVY_D);
-    const num = String(c.band || '');
-    if (num) {
-      const nw = textW('F2', 40, num);
-      pg.textR('F2', 40, ox + A5W - 9, 194.5, num);
-      pg.textR('F1', 8, ox + A5W - 12 - nw, 194, c.levels || '');
-      pg.textR('F1', 8, ox + A5W - 12 - nw, 189.5, 'Band');
-    } else pg.textR('F1', 9, ox + A5W - 9, 194, c.levels || '');
+    cSeite(pg, ox, c, c.color);
     pg.restore();
   }
 
   function drawBack(pg, ox, c) {
+    const acc = c.color, on = onAcc(acc);
     pg.save(); pg.clip(ox, 0, A5W, PH);
-    background(pg, ox);
-    pg.rgbF(NAVY); pg.rect(ox + A5W - 6, 0, 6, PH, 'f');
-    pg.rgbF(NAVY); pg.circle(ox + 30, 26, 104, 'f');
-    pg.fill(1);
-    pg.text('F2', 20, ox + 14, 30, 'HASHI', 1.5);
-    const txt = [
-      'Das Brückenrätsel ist schnell gelernt und lässt einen so bald nicht wieder los.',
-      'Verbinde die Inseln mit waagerechten und senkrechten Brücken, bis alle zu einem einzigen Netz zusammenhängen. Die Zahl auf jeder Insel verrät, wie viele Brücken dort enden.',
-      `Dieses Heft enthält ${c.count} Rätsel${c.levels ? ' (' + c.levels + ')' : ''}. Jedes hat genau eine Lösung, die sich allein durch Nachdenken finden lässt.`,
-    ];
-    let y = 40;
-    for (const para of txt) {
-      for (const l of wrap('F1', 10.5, para, 104)) { pg.text('F1', 10.5, ox + 14, y, l); y += 5.1; }
-      y += 2.4;
-    }
-    // Spielregeln mit Beispiel
-    const px = ox + 12, py = 134, pw = A5W - 30, ph = 38;
-    pg.fill(1); pg.stroke(0); pg.lw(0.3); pg.rect(px, py, pw, ph, 'B');
-    pg.rgbF(NAVY_D); pg.text('F2', 10, px + 5, py + 7.5, 'So wird gespielt');
-    const rules = ['Brücken verlaufen nur waagerecht oder senkrecht.', 'Zwischen zwei Inseln liegen höchstens zwei Brücken.',
-      'Brücken kreuzen sich nicht.', 'Am Ende hängen alle Inseln zusammen.'];
-    rules.forEach((r, i) => { pg.text('F1', 7.6, px + 5, py + 14 + i * 5.4, '•  ' + r); });
+    classicBg(pg, ox, [[134, 120, 10, '4'], [16, 140, 8, '2']]);
+    pg.rgbF(acc); pg.rect(ox, 0, A5W, 14, 'f');
+    pg.rgbF(on); pg.text('F2', 8, ox + 13, 9, c.band ? `BAND ${c.band}` : 'HASHI', 2);
+    pg.rgbF(C.ink); pg.text('F2', 26, ox + 13, 36, 'Hashi', -0.3);
+    const intro = `Ein Netz aus Inseln, ein paar Zahlen und ein Stift – mehr braucht es nicht. Hashi ist schnell erklärt und lässt einen trotzdem lange tüfteln. Dieses Heft enthält ${c.count} Rätsel${c.levels ? ' (' + c.levels + ')' : ''}, jedes mit genau einer Lösung, die sich allein durch Nachdenken finden lässt.`;
+    let y = 47;
+    pg.rgbF(C.ink);
+    for (const l of wrap('F1', 9.8, intro, A5W - 26)) { pg.text('F1', 9.8, ox + 13, y, l); y += 5; }
+    const px = ox + 13, py = y + 8, pw = A5W - 26, ph = 62;
+    pg.fill(1); pg.rgbS(C.ink); pg.lw(0.3); pg.rect(px, py, pw, ph, 'B');
+    pg.rgbF(acc); pg.rect(px, py, 3, ph, 'f');
+    pg.rgbF(C.ink); pg.text('F2', 10, px + 8, py + 9, 'So wird gespielt');
+    const rules = ['Die Zahl auf einer Insel sagt, wie viele Brücken dort enden.', 'Brücken verlaufen nur waagerecht oder senkrecht.',
+      'Zwischen zwei Inseln liegen höchstens zwei Brücken.', 'Brücken kreuzen sich nicht, am Ende hängt alles zusammen.'];
+    rules.forEach((r, i) => {
+      pg.rgbF(C.ink); pg.text('F2', 8, px + 8, py + 19 + i * 10.5, String(i + 1));
+      pg.rgbF(C.ink2); wrap('F1', 7.8, r, pw - 66).forEach((l, k) => pg.text('F1', 7.8, px + 13, py + 19 + i * 10.5 + k * 3.6, l));
+    });
     if (c.example) {
-      const p = c.example, size = 31, cell = size / (p.w - 1 + 2 * PAD);
-      drawPuzzle(pg, 0, { x: px + pw - size - 3.5, y: py + 3.5, cell, fw: size, fh: size }, p, 0, true, { noLabel: true });
+      const p = c.example, w = 48, cell = w / (p.w - 1 + 2 * PAD), h = cell * (p.h - 1 + 2 * PAD);
+      drawPuzzle(pg, 0, { x: px + pw - w - 4, y: py + (ph - h) / 2, cell, fw: w, fh: h }, p, 0, true, { noLabel: true, ink: C.ink });
     }
-    pg.rgbF(c.color); pg.rect(ox, 182, A5W - 6, 16, 'f');
-    pg.rgbF(NAVY_D);
-    pg.text('F2', 10, ox + 12, 191.8, c.band ? `Band ${c.band}` : 'Hashi');
-    pg.textR('F1', 8.5, ox + A5W - 12, 191.6, 'Rätsel für logisches Denken');
+    pg.rgbF(acc); pg.rect(ox, 182, A5W, 16, 'f');
+    pg.rgbF(on); pg.text('F2', 9.5, ox + 13, 191.8, `${c.count} Rätsel · ${c.levels || ''}`);
+    pg.textR('F1', 8.5, ox + A5W - 13, 191.6, 'Rätsel für logisches Denken');
     pg.restore();
   }
 
@@ -853,7 +842,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 </script>
 <script>
-const APP_VER="2026-12-13.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-13.4";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id);
@@ -874,7 +863,7 @@ const LVS=[["leicht","Leicht"],["mittel","Mittel"],["schwer","Schwer"]];
 const DM={leicht:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   mittel:'<svg class="dm" viewBox="0 0 12 12"><path d="M1 6L11 6L6 11Z" fill="currentColor"/><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   schwer:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/></svg>'};
-const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#e6ef3a",mode:"single"};
+const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single"};
 const MODES=[["single","Einzelblätter","einseitig, schneiden"],["duplex","Booklet","beidseitig drucken"],["manual","Booklet","ohne Duplex"]];
 const MHINT={single:"Seiten der Reihe nach, je zwei pro Blatt. Blätter in der Mitte schneiden.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
 const COLS=[["#e6ef3a","Gelb"],["#f2a33a","Orange"],["#d9453b","Rot"],["#e05a9c","Pink"],["#9b6fd1","Lila"],["#4a90d9","Blau"],["#3fb8b0","Türkis"]];
@@ -928,6 +917,7 @@ function modeUI(){
   $("pgrow").hidden=cfg.mode!=="single";
 }
 modeUI();
+
 $("ocov").addEventListener("click",covUI);covUI();
 $("oband").value=cfg.band;$("oband").addEventListener("input",e=>{cfg.band=e.target.value.trim();save()});
 function buildCols(){
@@ -971,8 +961,9 @@ $("go").addEventListener("click",async()=>{
     if(cfg.cov){
       const used=LVS.map(l=>l[0]).filter(l=>p.some(x=>x.level===l));
       const levels=used.length>1?used[0]+" – "+used[used.length-1]:used[0];
-      const cov={type:"cover",puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,badge:cfg.sol?["Mit","Lösungen"]:["Logik","pur"]};
-      const back={type:"back",example:HashiCore.generate(6,6,"leicht",seed()),color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
+      const ex=HashiCore.generate(6,5,"leicht",seed());
+      const cov={type:"cover",example:ex,puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,count:total,solutions:cfg.sol};
+      const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
       if(cfg.mode==="single"){all=[cov,...all];if(all.length%2===0)all.push({type:"blank"});all.push(back)}
       else{all=[cov,...all];while((all.length+1)%4)all.push({type:"blank"});all.push(back)}
     }else if(cfg.mode!=="single"){while(all.length%4)all.push({type:"blank"})}
