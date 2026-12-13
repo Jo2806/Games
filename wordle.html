@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Wordle</title>
-<meta name="claude:search" content="Wordle-Quiz im Mastermind-Stil für das iPhone. Man wählt eine Wortlänge von 3 bis 8, errät ein deutsches Substantiv in zehn Versuchen und erhält schwarze und weiße Stecker als Hinweis. Dunkles Anthrazit-Design mit Champagner-Gold, Bildschirmtastatur und kleiner Uhr.">
+<meta name="claude:search" content="Wordle for iPhone: guess a German noun of 3 to 8 letters within 4 to 13 tries. Colored tiles and keyboard show correct, misplaced and absent letters. Dark anthracite design with champagne gold, local highscores per word length, installable as a home screen web app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1b1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,15 +15,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
 <style>
-:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box}
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,"SF Pro Text",system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
-html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
-body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:env(safe-area-inset-bottom,0px);background:transparent}
+html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--bp);background:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 .screen{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:0 16px 12px}
 [hidden]{display:none!important}
-#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none;user-select:none}
+#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--bp) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none;user-select:none}
 #start{justify-content:center;align-items:center;text-align:center;gap:10px}
 h1{font-size:44px;font-weight:700;letter-spacing:-.03em;margin:0}
 h1 span{color:var(--gold)}
@@ -71,7 +71,7 @@ header .ttl small{display:block;color:var(--dim);font:500 12px "Geist Mono",mono
 .k.w svg{display:block}
 header .lg .back{display:flex;align-items:center;justify-content:center;padding:0}
 header .rg .back{display:flex;align-items:center;justify-content:center;padding:0}
-#hm,#hs{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);z-index:12}
+#hm,#hs{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px);z-index:12}
 .hbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 20px 12px;width:100%;max-width:440px;max-height:100%;overflow-y:auto;text-align:left}
 .hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .hh h2{margin:0;font-size:24px}
@@ -91,7 +91,7 @@ header .rg .back{display:flex;align-items:center;justify-content:center;padding:
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);color:var(--tx);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #modal{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:flex-end;justify-content:center;padding:0;z-index:9}
-.card{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:12px 22px calc(22px + env(safe-area-inset-bottom,0px));width:100%;max-width:480px;text-align:center;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.card{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:12px 22px calc(22px + var(--bp));width:100%;max-width:480px;text-align:center;animation:up .3s cubic-bezier(.2,.8,.2,1)}
 .card.down{animation:dn .24s ease forwards}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes dn{to{transform:translateY(100%)}}
@@ -170,7 +170,9 @@ header .rg .back{display:flex;align-items:center;justify-content:center;padding:
 </div></div>
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Highscore</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
 <script>
-const APP_VER="2026-12-13.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-13.4";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
+fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const WORDS="BAD TAG ZUG HUT ARM OHR EIS AST ORT ZOO BUS TEE KUH TOR TON TAU SEE AXT EHE GAS HAI OST NOT TUER HAUS BAUM HUND BUCH BALL WALD MEER BERG SAND ROSE MOND BROT KAESE REIS WEIN BIER NASE HAND HAUT KOPF BANK BETT LAND GELD GAST HERZ JAHR KIND ZEIT WELT WORT KATZE TISCH FISCH STUHL TASSE BLUME APFEL BIRNE TRAUM LAMPE NACHT STERN WOLKE REGEN STEIN BRIEF KUECHE SCHAF PFERD VOGEL HONIG SPIEL FARBE STADT FLUSS KRAFT MUSIK GLUECK HUEGEL FREUND SCHULE GARTEN ZIMMER BRUECKE WINTER SOMMER HERBST KIRCHE BAECKER KAFFEE BANANE SCHUHE TASCHE MORGEN ABEND LEBEN BRUDER MUSEUM TREPPE BUECHER FENSTER SCHRANK SPIEGEL TELEFON KOENIGIN FRUECHTE GESICHT GEBAEUDE SCHWEIN ELEFANT FAHRRAD GEDANKE FLUGZEUG FRUEHLING HANDTUCH GESCHENK FREIHEIT KLEIDUNG LIEBLING SCHATTEN GEWITTER SCHULTER FERNSEHER KINDHEIT ABT AAL BAU BIT BOX DOM DUO EGO EID ELF EMU FAX FEE GEN GIN HEU HIT ION JOB KAI KOT LOB MAI MAL PIN POP RAD RAT REH RUM TIP UHU UFO WAL WUT ZAR ZEH ZIP BUG CAP ALGE ARZT ATOM AUGE AUTO BACH BAHN BAND BART BEET BEIL BILD BLUT BOOT BORD BOTE BURG CAFE CHOR DACH DAME DECK DIEB DING DORF DOSE DUFT ECHO ECKE EIER ELCH ENDE ENTE ERBE ERDE ESEL FACH FALL FARM FASS FELD FELL FERN FILM FLUG FLUR FORM FUND FUSS GABE GANG GANS GIFT GLAS GOLD GRAB HAAR HAFT HAHN HALS HARZ HASE HEER HELM HEMD HERD HIRT HOLZ HORN HOSE HUHN IDEE IGEL INFO JAGD JUDO KAHN KAMM KERN KIEL KINO KLEE KNIE KOCH KORB KURS LACK LAGE LAMM LAUB LAUF LEID LIED LOCH LOHN LUFT LUST MAIL MAIS MANN MARK MAST MAUS MEHL MIST MOOS MOPS NAME NEST NETZ NOTE NUSS OBST OFEN PAAR PARK PFAD PILZ PLAN POST PUTE RAND RANG RATE RAUM REIF REST RIND RING ROCK ROHR ROST RUHE SACK SAFT SAGE SALZ SATZ SEIL SENF SIEB SOHN SPUR STAB STIL TAKT TANK TANZ TEIG TEIL TEXT TIER TOPF TURM UFER VASE VIEH VOLK WAHL WAND WARE WERT WIND WIRT WITZ WOLF WURM ZAHN ZAUN ZELT ZIEL ZINK ZOLL ACKER ADLER AHORN ALARM AMPEL ANGST ASCHE ATLAS AUTOR BAUER BEERE BIENE BLATT BLECH BLICK BLITZ BLOCK BLUSE BOGEN BRAND BRILLE BRUST BUCHT DAUER DECKE DIENST DOLCH DRACHE DRAHT DRUCK DUNST EIMER ENKEL ERBSE ERNTE ESSIG FADEN FAHNE FALKE FEIER FEIND FERSE FEUER FLECK FLIEGE FLOSS FRAGE FRIST FUCHS GABEL GEIST GEMSE GRUND GURKE HAFEN HALDE HECKE HEFTE HEXE HITZE HOBBY HOTEL HUMOR INSEL JACKE KABEL KANAL KARTE KERZE KETTE KIOSK KLANG KNOPF KRAFT KRANZ KREIS KRIEG KRONE KUGEL KUNDE KURVE LADEN LAUBE LEHRE LEINE LICHT LIEBE LINIE LISTE LOEWE LUCHS LUNGE MAGEN MARKT MASKE MEILE MENGE METER MILCH MODUL MOTOR NADEL NIERE NUDEL OASE OLIVE OPFER ORDEN ORGEL PAUSE PERLE PFAHL PFLUG PHASE PIANO PLATZ PREIS PROBE PUNKT QUARK RADIO RAMPE RASEN REGAL REGEL REISE RINDE ROBBE ROMAN ROUTE RUDER RUMPF SAHNE SALAT SAUCE SAEGE SCHAL SCHEIN SEGEL SEIDE SEITE SERIE SOCKE SPEER SPORT STAAT STAHL STAUB STIER STIRN STOCK STOFF STORCH STUFE STUNDE SUPPE TAFEL TALER TANTE TAUBE TEICH THEMA THRON TIGER TINTE TITEL TOAST TONNE TREND TRUPP TUCH TULPE UNION VATER WACHE WAGEN WELLE WIESE WITWE WOCHE WUNDE WURST ZANGE ZEBRA ZEUGE ZIEGE ZUNGE ZWERG ZWIRN ABFALL ABSATZ ANFANG ANRUF ANZUG ARBEIT BALKON BERUF BESUCH BETRAG BEWEIS BILDER BLUMEN BRATEN BRIEFE BUDGET CHANCE DOKTOR ERFOLG FABRIK FARBEN FERIEN FIGUR FLOETE FRIEDE FRUCHT GEBIET GEGEND GEHALT GERICHT GESANG GEWINN GLAUBE GRENZE GRUPPE HAENDE HANDEL HEIMAT HIMMEL HOEHLE INHALT KAEFER KARTEN KLASSE KLEIDER KOFFER KOPIE KRISE KUNDEN KUPFER MARKEN MEDIEN METALL MITTAG MODELL MONATE NATUR ORANGE PAKET PALAST PAPIER PARTEI PERSON PLANET PREISE RAKETE RENTE RICHTER ROLLEN RUECKEN SALATE SCHALE SCHATZ SCHERZ SCHLAG SCHLOSS SCHMERZ SCHNEE SCHRITT SENDER SILBER SPIELE TABAK TERMIN TRAUBE UEBUNG UNFALL URLAUB VEREIN VERTRAG VOGELN WALZER WECKER WINDEL WORTE ZAHLEN ZEICHEN ZIMMER ZUNFT ANGEBOT ANTWORT ARTIKEL AUSFLUG AUSGANG BERICHT BUERGER BUTTER CHEMIE DENKMAL DIAMANT ENERGIE FAMILIE FASSADE FEBRUAR FRIEDEN GEDICHT GEMUESE GIRAFFE GITARRE KAMERAD KAPITEL KATALOG KINDERN KIRSCHE KLAVIER KOMPASS KOSTEN LOESUNG MAGAZIN MATRATZE MEDIZIN MEINUNG MITTWOCH MUSEEN NACHBAR NUDELN OKTOBER PAKETE PALMEN PFLANZE PLAKAT POLIZEI PROBLEM PROGRAMM PUBLIKUM QUADRAT RUCKSACK SAMSTAG SCHLAGER SEKUNDE SOLDAT SONNTAG SPRACHE STRASSE STUDENT SYMBOL TABELLE THEATER TOMATE TRAKTOR TRAUBEN TURNIER UNIFORM VERKEHR VERSUCH VITAMIN VORHANG WOHNUNG ZEITUNG ZEUGNIS ZITRONE ZUKUNFT ZWIEBEL ABSCHIED AUFGABE BAHNHOF BEGRIFF BETRIEB BILDSCHIRM COMPUTER DIREKTOR DREIECK EINKAUF ELEKTRIK ERGEBNIS FEIERTAG FEUERWEHR FLUGHAFEN FOTOGRAF FREITAG FREUNDIN GARDEROBE GEHEIMNIS GEMEINDE GETRAENK HANDWERK HOCHZEIT HOFFNUNG INTERNET KALENDER KARNEVAL KUENSTLER LITERATUR MITGLIED NACHBARN NOVEMBER PARKPLATZ PASSAGIER PERSONAL POSTKARTE PROFESSOR RECHNUNG RICHTUNG SAMMLUNG SCHNEIDER SEMINAR UMGEBUNG VERSION WAEHRUNG WERKZEUG ZUSCHAUER ABENTEUER ANZEIGE BEWEGUNG BIBLIOTHEK".split(" ");
 let MAX=8;const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -214,7 +216,7 @@ async function isNoun(g){
   const url="https://de.wiktionary.org/w/api.php?action=query&format=json&origin=*&prop=categories&cllimit=max&clcategories="+encodeURIComponent("Kategorie:Substantiv (Deutsch)")+"&titles="+encodeURIComponent(vs.join("|"));
   const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{return await fetch(u,{signal:c.signal})}finally{clearTimeout(t)}};
   const why=e=>e&&e.name==="AbortError"?"Zeitüberschreitung":e&&e.message==="Failed to fetch"||e&&e.name==="TypeError"?"Verbindung blockiert oder offline":(e&&e.message)||"Fehler";
-  // 1. Versuch: Wortart prüfen (bis zu zwei Anläufe)
+  // Attempt 1: check the part of speech (up to two tries)
   for(let a=0;a<2;a++){
     try{
       const r=await get(url);if(!r.ok)throw new Error("HTTP "+r.status);
@@ -223,7 +225,7 @@ async function isNoun(g){
       cache.set(g,ok);return ok;
     }catch(e){lastErr=why(e)}
   }
-  // 2. Versuch (Notlösung): nur prüfen, ob es im Wörterbuch einen Eintrag gibt
+  // Attempt 2 (fallback): only check that the dictionary has an entry for the word
   try{
     let miss=0;
     for(const v of vs){const r=await get("https://de.wiktionary.org/api/rest_v1/page/summary/"+encodeURIComponent(v));if(r.ok){cache.set(g,true);return true}if(r.status===404)miss++;else throw new Error("HTTP "+r.status)}
@@ -269,7 +271,7 @@ function render(){
   document.querySelectorAll("#kb .k[data-l]").forEach(b=>{const l=b.dataset.l,v=st[l],multi=v==="c"&&secret.split(l).length-1>gp[l].size;b.className="k"+(v?" s-"+(multi?"m":v):"")});
   dbgRender();save();
 }
-// Laufende Runde sichern, damit sie nach einem Neuladen der Seite (z. B. durch iOS) weitergespielt werden kann
+// Save the running round so it can be resumed after a page reload (e.g. when iOS kills the web app)
 function save(){if(!secret)return;if(over||$("game").hidden){ls.set("wq-st","");return}
   ls.set("wq-st",JSON.stringify({N,MAX,secret,rows,cur,pos,t0,hb:Date.now()}))}
 function fm1(ms){const q=Math.floor(Math.max(0,+ms||0)/100),t=Math.floor(q/10);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")+"."+q%10}
@@ -277,7 +279,7 @@ function fmt(ms){const t=Math.floor(ms/1000);return String(Math.floor(t/60)).pad
 function tick(){$("clock").textContent=fmt((tEnd||Date.now())-t0)}
 setInterval(()=>{if(!$("game").hidden){tick();save()}},1000);
 let tt;function toast(m,ms){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),ms||1600)}
-// Highscores (lokal im Browser, je Wortlänge eine Liste mit 20 Plätzen)
+// Highscores (stored locally in the browser, one list of 20 places per word length)
 const HS_N=20;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function hsLoad(){try{const o=JSON.parse(ls.get("wq-hs")||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}}
@@ -287,7 +289,7 @@ function hsTable(n,hl,sm){const a=(Array.isArray(hsLoad()[n])?hsLoad()[n]:[]).sl
   if(!a.length)return'<div class="hse">Noch keine Einträge</div>';
   const fs=n<=5?14:n===6?13:n===7?12:11.5,wd=e=>String(e.w||"").replace(/[^A-Z]/g,"");
   return'<div class="hst'+(sm?" sm":"")+'"><table class="hs" style="font-size:'+fs+'px"><thead><tr><th>Platz</th><th>Runde</th><th>Spielzeit</th><th>Wort</th><th>Datum</th></tr></thead><tbody>'+a.map((e,i)=>'<tr class="'+(i===hl?"hl ":"")+(i<3?"tp":"")+'"><td>'+(i+1)+'</td><td>'+(+e.r||0)+(+e.m?"/"+(+e.m):"")+'</td><td>'+fm1(e.t)+'</td>'+(wd(e)?'<td class="wd" data-n="'+n+'" data-i="'+i+'">'+wd(e)+'</td>':'<td>–</td>')+'<td>'+fd(e.d)+'</td></tr>').join("")+'</tbody></table></div>'}
-// Spielverlauf: Wort in der Tabelle gedrückt halten
+// Game history: long-press a word in the table
 let hpT=0,hpEl=null;
 function hpHide(){clearTimeout(hpT);if(hpEl){hpEl.remove();hpEl=null}}
 function hpShow(td){
@@ -363,7 +365,7 @@ addEventListener("orientationchange",()=>setTimeout(()=>{if(!$("game").hidden)re
 addEventListener("pageshow",()=>{if(!$("game").hidden)render()});
 addEventListener("pagehide",save);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
-// Nach einem Neuladen die laufende Runde wiederherstellen
+// Restore the running round after a reload
 try{const s=JSON.parse(ls.get("wq-st")||"null");
   if(s&&typeof s.secret==="string"&&s.N>=3&&s.N<=8&&s.secret.length===s.N&&Array.isArray(s.rows)&&Array.isArray(s.cur)&&s.cur.length===s.N&&s.MAX>=4&&s.MAX<=13&&s.rows.length<s.MAX){
     N=s.N;MAX=s.MAX;secret=s.secret;rows=s.rows;cur=s.cur;pos=Math.min(Math.max(+s.pos||0,0),N-1);over=false;dead=new Set();
@@ -371,18 +373,18 @@ try{const s=JSON.parse(ls.get("wq-st")||"null");
     $("start").hidden=true;$("game").hidden=false;render();tick();toast("Runde wiederhergestellt")}
 }catch(e){ls.set("wq-st","")}
 
-// Diagnose (versteckt): 5x schnell auf den Titel tippen blendet Messwerte ein und wieder aus
+// Hidden diagnostics: tap the title 5 times quickly to toggle the viewport readout
 const dbgLog=[];let dbgSig="",dbgOn=false,dbgTaps=[];
 function dbgInfo(tag){
   const p=document.createElement("div");p.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.body.appendChild(p);
   const U=["vh","lvh","svh","dvh"].map(k=>{const d=document.createElement("div");d.style.cssText="position:fixed;visibility:hidden;height:100"+k;document.body.appendChild(d);const h=d.offsetHeight;d.remove();return k+h}).join(" ");
   const cs=getComputedStyle(p),vv=window.visualViewport,b=$("board"),g=$("game").hidden;
-  const l=tag+" | v"+APP_VER+" | in "+innerWidth+"x"+innerHeight+" vv "+(vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" y"+Math.round(vv.offsetTop):"-")+" "+U+" oh "+outerHeight+" scr "+screen.width+"x"+screen.height+" ins "+cs.paddingTop+"/"+cs.paddingBottom+" html "+document.documentElement.clientHeight+" body "+document.body.clientHeight+(g?"":" board "+b.clientHeight+" s "+b.style.getPropertyValue("--s"))+" sa "+(navigator.standalone?1:0);
+  const l=tag+" | v"+APP_VER+" | in "+innerWidth+"x"+innerHeight+" vv "+(vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" y"+Math.round(vv.offsetTop):"-")+" "+U+" oh "+outerHeight+" gap "+document.documentElement.style.getPropertyValue("--gapb")+" scr "+screen.width+"x"+screen.height+" ins "+cs.paddingTop+"/"+cs.paddingBottom+" html "+document.documentElement.clientHeight+" body "+document.body.clientHeight+(g?"":" board "+b.clientHeight+" s "+b.style.getPropertyValue("--s"))+" sa "+(navigator.standalone?1:0);
   p.remove();return l}
 function dbgAdd(tag){try{dbgLog.push(((new Date()).toLocaleTimeString("de-DE"))+" "+dbgInfo(tag));if(dbgLog.length>30)dbgLog.shift();dbgShow()}catch(e){}}
 function dbgRender(){try{const b=$("board"),sig=innerHeight+"|"+innerWidth+"|"+b.clientHeight+"|"+b.style.getPropertyValue("--s");if(sig!==dbgSig){dbgSig=sig;dbgAdd("render r"+rows.length)}}catch(e){}}
 function dbgShow(){let d=$("dbg");if(!dbgOn){if(d)d.remove();return}
-  if(!d){d=document.createElement("pre");d.id="dbg";d.style.cssText="position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:99;margin:0;padding:8px;background:rgba(0,0,0,.88);color:#8f8;font:9px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;border:1px solid #484;border-radius:8px;pointer-events:none;max-height:45vh;overflow:hidden";document.body.appendChild(d)}
+  if(!d){d=document.createElement("pre");d.id="dbg";d.style.cssText="position:fixed;left:6px;right:6px;bottom:calc(var(--bp) + 6px);z-index:99;margin:0;padding:8px;background:rgba(0,0,0,.88);color:#8f8;font:9px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;border:1px solid #484;border-radius:8px;pointer-events:none;max-height:45vh;overflow:hidden";document.body.appendChild(d)}
   d.textContent=dbgLog.slice(-14).join("\n")}
 document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("h1,.ttl")))return;const n=Date.now();dbgTaps=dbgTaps.filter(t=>n-t<2000);dbgTaps.push(n);if(dbgTaps.length>=5){dbgTaps=[];dbgOn=!dbgOn;if(dbgOn)dbgAdd("an");dbgShow()}});
 addEventListener("resize",()=>dbgAdd("resize"));
