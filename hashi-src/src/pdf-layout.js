@@ -112,6 +112,9 @@
   const CELL = 6.5;                              // einheitliche Rasterweite aller Rätsel in mm
   // Perforationsstreifen an der Blattmitte: Breite in mm (0 = aus)
   let perfOn = 0;
+  // Einzelblätter: jede Seite ist eine rechte Seite (nur Vorderseiten), Bund links
+  let allRecto = false;
+  const recto = side => allRecto || side === 1;
 
   const AH = PH - M.top - M.bottom;
   const awOf = perf => A5W - 2 * M.side - (+perf || 0);
@@ -141,7 +144,7 @@
   // Rahmen-Positionen (mm, relativ zur A5-Seite) je Layout
   function slots(layout, side, sizes, perf) {
     const aw = awOf(perf), ah = AH;
-    const x0 = M.side + (side === 1 ? (+perf || 0) : 0);       // Streifen liegt an der Blattmitte
+    const x0 = M.side + (side === 1 ? (+perf || 0) : 0);       // Streifen liegt am Bund (rechte Seite: links)
     const fr = ([w, h]) => ({ cell: CELL, fw: ext(w), fh: ext(h) });
     const res = [];
     if (layout === 'klein') {
@@ -219,14 +222,14 @@
   }
 
   function drawA5(pg, side, page) {
-    const ox = side * A5W;
-    const sl = slots(page.layout, side, page.puzzles.map(p => [p.w, p.h]), perfOn);
+    const ox = side * A5W, ps = recto(side) ? 1 : 0;
+    const sl = slots(page.layout, ps, page.puzzles.map(p => [p.w, p.h]), perfOn);
     page.puzzles.forEach((p, i) => drawPuzzle(pg, ox, sl[i], p, page.nrs[i], page.solution));
     // Seitenzahl außen unten
     if (page.pageNo == null) return;
     const s = String(page.pageNo), fs = 24;
     const yb = PH - 10;
-    if (side === 0) pg.text('F3', fs, ox + M.side, yb, s);
+    if (ps === 0) pg.text('F3', fs, ox + M.side, yb, s);
     else pg.text('F3', fs, ox + A5W - M.side - textW('F3', fs, s), yb, s);
   }
 
@@ -363,7 +366,7 @@
 
   // Innenseite des Covers: allgemeine Angaben zum Heft
   function drawInfo(pg, side, c) {
-    const x = side * A5W + M.side + (side === 1 ? perfOn : 0) + 4, w = awOf(perfOn) - 8;
+    const x = side * A5W + M.side + (recto(side) ? perfOn : 0) + 4, w = awOf(perfOn) - 8;
     pg.rgbF(c.color); pg.rect(x, 24, 18, 2.2, 'f');
     pg.rgbF(C.ink); pg.text('F2', 22, x, 40, 'Hashi');
     pg.rgbF(C.ink2); pg.text('F1', 10, x, 47, 'Das Brückenrätsel' + (c.band ? ` · Band ${c.band}` : ''));
@@ -387,6 +390,7 @@
   function render(a5pages, opts = {}) {
     const mode = opts.mode || 'single';
     perfOn = +opts.perf || 0;
+    allRecto = mode === 'single';
     const pages = [];
     for (const [l, r] of impose(a5pages, mode)) {
       const pg = new Page();
@@ -400,9 +404,10 @@
         pg.line(A5W, 0, A5W, 4); pg.line(A5W, PH - 4, A5W, PH);
       }
       if (perfOn) {
-        // Perforations-/Schnittlinien links und rechts der Blattmitte
+        // Perforations-/Schnittlinie am Bund jeder Seite
         pg.stroke(0.55); pg.lw(0.3); pg.cap(1); pg.dash(0.01, 1.4);
-        for (const [pp, x] of [[l, A5W - perfOn], [r, A5W + perfOn]]) if (pp && pp.type !== 'blank') pg.line(x, 0, x, PH);
+        const px = sd => sd * A5W + (recto(sd) ? perfOn : A5W - perfOn);
+        for (const [pp, sd] of [[l, 0], [r, 1]]) if (pp && pp.type !== 'blank') pg.line(px(sd), 0, px(sd), PH);
         pg.dash(0); pg.cap(0);
       }
       pages.push(pg);

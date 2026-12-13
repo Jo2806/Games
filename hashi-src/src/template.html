@@ -128,14 +128,16 @@ fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);a
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-// App-Icon (Home-Bildschirm und Tab), zur Laufzeit gezeichnet
+// App-Icon (Home-Bildschirm und Tab), zur Laufzeit gezeichnet: ein gelöstes Mini-Hashi
 try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
   x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
-  x.strokeStyle="#cdbf9c";x.lineWidth=4;x.beginPath();x.moveTo(62,62);x.lineTo(118,62);x.moveTo(62,62);x.lineTo(62,118);
-  x.moveTo(113,62);x.lineTo(113,118);x.moveTo(123,62);x.lineTo(123,118);x.stroke();
-  const isl=(a,b,n)=>{x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=4;x.beginPath();x.arc(a,b,17,0,7);x.fill();x.stroke();
-    x.fillStyle="#ece8df";x.font="600 20px -apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,a,b+1)};
-  isl(62,62,"2");isl(118,62,"3");isl(62,118,"1");isl(118,118,"2");
+  const A=[60,62],B=[120,62],C=[60,120],D=[120,120];
+  x.strokeStyle="#cdbf9c";x.lineWidth=5;x.lineCap="round";x.beginPath();
+  x.moveTo(A[0],A[1]-6);x.lineTo(B[0],B[1]-6);x.moveTo(A[0],A[1]+6);x.lineTo(B[0],B[1]+6);   // Doppelbrücke
+  x.moveTo(A[0],A[1]);x.lineTo(C[0],C[1]);x.moveTo(C[0],C[1]);x.lineTo(D[0],D[1]);x.stroke();
+  const isl=(p,n,gold)=>{x.fillStyle=gold?"#c9b17a":"#cdbf9c";x.beginPath();x.arc(p[0],p[1],16,0,7);x.fill();
+    x.fillStyle="#1b1c1e";x.font="700 21px Geist,-apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,p[0],p[1]+1.5)};
+  isl(A,"3",true);isl(B,"2");isl(C,"2");isl(D,"1");
   $("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
 
 const LAYS=[["klein","6 klein","","k"],["mittel","2 mittel","","m"],["duo","2 gemischt","","d"],["gross","1 groß","","g"]];
@@ -147,7 +149,7 @@ const DM={leicht:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 
   schwer:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/></svg>'};
 const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single",perf:false,perfw:10};
 const MODES=[["single","Einzelblätter","einseitig, schneiden"],["duplex","Booklet","beidseitig drucken"],["manual","Booklet","ohne Duplex"]];
-const MHINT={single:"Seiten der Reihe nach, je zwei pro Blatt. Blätter in der Mitte schneiden.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
+const MHINT={single:"Nur Vorderseiten: jede Seite ist eine rechte Seite mit Seitenzahl rechts unten und Bund links. Je zwei Seiten pro A4-Blatt, in der Mitte schneiden.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
 const COLS=[["#e6ef3a","Gelb"],["#f2a33a","Orange"],["#d9453b","Rot"],["#e05a9c","Pink"],["#9b6fd1","Lila"],["#4a90d9","Blau"],["#3fb8b0","Türkis"]];
 let cfg;try{cfg=Object.assign({},DEF,JSON.parse(ls.get("hashi.cfg")||"{}"))}catch(e){cfg=Object.assign({},DEF)}
 const perfMM=()=>cfg.perf?cfg.perfw:0;
@@ -183,7 +185,7 @@ function plan(){
 function summary(){
   const p=plan();const nP=p.length,nR=p.reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
   let tot=cfg.sol?nP*2:nP;
-  if(cfg.cov){tot+=2;if(cfg.mode==="single"){if(tot%2)tot++;tot++}else tot+=2}
+  if(cfg.cov)tot+=cfg.mode==="single"?3:4;
   if(cfg.mode!=="single")tot=Math.ceil(tot/4)*4;
   const sheets=cfg.mode==="single"?Math.ceil(tot/2):tot/4;
   $("sum").textContent=nP?`${nP} Seite${nP>1?"n":""} · ${nR} Rätsel · ${sheets} A4-Blatt${sheets>1?"/Blätter":""}${cfg.mode!=="single"?" (Booklet, "+tot+" Seiten)":""}${cfg.sol?" mit Lösungen":""}${cfg.cov?" und Cover":""}`.replace("Blatt/Blätter","Blätter"):"Noch keine Seiten gewählt";
@@ -254,7 +256,7 @@ $("go").addEventListener("click",async()=>{
       const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
       // Innenseite Cover = Info-Seite, Innenseite Rückseite bleibt leer (keine Rätsel auf Umschlag-Rückseiten)
       const info={type:"info",color:cfg.color,band:cfg.band,rows:[]};
-      if(cfg.mode==="single"){all=[cov,info,...all];if(all.length%2)all.push({type:"blank"});all.push(back)}
+      if(cfg.mode==="single"){all=[cov,info,...all,back]}
       else{all=[cov,info,...all,{type:"blank"}];while((all.length+1)%4)all.push({type:"blank"});all.push(back)}
     }else if(cfg.mode!=="single"){while(all.length%4)all.push({type:"blank"})}
     // Booklet: Seitenzahlen = Seiten im Heft (Cover = Seite 1, ohne Zahl)
