@@ -15,13 +15,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
 <style>
-:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:Geist,-apple-system,"SF Pro Text",system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
-body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
+body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:env(safe-area-inset-bottom,0px);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 .screen{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:0 16px 12px}
 [hidden]{display:none!important}
+#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none;user-select:none}
 #start{justify-content:center;align-items:center;text-align:center;gap:10px}
 h1{font-size:44px;font-weight:700;letter-spacing:-.03em;margin:0}
 h1 span{color:var(--gold)}
@@ -142,6 +143,7 @@ header .rg .back{display:flex;align-items:center;justify-content:center;padding:
   <div class="lens tr" id="tries"></div>
   <button class="main" id="go">Spiel starten</button>
   <button class="main ghost sm0" id="hs0">Bestenlisten</button>
+  <div id="ver"></div>
 </section>
 <section id="game" class="screen" hidden>
   <div class="top"><b id="cnt"></b><div class="bars" id="bars"></div></div>
@@ -167,6 +169,7 @@ header .rg .back{display:flex;align-items:center;justify-content:center;padding:
 </div></div>
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Highscore</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
 <script>
+const APP_VER="2026-12-13.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 const WORDS="BAD TAG ZUG HUT ARM OHR EIS AST ORT ZOO BUS TEE KUH TOR TON TAU SEE AXT EHE GAS HAI OST NOT TUER HAUS BAUM HUND BUCH BALL WALD MEER BERG SAND ROSE MOND BROT KAESE REIS WEIN BIER NASE HAND HAUT KOPF BANK BETT LAND GELD GAST HERZ JAHR KIND ZEIT WELT WORT KATZE TISCH FISCH STUHL TASSE BLUME APFEL BIRNE TRAUM LAMPE NACHT STERN WOLKE REGEN STEIN BRIEF KUECHE SCHAF PFERD VOGEL HONIG SPIEL FARBE STADT FLUSS KRAFT MUSIK GLUECK HUEGEL FREUND SCHULE GARTEN ZIMMER BRUECKE WINTER SOMMER HERBST KIRCHE BAECKER KAFFEE BANANE SCHUHE TASCHE MORGEN ABEND LEBEN BRUDER MUSEUM TREPPE BUECHER FENSTER SCHRANK SPIEGEL TELEFON KOENIGIN FRUECHTE GESICHT GEBAEUDE SCHWEIN ELEFANT FAHRRAD GEDANKE FLUGZEUG FRUEHLING HANDTUCH GESCHENK FREIHEIT KLEIDUNG LIEBLING SCHATTEN GEWITTER SCHULTER FERNSEHER KINDHEIT ABT AAL BAU BIT BOX DOM DUO EGO EID ELF EMU FAX FEE GEN GIN HEU HIT ION JOB KAI KOT LOB MAI MAL PIN POP RAD RAT REH RUM TIP UHU UFO WAL WUT ZAR ZEH ZIP BUG CAP ALGE ARZT ATOM AUGE AUTO BACH BAHN BAND BART BEET BEIL BILD BLUT BOOT BORD BOTE BURG CAFE CHOR DACH DAME DECK DIEB DING DORF DOSE DUFT ECHO ECKE EIER ELCH ENDE ENTE ERBE ERDE ESEL FACH FALL FARM FASS FELD FELL FERN FILM FLUG FLUR FORM FUND FUSS GABE GANG GANS GIFT GLAS GOLD GRAB HAAR HAFT HAHN HALS HARZ HASE HEER HELM HEMD HERD HIRT HOLZ HORN HOSE HUHN IDEE IGEL INFO JAGD JUDO KAHN KAMM KERN KIEL KINO KLEE KNIE KOCH KORB KURS LACK LAGE LAMM LAUB LAUF LEID LIED LOCH LOHN LUFT LUST MAIL MAIS MANN MARK MAST MAUS MEHL MIST MOOS MOPS NAME NEST NETZ NOTE NUSS OBST OFEN PAAR PARK PFAD PILZ PLAN POST PUTE RAND RANG RATE RAUM REIF REST RIND RING ROCK ROHR ROST RUHE SACK SAFT SAGE SALZ SATZ SEIL SENF SIEB SOHN SPUR STAB STIL TAKT TANK TANZ TEIG TEIL TEXT TIER TOPF TURM UFER VASE VIEH VOLK WAHL WAND WARE WERT WIND WIRT WITZ WOLF WURM ZAHN ZAUN ZELT ZIEL ZINK ZOLL ACKER ADLER AHORN ALARM AMPEL ANGST ASCHE ATLAS AUTOR BAUER BEERE BIENE BLATT BLECH BLICK BLITZ BLOCK BLUSE BOGEN BRAND BRILLE BRUST BUCHT DAUER DECKE DIENST DOLCH DRACHE DRAHT DRUCK DUNST EIMER ENKEL ERBSE ERNTE ESSIG FADEN FAHNE FALKE FEIER FEIND FERSE FEUER FLECK FLIEGE FLOSS FRAGE FRIST FUCHS GABEL GEIST GEMSE GRUND GURKE HAFEN HALDE HECKE HEFTE HEXE HITZE HOBBY HOTEL HUMOR INSEL JACKE KABEL KANAL KARTE KERZE KETTE KIOSK KLANG KNOPF KRAFT KRANZ KREIS KRIEG KRONE KUGEL KUNDE KURVE LADEN LAUBE LEHRE LEINE LICHT LIEBE LINIE LISTE LOEWE LUCHS LUNGE MAGEN MARKT MASKE MEILE MENGE METER MILCH MODUL MOTOR NADEL NIERE NUDEL OASE OLIVE OPFER ORDEN ORGEL PAUSE PERLE PFAHL PFLUG PHASE PIANO PLATZ PREIS PROBE PUNKT QUARK RADIO RAMPE RASEN REGAL REGEL REISE RINDE ROBBE ROMAN ROUTE RUDER RUMPF SAHNE SALAT SAUCE SAEGE SCHAL SCHEIN SEGEL SEIDE SEITE SERIE SOCKE SPEER SPORT STAAT STAHL STAUB STIER STIRN STOCK STOFF STORCH STUFE STUNDE SUPPE TAFEL TALER TANTE TAUBE TEICH THEMA THRON TIGER TINTE TITEL TOAST TONNE TREND TRUPP TUCH TULPE UNION VATER WACHE WAGEN WELLE WIESE WITWE WOCHE WUNDE WURST ZANGE ZEBRA ZEUGE ZIEGE ZUNGE ZWERG ZWIRN ABFALL ABSATZ ANFANG ANRUF ANZUG ARBEIT BALKON BERUF BESUCH BETRAG BEWEIS BILDER BLUMEN BRATEN BRIEFE BUDGET CHANCE DOKTOR ERFOLG FABRIK FARBEN FERIEN FIGUR FLOETE FRIEDE FRUCHT GEBIET GEGEND GEHALT GERICHT GESANG GEWINN GLAUBE GRENZE GRUPPE HAENDE HANDEL HEIMAT HIMMEL HOEHLE INHALT KAEFER KARTEN KLASSE KLEIDER KOFFER KOPIE KRISE KUNDEN KUPFER MARKEN MEDIEN METALL MITTAG MODELL MONATE NATUR ORANGE PAKET PALAST PAPIER PARTEI PERSON PLANET PREISE RAKETE RENTE RICHTER ROLLEN RUECKEN SALATE SCHALE SCHATZ SCHERZ SCHLAG SCHLOSS SCHMERZ SCHNEE SCHRITT SENDER SILBER SPIELE TABAK TERMIN TRAUBE UEBUNG UNFALL URLAUB VEREIN VERTRAG VOGELN WALZER WECKER WINDEL WORTE ZAHLEN ZEICHEN ZIMMER ZUNFT ANGEBOT ANTWORT ARTIKEL AUSFLUG AUSGANG BERICHT BUERGER BUTTER CHEMIE DENKMAL DIAMANT ENERGIE FAMILIE FASSADE FEBRUAR FRIEDEN GEDICHT GEMUESE GIRAFFE GITARRE KAMERAD KAPITEL KATALOG KINDERN KIRSCHE KLAVIER KOMPASS KOSTEN LOESUNG MAGAZIN MATRATZE MEDIZIN MEINUNG MITTWOCH MUSEEN NACHBAR NUDELN OKTOBER PAKETE PALMEN PFLANZE PLAKAT POLIZEI PROBLEM PROGRAMM PUBLIKUM QUADRAT RUCKSACK SAMSTAG SCHLAGER SEKUNDE SOLDAT SONNTAG SPRACHE STRASSE STUDENT SYMBOL TABELLE THEATER TOMATE TRAKTOR TRAUBEN TURNIER UNIFORM VERKEHR VERSUCH VITAMIN VORHANG WOHNUNG ZEITUNG ZEUGNIS ZITRONE ZUKUNFT ZWIEBEL ABSCHIED AUFGABE BAHNHOF BEGRIFF BETRIEB BILDSCHIRM COMPUTER DIREKTOR DREIECK EINKAUF ELEKTRIK ERGEBNIS FEIERTAG FEUERWEHR FLUGHAFEN FOTOGRAF FREITAG FREUNDIN GARDEROBE GEHEIMNIS GEMEINDE GETRAENK HANDWERK HOCHZEIT HOFFNUNG INTERNET KALENDER KARNEVAL KUENSTLER LITERATUR MITGLIED NACHBARN NOVEMBER PARKPLATZ PASSAGIER PERSONAL POSTKARTE PROFESSOR RECHNUNG RICHTUNG SAMMLUNG SCHNEIDER SEMINAR UMGEBUNG VERSION WAEHRUNG WERKZEUG ZUSCHAUER ABENTEUER ANZEIGE BEWEGUNG BIBLIOTHEK".split(" ");
 let MAX=8;const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -263,7 +266,7 @@ function render(){
   const st={},gp={};
   rows.forEach(r=>[...r.g].forEach((c,i)=>{const v=r.m[i];if(v==="c"){(gp[c]=gp[c]||new Set()).add(i);st[c]="c"}else if(v==="p"){if(st[c]!=="c")st[c]="p"}else if(!st[c])st[c]="a"}));
   document.querySelectorAll("#kb .k[data-l]").forEach(b=>{const l=b.dataset.l,v=st[l],multi=v==="c"&&secret.split(l).length-1>gp[l].size;b.className="k"+(v?" s-"+(multi?"m":v):"")});
-  save();
+  dbgRender();save();
 }
 // Laufende Runde sichern, damit sie nach einem Neuladen der Seite (z. B. durch iOS) weitergespielt werden kann
 function save(){if(!secret)return;if(over||$("game").hidden){ls.set("wq-st","");return}
@@ -362,6 +365,23 @@ try{const s=JSON.parse(ls.get("wq-st")||"null");
     t0=s.t0+(Date.now()-s.hb);tEnd=0;
     $("start").hidden=true;$("game").hidden=false;render();tick();toast("Runde wiederhergestellt")}
 }catch(e){ls.set("wq-st","")}
+
+// Diagnose (versteckt): 5x schnell auf den Titel tippen blendet Messwerte ein und wieder aus
+const dbgLog=[];let dbgSig="",dbgOn=false,dbgTaps=[];
+function dbgInfo(tag){
+  const p=document.createElement("div");p.style.cssText="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";document.body.appendChild(p);
+  const cs=getComputedStyle(p),vv=window.visualViewport,b=$("board"),g=$("game").hidden;
+  const l=tag+" | v"+APP_VER+" | in "+innerWidth+"x"+innerHeight+" vv "+(vv?Math.round(vv.width)+"x"+Math.round(vv.height)+" y"+Math.round(vv.offsetTop):"-")+" scr "+screen.width+"x"+screen.height+" ins "+cs.paddingTop+"/"+cs.paddingBottom+" html "+document.documentElement.clientHeight+" body "+document.body.clientHeight+(g?"":" board "+b.clientHeight+" s "+b.style.getPropertyValue("--s"))+" sa "+(navigator.standalone?1:0);
+  p.remove();return l}
+function dbgAdd(tag){try{dbgLog.push(((new Date()).toLocaleTimeString("de-DE"))+" "+dbgInfo(tag));if(dbgLog.length>30)dbgLog.shift();dbgShow()}catch(e){}}
+function dbgRender(){try{const b=$("board"),sig=innerHeight+"|"+innerWidth+"|"+b.clientHeight+"|"+b.style.getPropertyValue("--s");if(sig!==dbgSig){dbgSig=sig;dbgAdd("render r"+rows.length)}}catch(e){}}
+function dbgShow(){let d=$("dbg");if(!dbgOn){if(d)d.remove();return}
+  if(!d){d=document.createElement("pre");d.id="dbg";d.style.cssText="position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:99;margin:0;padding:8px;background:rgba(0,0,0,.88);color:#8f8;font:9px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;border:1px solid #484;border-radius:8px;pointer-events:none;max-height:45vh;overflow:hidden";document.body.appendChild(d)}
+  d.textContent=dbgLog.slice(-14).join("\n")}
+document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("h1,.ttl")))return;const n=Date.now();dbgTaps=dbgTaps.filter(t=>n-t<2000);dbgTaps.push(n);if(dbgTaps.length>=5){dbgTaps=[];dbgOn=!dbgOn;if(dbgOn)dbgAdd("an");dbgShow()}});
+addEventListener("resize",()=>dbgAdd("resize"));
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>dbgAdd("vv-resize"));
+dbgAdd("start");
 </script>
 </body>
 </html>

@@ -86,10 +86,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .len{height:46px;border-radius:12px;background:var(--tile);border:1px solid var(--line);font-size:15px}
 .len.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
 .main{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin-top:6px}
+#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none;user-select:none}
 </style>
 </head>
 <body>
 <section id="start">
+  <div id="ver"></div>
   <h1>Schiffe <span>versenken</span></h1>
   <p class="sub">Stelle Flotte und Feld ein, dann geht es los.</p>
   <div class="lbl">Flotte</div>
@@ -127,6 +129,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="toast"></div>
 <div id="mo" hidden><div class="hbox" id="mb"></div></div>
 <script>
+const APP_VER="2026-12-13.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 // App-Icon (Home-Bildschirm und Browser-Tab), zur Laufzeit gezeichnet
