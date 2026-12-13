@@ -177,7 +177,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2>Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div id="hsbody"></div></div></div>
 <div id="sp" hidden><div class="spb" id="spb"></div></div>
 <script>
-const APP_VER="2026-12-13.6";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-13.7";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -329,7 +329,7 @@ $("start").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retu
 function showStart(){$("app").hidden=true;$("start").hidden=false;closeM();cfgUI()}
 
 // ---- Game ----
-let S,T,R,C,g,giv,NEED,FL,FLs,tool=8,hist=[],t0,tEnd,won,errs=new Set(),drag=null,last=-1,snap,moved;
+let S,T,R,C,g,giv,NEED,FL,FLs,tool=1,hist=[],t0,tEnd,won,errs=new Set(),drag=null,last=-1,snap,moved;
 const isS=i=>giv.has(i)||g[i]>=2;
 const dt=i=>giv.has(i)?T[i]:g[i];
 const fmt=ms=>{const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
@@ -340,7 +340,7 @@ function build(){
   if(!p&&cfg.auto)for(z=cfg.size+1;z<=14&&!p;z++)p=makePuzzle(z,fl,cfg.diff);
   if(!p){toast("Die Flotte passt nicht aufs Feld. Bitte Feld vergrößern oder Schiffe reduzieren.");return}
   Z=p.S.length**.5|0;S=p.S;T=p.T;R=p.R;C=p.C;giv=p.giv;FL=fl;FLs=fl.join();NEED={};SIZES.forEach(L=>NEED[L]=fl.filter(x=>x===L).length);
-  g=Array(Z*Z).fill(0);hist=[];lastCyc=-1;errs=new Set();t0=Date.now();tEnd=0;won=false;tool=8;
+  g=Array(Z*Z).fill(0);hist=[];lastCyc=-1;errs=new Set();t0=Date.now();tEnd=0;won=false;tool=1;
   $("start").hidden=true;$("app").hidden=false;tl();render();tickT();
   toast(p.uniq?"Rätsel bereit":"Hinweis: Eindeutigkeit konnte nicht garantiert werden")}
 // Connected ship groups (d=true: also diagonally), ok = straight line
@@ -383,15 +383,19 @@ function tl(){document.querySelectorAll("#pal [data-t]").forEach(b=>b.classList.
 function cellAt(x,y){const e=document.elementFromPoint(x,y),c=e&&e.closest?e.closest(".c"):null;return c?+c.dataset.i:-1}
 function paint(i){if(i<0||i===last||giv.has(i)||won)return;last=i;
   if(g[i]!==drag){if(!moved){hist.push(snap);moved=true}g[i]=drag;errs.clear();render()}}
-// Fixed order on every tap: water, any shape, single ship, middle, end up, right, down, left, empty, then water again
-const CYCLE=[1,8,2,3,4,5,6,7,0];
-function cycle(i){const k=CYCLE.indexOf(g[i]),v=CYCLE[(k+1)%CYCLE.length];hist.push(g.join());g[i]=v;lastCyc=i;errs.clear();render();fin()}
-// lastCyc: the cell last changed while cycling. If it became empty, the next tap sets water instead of the selected tool.
+// Tap cycle follows the palette order from left to right and then wraps around:
+// water, any shape, middle, end up, right, down, left, empty, water ...
+// The single-ship circle has no palette button. It only joins the cycle (after "any shape")
+// when the fleet contains 1-ships, otherwise such a puzzle could not be solved.
+const order=()=>NEED[1]>0?[1,8,2,3,4,5,6,7,0]:[1,8,3,4,5,6,7,0];
+function cycle(i){const o=order(),k=o.indexOf(g[i]),v=o[(k+1)%o.length];hist.push(g.join());g[i]=v;lastCyc=i;errs.clear();render();fin()}
+// lastCyc: the cell the current tap sequence is working on. A tap on it moves on to the next piece in the cycle.
+// A tap on any other cell first places exactly the selected piece (or moves on, if it already shows that piece).
 let cyc=-1,lastCyc=-1;
 $("g").addEventListener("pointerdown",e=>{const i=cellAt(e.clientX,e.clientY);if(i<0||giv.has(i)||won)return;
   snap=g.join();moved=false;last=-1;
-  if(tool!==0&&(g[i]>=1||i===lastCyc)){cyc=i;return}
-  lastCyc=-1;drag=tool;paint(i)});
+  if(i===lastCyc||g[i]===tool){cyc=i;return}
+  lastCyc=i;drag=tool;paint(i)});
 $("g").addEventListener("pointermove",e=>{if(cyc>=0){if(cellAt(e.clientX,e.clientY)!==cyc)cyc=-1;return}if(drag!==null)paint(cellAt(e.clientX,e.clientY))});
 const up=e=>{if(cyc>=0){const i=cyc,ok=e&&e.type==="pointerup"&&cellAt(e.clientX,e.clientY)===i;cyc=-1;if(ok)cycle(i);return}
   if(drag!==null){drag=null;fin()}};
@@ -399,7 +403,7 @@ addEventListener("pointerup",up);addEventListener("pointercancel",up);
 document.querySelectorAll("#pal [data-t]").forEach(b=>b.onclick=()=>{tool=+b.dataset.t;lastCyc=-1;tl()});
 $("un").onclick=()=>{if(won||!hist.length)return;lastCyc=-1;g=hist.pop().split(",").map(Number);errs.clear();render()};
 $("hi").onclick=()=>{if(won)return;const c=[];for(let i=0;i<Z*Z;i++)if(!giv.has(i)&&g[i]!==(S[i]?T[i]:1))c.push(i);
-  if(!c.length)return toast("Nichts mehr zu tun");hist.push(g.join());const i=c[rnd(c.length)];g[i]=S[i]?T[i]:1;errs.clear();t0-=30000;penFx();tickT();render();fin()};
+  if(!c.length)return toast("Nichts mehr zu tun");hist.push(g.join());const i=c[rnd(c.length)];g[i]=S[i]?T[i]:1;errs.clear();lastCyc=-1;t0-=30000;penFx();tickT();render();fin()};
 // Hint penalty: +30 s on the clock with a small animated label
 function penFx(){const p=$("pen"),t=$("tm");[p,t].forEach(e=>e.classList.remove("on","bump"));void p.offsetWidth;p.classList.add("on");t.classList.add("bump");clearTimeout(penFx.k);penFx.k=setTimeout(()=>{p.classList.remove("on");t.classList.remove("bump")},1800)}
 $("ck").onclick=()=>{if(won)return;errs=new Set();for(let i=0;i<Z*Z;i++)if(!giv.has(i)&&((g[i]>=2&&!S[i])||(g[i]===1&&S[i])||(g[i]>=2&&g[i]!==8&&S[i]&&g[i]!==T[i])))errs.add(i);render();
@@ -460,7 +464,7 @@ function fireworks(){
 function menu(){const st=d=>{const n=ls.get("sv-n-"+d)||0,b=+ls.get("sv-b-"+d);return d+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
   showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Schwierigkeit (gilt ab dem nächsten Rätsel)</div><div class="df">'+Object.keys(GV).map(d=>'<button class="len'+(d===cfg.diff?" on":"")+'" data-d="'+d+'">'+d+"</button>").join("")+"</div><p>"+Object.keys(GV).map(st).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main" id="cf" style="background:var(--tile);color:var(--tx);border:1px solid var(--line)">Flotte und Feld ändern</button>')}
 $("mn").onclick=menu;$("bk").onclick=showStart;
-$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Finde die versteckte Flotte. Anzahl und Größe der Schiffe sowie die Feldgröße stellst du vor dem Start ein. Das Rätsel wird so gebaut, dass es genau eine Lösung gibt. Gelingt das nicht, weist die App darauf hin.</p><p>Die Zahlen am Rand zeigen, wie viele Schiffsteile in der Zeile oder Spalte liegen. Sie werden grün, wenn die Zahl stimmt, und rot, wenn es zu viele sind.</p><p>Schiffe berühren sich nie, auch nicht diagonal. Einige Teile sind vorgegeben, von jedem Schiff aber nie alle.</p><p>Wähle unten das Stück: Wasser, „Schiff“ (ein Schiffsteil, dessen Form du noch nicht festlegst, als Quadrat mit Rahmen), Mittelstück (Quadrat) oder ein Endstück. Beim Endstück zeigt die runde Seite nach außen, die gerade Seite dorthin, wo das Schiff weitergeht. Tippe oder wische über leere Felder, um das gewählte Stück zu setzen. Tippst du auf ein bereits gesetztes Feld, wechselt es bei jedem Tipp zur nächsten Variante: Wasser, Schiff, Einzelschiff (Kreis), Mittelstück, Ende (oben, rechts, unten, links), leer und danach wieder Wasser. Ist ein Feld durch das Durchschalten leer geworden, setzt der nächste Tipp darauf Wasser. Mit dem Löschen-Werkzeug kannst du außerdem über mehrere Felder wischen und sie leeren.</p><p>„Prüfen“ meldet ein „Schiff“-Teil nicht als Fehler, wenn dort wirklich ein Schiff liegt. Gelöst ist das Rätsel aber erst, wenn jedes Schiffsteil seine endgültige Form hat.</p><p>Unter dem Raster färbt sich ein Schiff gold, sobald es mit den passenden Stücken komplett eingetragen ist.</p><p>Ein Tipp kostet 30 Sekunden auf der Uhr.</p>');
+$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Finde die versteckte Flotte. Anzahl und Größe der Schiffe sowie die Feldgröße stellst du vor dem Start ein. Das Rätsel wird so gebaut, dass es genau eine Lösung gibt. Gelingt das nicht, weist die App darauf hin.</p><p>Die Zahlen am Rand zeigen, wie viele Schiffsteile in der Zeile oder Spalte liegen. Sie werden grün, wenn die Zahl stimmt, und rot, wenn es zu viele sind.</p><p>Schiffe berühren sich nie, auch nicht diagonal. Einige Teile sind vorgegeben, von jedem Schiff aber nie alle.</p><p>Wähle unten das Stück: Wasser, „Schiff“ (ein Schiffsteil, dessen Form du noch nicht festlegst, als Quadrat mit Rahmen), Mittelstück (Quadrat) oder ein Endstück. Beim Endstück zeigt die runde Seite nach außen, die gerade Seite dorthin, wo das Schiff weitergeht. Zu Beginn ist Wasser gewählt. Der erste Tipp auf ein Feld setzt genau das gewählte Stück, mit Wischen füllst du mehrere Felder. Jeder weitere Tipp auf dasselbe Feld wechselt zum nächsten Stück in der Reihenfolge der Leiste nach rechts: Wasser, Schiff, Mitte, Ende (oben, rechts, unten, links), Löschen und danach wieder Wasser. Zeigt ein Feld schon das gewählte Stück, geht der Tipp direkt zum nächsten. Der Kreis für das Einzelschiff taucht nur in Rätseln mit 1er-Schiffen in dieser Reihenfolge auf (nach „Schiff“). Mit dem Löschen-Werkzeug kannst du über mehrere Felder wischen und sie leeren.</p><p>„Prüfen“ meldet ein „Schiff“-Teil nicht als Fehler, wenn dort wirklich ein Schiff liegt. Gelöst ist das Rätsel aber erst, wenn jedes Schiffsteil seine endgültige Form hat.</p><p>Unter dem Raster färbt sich ein Schiff gold, sobald es mit den passenden Stücken komplett eingetragen ist.</p><p>Ein Tipp kostet 30 Sekunden auf der Uhr.</p>');
 $("mo").onclick=e=>{const t=e.target;
   if(t.id==="mo"||t.closest(".hx"))closeM();
   else if(t.dataset.d){cfg.diff=t.dataset.d;saveCfg();menu()}
