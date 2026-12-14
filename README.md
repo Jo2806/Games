@@ -17,7 +17,7 @@ Guess a German noun.
 
 - Word length 3 to 8 and 4 to 13 tries, chosen on the start screen (defaults: 4 letters, 8 tries).
 - Letter tiles and the on-screen QWERTZ keyboard are colored: green = right place, ochre = in the word but elsewhere, gray = not in the word. A diagonally split key marks a letter that occurs more often than found so far.
-- Guesses are checked against the German Wiktionary (noun category). Words from the built-in list of about 700 common nouns are accepted without a lookup. If the dictionary cannot be reached, the guess is accepted and a hint is shown.
+- Guesses are checked against the German Wiktionary (noun category). Words from the built-in list of about 2,100 common nouns (singular only) are accepted without a lookup. If the dictionary cannot be reached, the guess is accepted and a hint is shown.
 - Highscores are stored locally in the browser (`localStorage`), one list of 20 places per word length. Ranking: fewer rounds first, then shorter time, then the older entry. Press and hold a word in the table to see the guess history.
 - A running round is saved and restored after a reload.
 - Tap the clock in the top right to switch between the running time and a clock symbol. The timer keeps running and the choice is remembered.
