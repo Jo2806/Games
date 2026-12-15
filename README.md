@@ -48,6 +48,10 @@ Battleship Solitaire: find the hidden fleet from the ship counts at the row and 
 - The version (`vYYYY-MM-DD.N`) is shown at the bottom right of each start screen and is defined by the `APP_VER` constant in the script.
 - Tap the title (start screen) or, in Schiffe versenken, the empty area of the top bar five times quickly to toggle a hidden diagnostics overlay with viewport and safe-area values. It was added to debug layout differences of iOS home screen web apps.
 
+## Installing on Android
+
+`wordle.html` and `schiffe.html` each link a web app manifest (`wordle.webmanifest`, `schiffe.webmanifest`) with static PNG icons (192 and 512 px, same design as the runtime icon). This lets Chrome on Android offer "Install" and open the game as a standalone app. iOS keeps using the `apple-touch-icon` drawn at runtime.
+
 ## Deployment
 
 GitHub Pages serves the repository root from the `main` branch. All data stays on the device; there is no backend.
