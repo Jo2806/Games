@@ -198,12 +198,38 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .vb.pri{background:linear-gradient(155deg,var(--cl),var(--c) 70%);border-color:transparent;color:#17181a;box-shadow:0 6px 22px var(--ca)}
 .vb.pri small{color:rgba(23,24,26,.72)}
 #toast.vt{border-color:var(--tc)}
+/* Tiny animated example under the title: a 7x4 puzzle that solves itself */
+#demo{--c:13px;display:flex;justify-content:center;margin:8px 0 8px}
+#demo .dw{display:grid;grid-template-columns:auto auto;gap:3px;padding:7px 10px 8px 6px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#232427,#1e1f21)}
+#demo .dch,#demo .drh,#demo .dg{display:grid}
+#demo .dch{grid-template-columns:repeat(7,var(--c));gap:1px;padding:0 1px}
+#demo .drh{grid-template-rows:repeat(4,var(--c));gap:1px;padding:1px 0}
+#demo b{display:flex;align-items:center;justify-content:center;font:500 calc(var(--c)*.72) "Geist Mono",monospace;color:var(--dim);transition:color .3s}
+#demo .dch b{height:calc(var(--c)*.95)}
+#demo .drh b{width:calc(var(--c)*.95)}
+#demo b.full{color:#7fae88}
+#demo .dg{grid-template-columns:repeat(7,var(--c));grid-auto-rows:var(--c);gap:1px;background:#4a4b4f;border:1px solid #4a4b4f}
+#demo .dg i{background:#26272a;display:flex;align-items:center;justify-content:center}
+#demo .dg u{display:block;width:84%;height:84%;background:#cdbf9c;animation:dpop .26s ease-out}
+#demo .dg s{display:block;width:30%;height:30%;border-radius:50%;background:#6b7c8f;animation:dfade .3s ease-out}
+@keyframes dpop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1)}100%{transform:none;opacity:1}}
+@keyframes dfade{from{opacity:0;transform:scale(.4)}}
+#demo.out .dg i>*{opacity:0;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){#demo .dg u,#demo .dg s{animation:none}}
+/* Short screens (iPhone SE): everything slightly smaller so the start screen fits without scrolling */
+#start .sub+.lbl{padding-top:6px}
+/* The start screen steps down in size (f1..f4) until it fits the screen without scrolling; see fitStart() */
+#start.f1{padding-bottom:28px}#start.f1 .st{height:34px}#start.f1 .len{height:40px}#start.f1 .main{height:48px}
+#start.f2{padding-top:8px;padding-bottom:20px}#start.f2 h1{font-size:32px;margin:0 0 2px}#start.f2 #demo{--c:11px;margin:5px 0 5px}#start.f2 .sub{font-size:13px;margin-bottom:6px}#start.f2 .lbl{margin:4px 0 5px}#start.f2 .st{height:31px}#start.f2 .st button{height:28px}#start.f2 .len{height:38px}#start.f2 .df{margin-bottom:8px}#start.f2 #sum{font-size:12px;margin:3px 0 6px}#start.f2 .fsz{margin-bottom:6px}#start.f2 .tgl,#start.f2 #zsel{height:40px}#start.f2 .main{height:44px;margin-top:5px}
+#start.f3{padding-top:6px;padding-bottom:14px}#start.f3 h1{font-size:30px;margin:0}#start.f3 #demo{--c:10px;margin:3px 0 3px}#start.f3 .sub{font-size:12.5px;margin-bottom:4px}#start.f3 .lbl{font-size:11px;margin:3px 0 4px}#start.f3 .st{height:28px}#start.f3 .st button{height:26px}#start.f3 .len{height:35px}#start.f3 .df{margin-bottom:6px}#start.f3 #sum{font-size:12px;margin:2px 0 4px}#start.f3 .fsz{margin-bottom:4px}#start.f3 .tgl,#start.f3 #zsel{height:36px}#start.f3 .main{height:41px;margin-top:4px}
+#start.f4{padding-top:4px;padding-bottom:10px}#start.f4 h1{font-size:28px;margin:0}#start.f4 #demo{--c:9px;margin:2px 0 2px}#start.f4 .sub{display:none}#start.f4 .lbl{font-size:11px;margin:2px 0 3px}#start.f4 .st{height:26px}#start.f4 .st button{height:24px;font-size:16px}#start.f4 .len{height:33px}#start.f4 .df{margin-bottom:5px}#start.f4 #sum{font-size:11.5px;margin:1px 0 3px}#start.f4 .fsz{margin-bottom:3px}#start.f4 .tgl,#start.f4 #zsel{height:34px}#start.f4 .main{height:39px;margin-top:3px}
 </style>
 </head>
 <body>
 <section id="start">
   <div id="ver"></div>
   <h1>Schiffe <span>versenken</span></h1>
+  <div id="demo" aria-hidden="true"></div>
   <p class="sub">Spielgröße wählen, Flotte und Feld anpassen.</p>
   <div class="lbl">Spielgröße</div>
   <div class="df" id="szs"></div>
@@ -248,7 +274,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
 <div id="sp" hidden><div class="spb" id="spb"></div></div>
 <script>
-const APP_VER="2026-12-16.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-17.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -375,6 +401,39 @@ function makePuzzle(z,fl,diff){
   }
   return best}
 // ==== END ENGINE ====
+
+// ---- Start screen fit: use the largest size step at which nothing has to scroll ----
+function fitStart(){const e=$("start");if(!e||e.hidden)return;const L=["","f1","f2","f3","f4"];
+  for(const c of L){e.classList.remove("f1","f2","f3","f4");if(c)e.classList.add(c);if(e.scrollHeight<=e.clientHeight+1)return}}
+addEventListener("resize",()=>requestAnimationFrame(fitStart));
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>requestAnimationFrame(fitStart));
+if(window.ResizeObserver)new ResizeObserver(()=>requestAnimationFrame(fitStart)).observe($("start"));
+setTimeout(fitStart,0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitStart);
+
+// ---- Start screen example: a tiny 7x4 puzzle that solves itself in a loop ----
+(function(){const D=$("demo");if(!D)return;const W=7,H=4;
+  const SH=new Set([0,1,2,5,12,14,16,17,27]);
+  const RC=[...Array(H)].map((_,r)=>[...Array(W)].filter((_,c)=>SH.has(r*W+c)).length),CC=[...Array(W)].map((_,c)=>[...Array(H)].filter((_,r)=>SH.has(r*W+c)).length);
+  const isS=(r,c)=>r>=0&&r<H&&c>=0&&c<W&&SH.has(r*W+c);
+  const typ=i=>{const r=i/W|0,c=i%W,N=isS(r-1,c),E=isS(r,c+1),S=isS(r+1,c),Wn=isS(r,c-1),k=N+E+S+Wn;if(!k)return 2;if(k===2)return 3;return N?6:E?7:S?4:5};
+  D.innerHTML='<div class="dw"><div></div><div class="dch">'+CC.map(n=>"<b>"+n+"</b>").join("")+'</div><div class="drh">'+RC.map(n=>"<b>"+n+"</b>").join("")+'</div><div class="dg">'+"<i></i>".repeat(W*H)+"</div></div>";
+  const cells=[...D.querySelectorAll(".dg i")],ch=[...D.querySelectorAll(".dch b")],rh=[...D.querySelectorAll(".drh b")];
+  const put=i=>{cells[i].innerHTML=SH.has(i)?'<u style="border-radius:'+RAD[typ(i)]+'"></u>':"<s></s>"};
+  const has=i=>SH.has(i)&&cells[i].firstChild;
+  const counts=()=>{rh.forEach((e,r)=>e.classList.toggle("full",[...Array(W)].filter((_,c)=>has(r*W+c)).length===RC[r]));ch.forEach((e,c)=>e.classList.toggle("full",[...Array(H)].filter((_,r)=>has(r*W+c)).length===CC[c]))};
+  const reset=()=>{cells.forEach(e=>e.innerHTML="");counts()};
+  // Water in the empty column first, then the ships piece by piece, then the remaining water
+  const ord=[4,11,18,25,0,1,2,5,12,16,17,14,27],rest=[...Array(W*H).keys()].filter(i=>!ord.includes(i)),all=[...ord,...rest];
+  const fin=()=>{all.forEach(put);counts()};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){fin();return}
+  let k=0;
+  function step(){if($("start").hidden){fin();k=-1;setTimeout(step,800);return}
+    if(k<0){reset();k=0}
+    if(k<all.length){put(all[k]);counts();k++;setTimeout(step,k<=4?140:k<=ord.length?320:70)}
+    else if(k===all.length){k++;setTimeout(step,2200)}
+    else if(k===all.length+1){D.classList.add("out");k++;setTimeout(step,600)}
+    else{D.classList.remove("out");reset();k=0;setTimeout(step,600)}}
+  reset();setTimeout(step,700)})();
 
 // ---- Settings ----
 // Game sizes (Klein, Mittel, Groß, Mega): each one has its own default fleet (field size is always automatic when a size is chosen) and its own highscore list

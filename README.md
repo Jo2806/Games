@@ -29,6 +29,8 @@ Guess a German noun.
 
 Battleship Solitaire: find the hidden fleet from the ship counts at the row and column ends.
 
+- **Start screen**: a tiny animated example (a 7x4 puzzle that solves itself) under the title. The start screen steps down in size in up to four small steps until it fits the screen without scrolling.
+
 - **Game size** (top of the start screen): Small, Medium (default), Large and Mega. Each is a fleet preset and always uses the automatic field size.
   - Small: 1x4, 1x3, 2x2, 2x1 (7x7)
   - Medium: 1x5, 1x4, 2x3, 2x2, 2x1 (8x8)
