@@ -21,7 +21,7 @@ Guess a German noun.
 - Guesses are checked against the German Wiktionary (noun category). Words from the built-in list of about 2,550 common nouns (singular only) are accepted without a lookup. If the dictionary cannot be reached, the guess is accepted and a hint is shown.
 - Highscores are stored locally in the browser (`localStorage`), one list of 20 places per word length. Ranking: fewer rounds first, then shorter time, then the older entry. Letters revealed by a hint are shown in red in the word column. Press and hold a word in the table to see the guess history.
 - Hint key (light bulb, left of Y): reveals the correct letter in a random empty field of the current row (red), fills the other empty fields with "?" (letters already typed are scored as usual) and uses up the attempt. The letter is also marked red on the keyboard (split red/ochre if it occurs more often in the word). Each hint adds a 1 minute time penalty, shown as "+01:00" next to the clock.
-- A running round is saved and restored after a reload.
+- A running round is saved and restored after a reload. Going back to the start screen pauses the round (the clock stops); "Spiel fortsetzen" on the start screen resumes it, "Neues Spiel" discards it.
 - Tap the clock in the top right to switch between the running time and a clock symbol. The timer keeps running and the choice is remembered.
 
 ## schiffe.html
