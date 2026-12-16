@@ -422,22 +422,20 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-16.13";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-16.14";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const SC=SudokuCore,SYM=SC.SYM;
-// App icon (home screen and browser tab), drawn at runtime: a 3x3 box in the gold frame of the other games,
-// four given digits on light tiles and the digit just entered as a gold tile in the middle
+// App icon (home screen and browser tab), drawn at runtime: a 2x2 grid in the gold frame of the other games
+// with two large digits on the diagonal, a light 1 and a gold 9 (related to the Wordle icon)
 function drawIcon(c){const S=c.width/180,x=c.getContext("2d");x.setTransform(S,0,0,S,0,0);x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
   x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
-  const o=45,w=90,k=w/3;
-  x.strokeStyle="#4a4b50";x.lineWidth=2.4;x.lineCap="round";x.beginPath();
-  for(let t=1;t<3;t++){x.moveTo(o+t*k,o+3);x.lineTo(o+t*k,o+w-3);x.moveTo(o+3,o+t*k);x.lineTo(o+w-3,o+t*k)}x.stroke();
-  const cell=(cx,cy,d,gold)=>{const X=o+cx*k,Y=o+cy*k;x.fillStyle=gold?"#c9b17a":"#cdbf9c";x.beginPath();x.roundRect(X+4,Y+4,k-8,k-8,6);x.fill();
-    x.fillStyle="#1b1c1e";x.font="700 19px Geist,-apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(d,X+k/2,Y+k/2+1.5)};
-  cell(0,0,"5");cell(2,0,"3");cell(0,2,"8");cell(2,2,"1");cell(1,1,"9",true)}
+  x.strokeStyle="#4a4b50";x.lineWidth=3;x.lineCap="round";x.beginPath();x.moveTo(90,44);x.lineTo(90,136);x.moveTo(44,90);x.lineTo(136,90);x.stroke();
+  const tile=(X,Y,d,gold)=>{x.fillStyle=gold?"#c9b17a":"#cdbf9c";x.beginPath();x.roundRect(X,Y,38,38,8.4);x.fill();
+    x.fillStyle="#1b1c1e";x.font="700 30px Geist,-apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(d,X+19,Y+21.1)};
+  tile(48,48,"1");tile(94,94,"9",true)}
 function setIcon(){try{const c=document.createElement("canvas");c.width=c.height=180;drawIcon(c);$("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}}
 setIcon();try{document.fonts&&document.fonts.ready.then(setIcon)}catch(e){}
 
