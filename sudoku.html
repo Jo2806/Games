@@ -117,6 +117,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .c.v1{--c:var(--v1);--cl:var(--v1l);--ca:var(--v1a)}.c.v2{--c:var(--v2);--cl:var(--v2l);--ca:var(--v2a)}.c.v3{--c:var(--v3);--cl:var(--v3l);--ca:var(--v3a)}
 .c.v1,.c.v2,.c.v3{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,transparent) 0 3px,transparent 3px 8px),#28292d}
 .c.v1.sel,.c.v2.sel,.c.v3.sel{box-shadow:inset 0 0 0 2px var(--c)}
+/* Helping highlights stay visible inside a variant: the blue tone shows through the hatching */
+.c.v1.ar,.c.v2.ar,.c.v3.ar{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,transparent) 0 3px,transparent 3px 8px),#24303d}
+.c.v1.sel,.c.v2.sel,.c.v3.sel{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,transparent) 0 3px,transparent 3px 8px),#2f4257}
+.c.v1.sm,.c.v2.sm,.c.v3.sm{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent) 0 3px,transparent 3px 8px),#355270}
+.c.v1.sel.sm,.c.v2.sel.sm,.c.v3.sel.sm{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent) 0 3px,transparent 3px 8px),#40658c}
+.c.v1.sm .v,.c.v2.sm .v,.c.v3.sm .v{color:#fff}
 .c.v1 .v,.c.v2 .v,.c.v3 .v{color:var(--cl);text-shadow:0 0 10px var(--ca),0 0 2px var(--c)}
 /* Notes: only the note digits added inside a variant take its color */
 .nt i.q1{color:var(--v1)}.nt i.q2{color:var(--v2)}.nt i.q3{color:var(--v3)}
@@ -429,7 +435,7 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-16.16";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-16.17";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
