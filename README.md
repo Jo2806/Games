@@ -51,7 +51,8 @@ Brücken: a Hashi (bridges) puzzle game. Connect all islands with horizontal or 
 - **Game size:** Klein 7x7, Mittel 9x9 (default), Groß 10x13 and Mega 12x17 (cells; the larger ones in portrait format to fill the phone screen).
 - **Difficulty:** Leicht, Mittel, Schwer, marked with the diamonds of the printed booklet. Puzzles come from the same generator as the Brücken Generator (`hashi-src/js/hashi-core.js`): every puzzle has exactly one solution that can be found without guessing; the level is graded by the techniques needed.
 - **Controls:** swipe from an island towards a neighbor to add a bridge (none, single, double, none again); tapping the water between two islands does the same. Crossing bridges are refused (the blocking bridge flashes red). Complete islands turn gold, islands with too many bridges red.
-- **Show group:** a long press on an island colors all islands and bridges already connected to it in blue and shows the group size; a second long press or a tap on empty water switches it off. The highlight grows while you keep building.
+- **Show group:** pressing and holding an island colors all islands and bridges already connected to it in blue and shows the group size; the highlight disappears when the finger is lifted.
+- The line under the title shows level, size and the count of finished numbers (islands that carry exactly as many bridges as their number) out of all islands.
 - Undo, hint and check. A hint corrects a wrong bridge or adds a missing one and costs 30 seconds ("+30" badge). Check marks wrong bridges red.
 - After solving, fireworks play and the result dialog follows. **Highscores** are stored locally: one list of 20 places per game size, ranked by time, with level, hints and date.
 - A running game is saved and can be continued from the start screen. Tap the clock to hide or show the time.

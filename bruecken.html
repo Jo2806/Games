@@ -22,8 +22,7 @@ body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 #start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:8px 20px 44px}
-#start h1{display:flex;align-items:center;justify-content:center;gap:12px;font-size:40px;font-weight:700;letter-spacing:-.035em;margin:6px 0 2px}
-#start h1 img{width:46px;height:46px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#start h1{font-size:40px;font-weight:700;letter-spacing:-.035em;margin:6px 0 2px;text-align:center}
 .sub{color:var(--dim);margin:0 0 14px;font-size:14px;text-align:center}
 #demo{position:relative;margin:0 0 18px;padding:16px 14px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.13),rgba(201,177,122,0) 62%),linear-gradient(180deg,#232427,#1e1f21);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.35)}
 #demo svg{display:block;width:100%;height:auto;overflow:visible}
@@ -57,10 +56,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #pen{position:absolute;right:6px;top:44px;z-index:5;pointer-events:none;opacity:0;font:600 13px "Geist Mono",monospace;color:#e8a283;background:#2a2220;border:1px solid #7a4d3c;border-radius:999px;padding:3px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #pen.on{animation:pen 1.7s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes pen{0%{opacity:0;transform:translateY(-14px) scale(.6)}14%{opacity:1;transform:translateY(0) scale(1.12)}26%{transform:translateY(0) scale(1)}70%{opacity:1;transform:translateY(6px) scale(1)}100%{opacity:0;transform:translateY(16px) scale(.96)}}
-#ttl{text-align:center;font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:2px 0 4px;flex:none}
-#info{display:flex;align-items:center;justify-content:center;gap:8px;height:26px;flex:none;font:500 12.5px "Geist Mono",monospace;color:var(--dim)}
+#hd{position:absolute;left:0;right:0;top:0;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#ttl{text-align:center;font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1;margin:0 0 6px;color:#d8d3c7}
+#info{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;height:20px;flex:none;font:500 12.5px "Geist Mono",monospace;color:var(--dim)}
 #info b{color:var(--gold);font-weight:500}
-#bd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 0 10px}
+#bd{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:50px 0 22px}
+#brd{display:flex;justify-content:center}
 #bd svg{display:block;touch-action:none;overflow:visible;-webkit-touch-callout:none}
 .gl{stroke:#2f3034}
 .bl{stroke:var(--br);stroke-linecap:round}
@@ -126,7 +127,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <body>
 <section id="start">
   <div id="ver"></div>
-  <h1><img id="logo" alt="">Brücken</h1>
+  <h1>Brücken</h1>
   <p class="sub">Verbinde alle Inseln mit Brücken.</p>
   <div id="demo"></div>
   <div class="lbl">Spielgröße</div>
@@ -139,9 +140,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </section>
 <div id="app" hidden>
   <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
-  <div id="ttl">Brücken</div>
-  <div id="info"></div>
-  <div id="bd"></div>
+  <!-- Title and info are centered in the free space above the board (depends on the board size) -->
+  <div id="bd"><div id="hd"><div id="ttl">Brücken</div><div id="info"></div></div><div id="brd"></div></div>
   <div id="pal">
     <button class="pb" id="un"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></b>Zurück</button>
     <button class="pb" id="hi"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></b>Tipp</button>
@@ -511,7 +511,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 </script>
 <script>
-const APP_VER="2026-12-16.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-16.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -526,7 +526,7 @@ function drawIcon(c){const S=c.width/180,x=c.getContext("2d");x.setTransform(S,0
   const isl=(p,n,gold)=>{x.fillStyle=gold?"#c9b17a":"#cdbf9c";x.beginPath();x.arc(p[0],p[1],16,0,7);x.fill();
     x.fillStyle="#1b1c1e";x.font="700 21px Geist,-apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,p[0],p[1]+1.5)};
   isl(A,"3",true);isl(B,"2");isl(C,"2");isl(D,"1")}
-try{const c=document.createElement("canvas");c.width=c.height=180;drawIcon(c);$("icon").href=$("fav").href=$("logo").src=c.toDataURL("image/png")}catch(e){}
+try{const c=document.createElement("canvas");c.width=c.height=180;drawIcon(c);$("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
 
 // ---- Settings ----
 // Game sizes: grid in cells (width x height). Portrait format for the larger ones, so they fill the phone screen.
@@ -601,37 +601,40 @@ function render(){
   // Long press highlight: the group of islands already connected to the pressed island
   let cm=null,cmE=null;if(hl>=0&&!won){cm=new Set([hl]);cmE=new Set();const q=[hl];
     while(q.length){const i=q.pop();for(const e of M.inc[i])if(st[e]>0){cmE.add(e);const j=M.ea[e]===i?M.eb[e]:M.ea[e];if(!cm.has(j)){cm.add(j);q.push(j)}}}}
-  const bd=$("bd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,sel:drag?drag.i:-1,won,cm,cmE});
+  const bd=$("brd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,sel:drag?drag.i:-1,won,cm,cmE});
   const sv=bd.querySelector("svg");sv.setAttribute("width",Math.round(CS*P.w));sv.setAttribute("height",Math.round(CS*P.h));
-  $("info").innerHTML=dia(gLv,11)+" "+LV[gLv]+" · "+P.w+"×"+P.h+" · <b>"+ok.size+"</b>/"+M.n+" Inseln"+(cm?' · Gruppe <b style="color:#8db9dc">'+cm.size+"</b>":"");
+  // The board stays centered as before; the title block is centered in the free space above it
+  $("hd").style.height=Math.max(0,sv.getBoundingClientRect().top-$("bd").getBoundingClientRect().top)+"px";
+  // Counter = islands with exactly as many bridges as their number; while a group is shown, its size instead
+  $("info").innerHTML=dia(gLv,11)+"<span>"+LV[gLv]+" · "+P.w+"×"+P.h+" · "+(cm?'Gruppe: <b style="color:#8db9dc">'+cm.size+"</b> "+(cm.size===1?"Insel":"Inseln"):"<b>"+ok.size+"</b>/"+M.n+" fertige Zahlen")+"</span>";
   $("un").disabled=!hist.length||won}
-function calcCS(){const bd=$("bd");CS=Math.max(10,Math.min(bd.clientWidth/P.w,(bd.clientHeight-14)/P.h,64))}
+function calcCS(){const bd=$("bd");CS=Math.max(10,Math.min(bd.clientWidth/P.w,(bd.clientHeight-72)/P.h,64))}
 let fitK="";function fit(){if(!P)return;const k=$("bd").clientWidth+"x"+$("bd").clientHeight;if(k===fitK)return;fitK=k;render()}
 // ---- Input ----
 // Drag from an island towards a neighbor: adds a bridge (0 -> 1 -> 2 -> 0). A tap on the water between two islands does the same.
 let drag=null,tapE=-1,hl=-1,lpT=0;
-// Long press on an island (0.45 s without moving): highlight its connected group, long press again to switch off
-function pt(e){const r=$("bd").querySelector("svg").getBoundingClientRect();return[(e.clientX-r.left)/r.width*P.w-.5,(e.clientY-r.top)/r.height*P.h-.5]}
+// Long press on an island (0.45 s without moving): highlight its connected group as long as the finger stays down
+function pt(e){const r=$("brd").querySelector("svg").getBoundingClientRect();return[(e.clientX-r.left)/r.width*P.w-.5,(e.clientY-r.top)/r.height*P.h-.5]}
 function islandAt(x,y){const cx=Math.round(x),cy=Math.round(y),i=POS.get(cy*P.w+cx);return i!==undefined&&Math.hypot(x-cx,y-cy)<.56?i:-1}
 function edgeAt(x,y){let best=-1,bs=1e9;const I=P.islands;
   for(let e=0;e<M.E;e++){const a=I[M.ea[e]],b=I[M.eb[e]],hz=a[1]===b[1];let d;
     if(hz){if(x<a[0]+.3||x>b[0]-.3)continue;d=Math.abs(y-a[1])}else{if(y<a[1]+.3||y>b[1]-.3)continue;d=Math.abs(x-a[0])}
     if(d>.42)continue;const sc=d-(st[e]>0?.25:0);if(sc<bs){bs=sc;best=e}}
   return best}
-function preview(){const g=$("bd").querySelector(".pvg");if(!g)return;
+function preview(){const g=$("brd").querySelector(".pvg");if(!g)return;
   if(!drag||drag.e<0){g.innerHTML="";return}const a=P.islands[M.ea[drag.e]],b=P.islands[M.eb[drag.e]];
   const l=document.createElementNS("http://www.w3.org/2000/svg","line");l.setAttribute("class","pv");
   [["x1",a[0]],["y1",a[1]],["x2",b[0]],["y2",b[1]]].forEach(([k,v])=>l.setAttribute(k,(v+.5)*CS));l.setAttribute("stroke-width",CS*.22);g.replaceChildren(l)}
-$("bd").addEventListener("pointerdown",e=>{if(won||!P||!$("bd").querySelector("svg"))return;const [x,y]=pt(e),i=islandAt(x,y);tapE=-1;
+$("bd").addEventListener("pointerdown",e=>{if(won||!P||!$("brd").querySelector("svg"))return;const [x,y]=pt(e),i=islandAt(x,y);tapE=-1;
   clearTimeout(lpT);
   if(i>=0){drag={i,e:-1,far:false};render();try{$("bd").setPointerCapture(e.pointerId)}catch(_){}
-    lpT=setTimeout(()=>{if(!drag||drag.i!==i||drag.far)return;drag=null;hl=hl===i?-1:i;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}render()},450);return}
-  tapE=edgeAt(x,y);if(tapE<0&&hl>=0){hl=-1;render()}});
+    lpT=setTimeout(()=>{if(!drag||drag.i!==i||drag.far)return;drag=null;hl=i;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}render()},450);return}
+  tapE=edgeAt(x,y)});
 $("bd").addEventListener("pointermove",e=>{if(!drag)return;const [x,y]=pt(e),q=P.islands[drag.i],dx=x-q[0],dy=y-q[1];let ne=-1;
   if(Math.hypot(dx,dy)>.3){drag.far=true;clearTimeout(lpT)}
   if(Math.hypot(dx,dy)>.45){const d=Math.abs(dx)>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u");ne=NB[drag.i][d];if(ne===undefined)ne=-1}
   if(ne!==drag.e){drag.e=ne;preview()}});
-function up(e){clearTimeout(lpT);if(drag){const ed=drag.e;drag=null;if(ed>=0)cycle(ed);else render();return}
+function up(e){clearTimeout(lpT);if(hl>=0){hl=-1;tapE=-1;render();return}if(drag){const ed=drag.e;drag=null;if(ed>=0)cycle(ed);else render();return}
   if(tapE>=0&&e.type==="pointerup"){const [x,y]=pt(e);if(edgeAt(x,y)===tapE)cycle(tapE)}tapE=-1}
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
 function cycle(e){const a=M.ea[e],b=M.eb[e],mx=Math.min(2,P.islands[a][2],P.islands[b][2]);let v=st[e]+1;if(v>mx)v=0;
@@ -669,7 +672,7 @@ function menu(){const stt=l=>{const n=ls.get("hb-n-"+l)||0,b=+ls.get("hb-b-"+l);
   showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Schwierigkeit (gilt ab dem nächsten Rätsel)</div><div class="df">'+LVK.map(l=>'<button class="len'+(l===cfg.lv?" on":"")+'" data-d="'+l+'">'+dia(l,12)+LV[l]+"</button>").join("")+"</div><p>"+LVK.map(stt).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>')}
 $("mn").onclick=menu;$("bk").onclick=showStart;
 function helpEx(){try{const p=HashiCore.generate(5,4,"leicht",4711),m=HashiCore.buildModel(p.w,p.h,p.islands);return'<div class="ex">'+boardSVG(p,m,solvedState(p,m),{u:40,ok:new Set(p.islands.map((_,i)=>i))})+"</div>"}catch(e){return""}}
-$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Verbinde alle Inseln mit Brücken. Die Zahl auf jeder Insel sagt, wie viele Brücken von ihr ausgehen.</p><p>Brücken verlaufen nur waagerecht oder senkrecht, dürfen sich nicht kreuzen und führen höchstens doppelt zwischen zwei Inseln. Am Ende müssen alle Inseln zu einem einzigen Netz verbunden sein.</p>'+helpEx()+'<p><b>Bedienung:</b> Von einer Insel in Richtung Nachbarinsel wischen setzt eine Brücke, nochmal wischen macht sie doppelt, ein drittes Mal entfernt sie wieder. Antippen des Wassers zwischen zwei Inseln wirkt genauso. Fertige Inseln leuchten golden, zu viele Brücken rot.</p><p><b>Gruppe anzeigen:</b> Lange auf eine Insel drücken färbt alle Inseln und Brücken blau, die schon mit ihr verbunden sind. Nochmal lange drücken oder ins leere Wasser tippen schaltet das wieder aus.</p><p><b>Tipp</b> korrigiert eine falsche Brücke oder ergänzt eine fehlende und kostet 30 Sekunden. <b>Prüfen</b> markiert falsche Brücken rot. Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt.</p><p>Schwierigkeit '+dia("leicht",11)+' Leicht: nur Abzählen. '+dia("mittel",11)+' Mittel: zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird. '+dia("schwer",11)+' Schwer: zusätzlich einen Schritt vorausdenken.</p><button class="main" id="hpok">Los geht’s</button>');
+$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Verbinde alle Inseln mit Brücken. Die Zahl auf jeder Insel sagt, wie viele Brücken von ihr ausgehen.</p><p>Brücken verlaufen nur waagerecht oder senkrecht, dürfen sich nicht kreuzen und führen höchstens doppelt zwischen zwei Inseln. Am Ende müssen alle Inseln zu einem einzigen Netz verbunden sein.</p>'+helpEx()+'<p><b>Bedienung:</b> Von einer Insel in Richtung Nachbarinsel wischen setzt eine Brücke, nochmal wischen macht sie doppelt, ein drittes Mal entfernt sie wieder. Antippen des Wassers zwischen zwei Inseln wirkt genauso. Fertige Inseln leuchten golden, zu viele Brücken rot.</p><p><b>Gruppe anzeigen:</b> Hältst du eine Insel gedrückt, werden alle Inseln und Brücken blau, die schon mit ihr verbunden sind. Beim Loslassen verschwindet die Markierung wieder.</p><p><b>Tipp</b> korrigiert eine falsche Brücke oder ergänzt eine fehlende und kostet 30 Sekunden. <b>Prüfen</b> markiert falsche Brücken rot. Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt.</p><p>Schwierigkeit '+dia("leicht",11)+' Leicht: nur Abzählen. '+dia("mittel",11)+' Mittel: zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird. '+dia("schwer",11)+' Schwer: zusätzlich einen Schritt vorausdenken.</p><button class="main" id="hpok">Los geht’s</button>');
 $("mo").onclick=e=>{const t=e.target.closest("button")||e.target;
   if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok")closeM();
   else if(t.dataset&&t.dataset.d){cfg.lv=t.dataset.d;saveCfg();menu()}
