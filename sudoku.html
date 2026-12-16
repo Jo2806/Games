@@ -31,7 +31,7 @@ body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 /* ---- Start screen ---- */
-#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:4px 20px calc(28px + var(--bp));display:flex;flex-direction:column}
+#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:4px 20px calc(10px + var(--bp));display:flex;flex-direction:column}
 #stop{flex:1;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 0 12px}
 #stop h1,#stop .sub{margin:0}
 #sctl{flex:none}
@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .cont small{display:block;font:500 11px "Geist Mono",monospace;opacity:.7;margin-top:2px}
 .cont{height:56px!important}
 .main.xs{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--dim);font-weight:500;font-size:15px}
-#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--bp) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none}
+#ver{flex:none;align-self:flex-end;margin-top:10px;font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.75;pointer-events:none}
 /* ---- Game ---- */
 #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:0 12px 10px}
 .bar{display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;position:relative}
@@ -246,7 +246,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </head>
 <body>
 <section id="start">
-  <div id="ver"></div>
   <!-- Upper part: title and example board share the free height, so nothing scrolls and both get air -->
   <div id="stop"><h1>Su<span>doku</span></h1>
   <p class="sub">Jede Ziffer genau einmal in jeder Zeile, Spalte und Box.</p>
@@ -261,6 +260,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <button class="main" id="go">Neues Spiel</button>
   <button class="main ghost" id="hs0">Bestenliste</button>
   </div>
+  <div id="ver"></div>
 </section>
 <div id="app" hidden>
   <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Erweiterte Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
@@ -435,7 +435,7 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-16.17";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-16.18";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
