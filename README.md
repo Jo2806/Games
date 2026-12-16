@@ -8,6 +8,7 @@ Live (GitHub Pages):
 - Wordle: https://jo2806.github.io/Games/wordle.html
 - Schiffe versenken (Battleship Solitaire): https://jo2806.github.io/Games/schiffe.html
 - Brücken (Hashi bridge puzzle game): https://jo2806.github.io/Games/bruecken.html
+- Sudoku: https://jo2806.github.io/Games/sudoku.html
 - Brücken Generator (printable bridge puzzles, formerly Hashi Generator): https://jo2806.github.io/Games/hashi.html
 
 The user interface is in German. Umlauts are typed as AE, OE, UE and the sharp s as SS.
@@ -59,6 +60,10 @@ Brücken: a Hashi (bridges) puzzle game. Connect all islands with horizontal or 
 - A running game is saved and can be continued from the start screen. Tap the clock to hide or show the time.
 - Installable: web app manifest `bruecken.webmanifest` with static icons (`bruecken-icon-192.png`, `bruecken-icon-512.png`); iOS uses the icon drawn at runtime (a solved mini Hashi, the former Hashi Generator logo).
 - Source: `bruecken-src/src/bruecken.html`. Build with `bruecken-src/build.sh <version>`, which embeds `hashi-src/js/hashi-core.js` and writes `bruecken.html`.
+
+## sudoku.html
+
+Sudoku in four sizes (6×6, 9×9, 12×12, 16×16) and three levels graded by solving techniques, with notes, Auto Notizen, variants as in Schiffe versenken, hints (+30 s), check, highscores per size, saved game and an own icon. The source, the generator and a full feature description live in the separate repository [Jo2806/Sudoku](https://github.com/Jo2806/Sudoku); `sudoku.html` here is its built `index.html` (with the link preview pointing to this repository), so it is served by the same GitHub Pages site as the other games. Manifest `sudoku.webmanifest`, icons `sudoku-icon-192.png` and `sudoku-icon-512.png`, link preview image `sudoku-og.png`.
 
 ## Versioning and diagnostics
 
