@@ -31,14 +31,17 @@ body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 /* ---- Start screen ---- */
-#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:8px 20px 44px}
+#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:4px 20px calc(28px + var(--bp));display:flex;flex-direction:column}
+#stop{flex:1;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 0 12px}
+#stop h1,#stop .sub{margin:0}
+#sctl{flex:none}
 #start h1{font-size:40px;font-weight:700;letter-spacing:-.035em;margin:6px 0 2px;text-align:center}
 #start h1 span{color:var(--gold)}
 .sub{color:var(--dim);margin:0 0 14px;font-size:14px;text-align:center}
-#demo{position:relative;margin:0 0 14px;padding:12px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.13),rgba(201,177,122,0) 62%),linear-gradient(180deg,#232427,#1e1f21);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.35);display:flex;justify-content:center}
-#demo .mb{width:min(220px,56vw,29vh)}
-/* Short screens (iPhone SE): smaller example and no subtitle, so the start screen fits without scrolling */
-@media (max-height:720px){#demo .mb{width:min(220px,56vw,21vh)}#start .sub{display:none}#start h1{margin-bottom:10px}#start .len{height:46px}#demo{margin-bottom:10px}#start{padding-bottom:28px}}
+#demo{position:relative;margin:0;padding:12px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.13),rgba(201,177,122,0) 62%),linear-gradient(180deg,#232427,#1e1f21);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.35);display:flex;justify-content:center}
+#demo .mb{width:var(--dw,200px)}
+/* Short screens (iPhone SE): no subtitle and slightly lower buttons */
+@media (max-height:720px){#start .sub{display:none}#start .len{height:46px}#start .main{height:46px}}
 .lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:6px 0 8px}
 .df{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 #szs{grid-template-columns:repeat(4,1fr)}
@@ -51,8 +54,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .main.ghost{background:var(--panel);border:1px solid var(--line);color:var(--tx)}
 .main.dng{background:#8a4a4a;color:#fff}
 #start .main{margin-top:8px}
-.row2{display:flex;gap:8px}
-.row2 .main{flex:1;min-width:0}
+#start .df{margin-bottom:12px}
+#start #xs0{margin-top:0}
 .cont small{display:block;font:500 11px "Geist Mono",monospace;opacity:.7;margin-top:2px}
 .cont{height:56px!important}
 .main.xs{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--dim);font-weight:500;font-size:15px}
@@ -238,16 +241,20 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <body>
 <section id="start">
   <div id="ver"></div>
-  <h1>Su<span>doku</span></h1>
+  <!-- Upper part: title and example board share the free height, so nothing scrolls and both get air -->
+  <div id="stop"><h1>Su<span>doku</span></h1>
   <p class="sub">Jede Ziffer genau einmal in jeder Zeile, Spalte und Box.</p>
-  <div id="demo"></div>
+  <div id="demo"></div></div>
+  <div id="sctl">
   <div class="lbl">Spielgröße</div>
   <div class="df" id="szs"></div>
   <div class="lbl">Schwierigkeit</div>
   <div class="df" id="lvs"></div>
+  <button class="main ghost xs" id="xs0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg>Weitere Einstellungen</button>
   <button class="main cont" id="ct" hidden></button>
   <button class="main" id="go">Neues Spiel</button>
-  <div class="row2"><button class="main ghost" id="hs0">Bestenliste</button><button class="main ghost xs" id="xs0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg>Einstellungen</button></div>
+  <button class="main ghost" id="hs0">Bestenliste</button>
+  </div>
 </section>
 <div id="app" hidden>
   <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Erweiterte Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
@@ -422,7 +429,7 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-16.14";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-16.15";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -464,7 +471,7 @@ $("start").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.id==="xs0"){settings();return}
   if(b.dataset.s)cfg.sz=b.dataset.s;else if(b.dataset.l)cfg.lv=b.dataset.l;else return;
   saveCfg();cfgUI()};
-function showStart(){save();clearTimeout(finT);$("app").hidden=true;$("start").hidden=false;closeM();cfgUI()}
+function showStart(){save();clearTimeout(finT);$("app").hidden=true;$("start").hidden=false;closeM();cfgUI();fitDemo()}
 
 // ---- Mini board (start screen example, solution view, help) ----
 // f(i) returns [text, class] for cell i
@@ -758,7 +765,12 @@ function dbgShow(){let d=$("dbg");if(!dbgOn){if(d)d.remove();return}
   d.textContent="v"+APP_VER+" | in "+innerWidth+"x"+innerHeight+" vv "+(vv?Math.round(vv.width)+"x"+Math.round(vv.height):"-")+" scr "+screen.width+"x"+screen.height+" ins "+cs.paddingTop+"/"+cs.paddingBottom+" gap "+document.documentElement.style.getPropertyValue("--gapb")+(P&&!$("app").hidden?" brd "+$("brd").clientWidth+" cs "+$("brd").style.getPropertyValue("--cs"):"")+" sa "+(navigator.standalone?1:0);p.remove()}
 document.addEventListener("click",e=>{const el=e.target;if(!(el.closest&&(el.closest("#start h1")||(el.classList&&el.classList.contains("bar")))))return;const n=Date.now();dbgTaps=dbgTaps.filter(t=>n-t<2000);dbgTaps.push(n);if(dbgTaps.length>=5){dbgTaps=[];dbgOn=!dbgOn;dbgShow()}});
 addEventListener("resize",()=>{if(dbgOn)dbgShow()});
-cfgUI();
+// Example board: as large as the free space above the settings allows (between 120 and 280 px)
+function fitDemo(){const t=$("stop"),d=$("demo");if(!t||$("start").hidden)return;const h1=t.querySelector("h1"),sb=t.querySelector(".sub");
+  const free=t.clientHeight-h1.offsetHeight-(sb&&sb.offsetParent?sb.offsetHeight:0)-18-24-36,w=t.clientWidth-26;
+  const dw=Math.max(110,Math.min(280,w,free));d.style.setProperty("--dw",dw+"px");const mb=d.querySelector(".mb");if(mb)mb.style.setProperty("--mf",Math.max(8,Math.round(dw/9*.5))+"px")}
+addEventListener("resize",fitDemo);if(window.ResizeObserver)new ResizeObserver(fitDemo).observe($("stop"));
+cfgUI();fitDemo();
 </script>
 </body>
 </html>
