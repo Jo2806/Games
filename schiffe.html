@@ -21,7 +21,7 @@ html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.or
 body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--bp);background:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
-#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:12px 20px 44px}
+#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:12px 20px 10px}
 #start h1{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:4px 0 2px;text-align:center}
 #start h1 span{color:var(--gold)}
 .sub{color:var(--dim);margin:0 0 10px;font-size:14px;text-align:center}
@@ -115,7 +115,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .len.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
 .len small{font-size:.8em;opacity:.7;margin-left:3px;white-space:nowrap}
 .main{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin-top:6px}
-#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--bp) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none;user-select:none}
+#ver{text-align:right;margin-top:10px;font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.75;pointer-events:none;user-select:none}
 #hs{padding:12px 8px}
 #hs .hbox{padding:16px 10px}
 #sp{z-index:15}
@@ -219,15 +219,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 /* Short screens (iPhone SE): everything slightly smaller so the start screen fits without scrolling */
 #start .sub+.lbl{padding-top:6px}
 /* The start screen steps down in size (f1..f4) until it fits the screen without scrolling; see fitStart() */
-#start.f1{padding-bottom:28px}#start.f1 .st{height:34px}#start.f1 .len{height:40px}#start.f1 .main{height:48px}
-#start.f2{padding-top:8px;padding-bottom:20px}#start.f2 h1{font-size:32px;margin:0 0 2px}#start.f2 #demo{--c:11px;margin:5px 0 5px}#start.f2 .sub{font-size:13px;margin-bottom:6px}#start.f2 .lbl{margin:4px 0 5px}#start.f2 .st{height:31px}#start.f2 .st button{height:28px}#start.f2 .len{height:38px}#start.f2 .df{margin-bottom:8px}#start.f2 #sum{font-size:12px;margin:3px 0 6px}#start.f2 .fsz{margin-bottom:6px}#start.f2 .tgl,#start.f2 #zsel{height:40px}#start.f2 .main{height:44px;margin-top:5px}
-#start.f3{padding-top:6px;padding-bottom:14px}#start.f3 h1{font-size:30px;margin:0}#start.f3 #demo{--c:10px;margin:3px 0 3px}#start.f3 .sub{font-size:12.5px;margin-bottom:4px}#start.f3 .lbl{font-size:11px;margin:3px 0 4px}#start.f3 .st{height:28px}#start.f3 .st button{height:26px}#start.f3 .len{height:35px}#start.f3 .df{margin-bottom:6px}#start.f3 #sum{font-size:12px;margin:2px 0 4px}#start.f3 .fsz{margin-bottom:4px}#start.f3 .tgl,#start.f3 #zsel{height:36px}#start.f3 .main{height:41px;margin-top:4px}
-#start.f4{padding-top:4px;padding-bottom:10px}#start.f4 h1{font-size:28px;margin:0}#start.f4 #demo{--c:9px;margin:2px 0 2px}#start.f4 .sub{display:none}#start.f4 .lbl{font-size:11px;margin:2px 0 3px}#start.f4 .st{height:26px}#start.f4 .st button{height:24px;font-size:16px}#start.f4 .len{height:33px}#start.f4 .df{margin-bottom:5px}#start.f4 #sum{font-size:11.5px;margin:1px 0 3px}#start.f4 .fsz{margin-bottom:3px}#start.f4 .tgl,#start.f4 #zsel{height:34px}#start.f4 .main{height:39px;margin-top:3px}
+#start.f1 .st{height:34px}#start.f1 .len{height:40px}#start.f1 .main{height:48px}
+#start.f2{padding-top:8px}#start.f2 h1{font-size:32px;margin:0 0 2px}#start.f2 #demo{--c:11px;margin:5px 0 5px}#start.f2 .sub{font-size:13px;margin-bottom:6px}#start.f2 .lbl{margin:4px 0 5px}#start.f2 .st{height:31px}#start.f2 .st button{height:28px}#start.f2 .len{height:38px}#start.f2 .df{margin-bottom:8px}#start.f2 #sum{font-size:12px;margin:3px 0 6px}#start.f2 .fsz{margin-bottom:6px}#start.f2 .tgl,#start.f2 #zsel{height:40px}#start.f2 .main{height:44px;margin-top:5px}
+#start.f3{padding-top:6px}#start.f3 h1{font-size:30px;margin:0}#start.f3 #demo{--c:10px;margin:3px 0 3px}#start.f3 .sub{font-size:12.5px;margin-bottom:4px}#start.f3 .lbl{font-size:11px;margin:3px 0 4px}#start.f3 .st{height:28px}#start.f3 .st button{height:26px}#start.f3 .len{height:35px}#start.f3 .df{margin-bottom:6px}#start.f3 #sum{font-size:12px;margin:2px 0 4px}#start.f3 .fsz{margin-bottom:4px}#start.f3 .tgl,#start.f3 #zsel{height:36px}#start.f3 .main{height:41px;margin-top:4px}
+#start.f4{padding-top:4px}#start.f4 h1{font-size:28px;margin:0}#start.f4 #demo{--c:9px;margin:2px 0 2px}#start.f4 .sub{display:none}#start.f4 .lbl{font-size:11px;margin:2px 0 3px}#start.f4 .st{height:26px}#start.f4 .st button{height:24px;font-size:16px}#start.f4 .len{height:33px}#start.f4 .df{margin-bottom:5px}#start.f4 #sum{font-size:11.5px;margin:1px 0 3px}#start.f4 .fsz{margin-bottom:3px}#start.f4 .tgl,#start.f4 #zsel{height:34px}#start.f4 .main{height:39px;margin-top:3px}
 </style>
 </head>
 <body>
 <section id="start">
-  <div id="ver"></div>
   <h1>Schiffe <span>versenken</span></h1>
   <div id="demo" aria-hidden="true"></div>
   <p class="sub">Spielgröße wählen, Flotte und Feld anpassen.</p>
@@ -242,6 +241,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="df" id="dfb"></div>
   <button class="main" id="go">Spiel starten</button>
   <button class="main ghost" id="hs0">Bestenliste</button>
+  <div id="ver"></div>
 </section>
 <div id="app" hidden>
   <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
@@ -274,7 +274,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
 <div id="sp" hidden><div class="spb" id="spb"></div></div>
 <script>
-const APP_VER="2026-12-17.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-17.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
