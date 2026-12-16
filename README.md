@@ -7,7 +7,8 @@ Live (GitHub Pages):
 
 - Wordle: https://jo2806.github.io/Games/wordle.html
 - Schiffe versenken (Battleship Solitaire): https://jo2806.github.io/Games/schiffe.html
-- Hashi Generator (printable bridge puzzles): https://jo2806.github.io/Games/hashi.html
+- Brücken (Hashi bridge puzzle game): https://jo2806.github.io/Games/bruecken.html
+- Brücken Generator (printable bridge puzzles, formerly Hashi Generator): https://jo2806.github.io/Games/hashi.html
 
 The user interface is in German. Umlauts are typed as AE, OE, UE and the sharp s as SS.
 
@@ -43,6 +44,20 @@ Battleship Solitaire: find the hidden fleet from the ship counts at the row and 
 - **Highscores** are stored locally in the browser (`localStorage`): one independent list of 20 places per game size, ranked by time. Columns: place, fleet (ship length, superscript = number of ships), field size, time, date. Tapping the field size shows the solved board in small. A list can be reset (with confirmation) from the start screen only. The single list of earlier versions is migrated once into the Large list.
 - Tap the clock in the top bar to switch between the running time and a clock symbol. The timer keeps running and the choice is remembered.
 
+## bruecken.html
+
+Brücken: a Hashi (bridges) puzzle game. Connect all islands with horizontal or vertical bridges (at most two between two islands, no crossings) so that every island carries as many bridges as its number and all islands form one network.
+
+- **Game size:** Klein 7x7, Mittel 9x9 (default), Groß 10x13 and Mega 12x17 (cells; the larger ones in portrait format to fill the phone screen).
+- **Difficulty:** Leicht, Mittel, Schwer, marked with the diamonds of the printed booklet. Puzzles come from the same generator as the Brücken Generator (`hashi-src/js/hashi-core.js`): every puzzle has exactly one solution that can be found without guessing; the level is graded by the techniques needed.
+- **Controls:** swipe from an island towards a neighbor to add a bridge (none, single, double, none again); tapping the water between two islands does the same. Crossing bridges are refused (the blocking bridge flashes red). Complete islands turn gold, islands with too many bridges red.
+- **Show group:** a long press on an island colors all islands and bridges already connected to it in blue and shows the group size; a second long press or a tap on empty water switches it off. The highlight grows while you keep building.
+- Undo, hint and check. A hint corrects a wrong bridge or adds a missing one and costs 30 seconds ("+30" badge). Check marks wrong bridges red.
+- After solving, fireworks play and the result dialog follows. **Highscores** are stored locally: one list of 20 places per game size, ranked by time, with level, hints and date.
+- A running game is saved and can be continued from the start screen. Tap the clock to hide or show the time.
+- Installable: web app manifest `bruecken.webmanifest` with static icons (`bruecken-icon-192.png`, `bruecken-icon-512.png`); iOS uses the icon drawn at runtime (a solved mini Hashi, the former Hashi Generator logo).
+- Source: `bruecken-src/src/bruecken.html`. Build with `bruecken-src/build.sh <version>`, which embeds `hashi-src/js/hashi-core.js` and writes `bruecken.html`.
+
 ## Versioning and diagnostics
 
 - The version (`vYYYY-MM-DD.N`) is shown at the bottom right of each start screen and is defined by the `APP_VER` constant in the script.
@@ -56,9 +71,9 @@ Battleship Solitaire: find the hidden fleet from the ship counts at the row and 
 
 GitHub Pages serves the repository root from the `main` branch. All data stays on the device; there is no backend.
 
-## hashi.html
+## hashi.html (Brücken Generator)
 
-Generator for Hashi (bridge) puzzles as a printable PDF: A4 landscape, two A5 pages side by side.
+The Brücken Generator (formerly Hashi Generator; the file name stays `hashi.html` so existing links and home screen icons keep working). Its icon is the Brücken logo with a small gold gear at the bottom right. Generator for Hashi (bridge) puzzles as a printable PDF: A4 landscape, two A5 pages side by side.
 
 - Grid sizes as in the print templates (in cells: small 6x6, medium 11x11, mixed 8x8 + 13x13, large 15x21). All puzzles use the same grid spacing, chosen as large as possible so that every layout still fits with some air.
 - Page layouts as in the print templates: 6 small puzzles, 2 medium puzzles staggered, 2 mixed puzzles (a small one at the top and a large one below, staggered diagonally) or 1 large puzzle. Each puzzle has a frame, a dotted helper grid through the island centers and its number with a difficulty diamond below (empty = easy, half filled = medium, filled = hard). The page number sits large at the outer bottom corner.

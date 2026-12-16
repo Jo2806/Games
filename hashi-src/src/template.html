@@ -2,12 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Hashi Generator</title>
+<title>Brücken Generator</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1b1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Hashi">
+<meta name="apple-mobile-web-app-title" content="Brücken Gen.">
 <link rel="apple-touch-icon" id="icon" href="">
 <link rel="icon" id="fav" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
@@ -85,7 +85,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <body>
 <section id="start">
   <div id="ver"></div>
-  <h1>Hashi <span>Generator</span></h1>
+  <h1>Brücken <span>Generator</span></h1>
   <p class="sub">Brückenrätsel als A4-PDF, je zwei A5-Seiten nebeneinander.</p>
   <div class="lbl">Seiten je Layout und Schwierigkeit</div>
   <div class="tbl" id="tbl"></div>
@@ -128,7 +128,8 @@ fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);a
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-// App-Icon (Home-Bildschirm und Tab), zur Laufzeit gezeichnet: ein gelöstes Mini-Hashi
+// App-Icon (Home-Bildschirm und Tab), zur Laufzeit gezeichnet: ein gelöstes Mini-Hashi (wie das Spiel „Brücken“)
+// mit einem goldenen Zahnrad unten rechts als Zeichen für den Generator
 try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
   x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
   const A=[60,62],B=[120,62],C=[60,120],D=[120,120];
@@ -138,6 +139,12 @@ try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getC
   const isl=(p,n,gold)=>{x.fillStyle=gold?"#c9b17a":"#cdbf9c";x.beginPath();x.arc(p[0],p[1],16,0,7);x.fill();
     x.fillStyle="#1b1c1e";x.font="700 21px Geist,-apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,p[0],p[1]+1.5)};
   isl(A,"3",true);isl(B,"2");isl(C,"2");isl(D,"1");
+  const gx=146,gy=146,ro=20,ri=15,n=8;   // Zahnrad
+  x.fillStyle="#1b1c1e";x.beginPath();x.arc(gx,gy,ro+6,0,7);x.fill();
+  x.fillStyle="#c9b17a";x.beginPath();
+  for(let k=0;k<n*4;k++){const a=(k/(n*4))*Math.PI*2-Math.PI/2+Math.PI/(n*4),r=(k%4<2)?ro:ri;k?x.lineTo(gx+r*Math.cos(a),gy+r*Math.sin(a)):x.moveTo(gx+r*Math.cos(a),gy+r*Math.sin(a))}
+  x.closePath();x.fill();
+  x.fillStyle="#1b1c1e";x.beginPath();x.arc(gx,gy,6.5,0,7);x.fill();
   $("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
 
 const LAYS=[["klein","6 klein","","k"],["mittel","2 mittel","","m"],["duo","2 gemischt","","d"],["gross","1 groß","","g"]];
@@ -275,7 +282,7 @@ $("go").addEventListener("click",async()=>{
         ["Schwierigkeit",LVS.map(([l,n])=>cnt(l)?`${cnt(l)} ${n.toLowerCase()}`:"").filter(Boolean).join(" · ")],
         ["Rätsel ab",first?`Seite ${first.pageNo}`:"–"],["Lösungen",sol?`ab Seite ${sol.pageNo}`:"nicht enthalten"],
         ["Druck",{single:"Einzelblätter",duplex:"Booklet, beidseitig",manual:"Booklet, ohne Duplex"}[cfg.mode]]];
-      info.footer=`Erstellt mit dem Hashi Generator · v${APP_VER}`;
+      info.footer=`Erstellt mit dem Brücken Generator · v${APP_VER}`;
     }
     $("ptx").textContent="PDF wird erstellt …";await tick();
     const bytes=HashiPDF.render(all,{cutLine:cfg.cut,title:"Hashi",mode:cfg.mode,perf:perfMM()});

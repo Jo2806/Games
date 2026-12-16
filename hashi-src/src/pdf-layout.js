@@ -86,7 +86,7 @@
     }
     objs[catalog - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
     objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-    const info = add(`<< /Title (${esc(title)}) /Producer (Hashi-Generator) >>`);
+    const info = add(`<< /Title (${esc(title)}) /Producer (Brücken Generator) >>`);
     let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
     const offs = [];
     objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });

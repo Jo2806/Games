@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Brücken</title>
+<meta name="claude:search" content="Brücken, a Hashi (bridges) puzzle game for iPhone: connect all islands with horizontal and vertical bridges so that every island carries as many bridges as its number. Uniquely solvable puzzles in four sizes and three difficulty levels. Dark anthracite design with champagne gold, installable as a home screen web app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b1c1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brücken">
+<link rel="manifest" href="bruecken.webmanifest">
+<link rel="apple-touch-icon" id="icon" href="">
+<link rel="icon" id="fav" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--br:#cdbf9c;--red:#c0645c;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--bp);background:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+[hidden]{display:none!important}
+#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:8px 20px 44px}
+#start h1{display:flex;align-items:center;justify-content:center;gap:12px;font-size:40px;font-weight:700;letter-spacing:-.035em;margin:6px 0 2px}
+#start h1 img{width:46px;height:46px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.sub{color:var(--dim);margin:0 0 14px;font-size:14px;text-align:center}
+#demo{position:relative;margin:0 0 18px;padding:16px 14px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.13),rgba(201,177,122,0) 62%),linear-gradient(180deg,#232427,#1e1f21);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.35)}
+#demo svg{display:block;width:100%;height:auto;overflow:visible}
+.bl.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .45s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.bl.dr{animation:none;stroke-dashoffset:0}}
+.lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:6px 0 8px}
+.df{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+#szs{grid-template-columns:repeat(4,1fr)}
+.len{height:46px;border-radius:12px;background:var(--tile);border:1px solid var(--line);font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+#start .len{height:52px}
+.len small{font:500 11px "Geist Mono",monospace;opacity:.65}
+.len.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
+.len .dia{margin-bottom:3px}
+.main{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin-top:6px}
+.main.ghost{background:var(--panel);border:1px solid var(--line);color:var(--tx)}
+.main.dng{background:#8a4a4a;color:#fff}
+#start .main{margin-top:8px}
+.cont small{display:block;font:500 11px "Geist Mono",monospace;opacity:.7;margin-top:2px}
+.cont{height:56px!important}
+#ver{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--bp) + 8px);font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;pointer-events:none}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:0 16px 10px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;position:relative}
+.bar div{display:flex;gap:8px}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:18px;padding:0;display:flex;align-items:center;justify-content:center}
+.ib svg{display:block;flex:none}
+#tm{font:500 15px "Geist Mono",monospace;color:var(--gold)}
+#tm.ib{width:auto;min-width:80px;padding:0 10px}
+#tm.bump{animation:bump .7s ease-out}
+@keyframes bump{0%{transform:scale(1)}18%{transform:scale(1.14);color:#e08a6a}100%{transform:scale(1)}}
+#pen{position:absolute;right:6px;top:44px;z-index:5;pointer-events:none;opacity:0;font:600 13px "Geist Mono",monospace;color:#e8a283;background:#2a2220;border:1px solid #7a4d3c;border-radius:999px;padding:3px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#pen.on{animation:pen 1.7s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes pen{0%{opacity:0;transform:translateY(-14px) scale(.6)}14%{opacity:1;transform:translateY(0) scale(1.12)}26%{transform:translateY(0) scale(1)}70%{opacity:1;transform:translateY(6px) scale(1)}100%{opacity:0;transform:translateY(16px) scale(.96)}}
+#ttl{text-align:center;font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:2px 0 4px;flex:none}
+#info{display:flex;align-items:center;justify-content:center;gap:8px;height:26px;flex:none;font:500 12.5px "Geist Mono",monospace;color:var(--dim)}
+#info b{color:var(--gold);font-weight:500}
+#bd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 0 10px}
+#bd svg{display:block;touch-action:none;overflow:visible;-webkit-touch-callout:none}
+.gl{stroke:#2f3034}
+.bl{stroke:var(--br);stroke-linecap:round}
+.bl.err{stroke:var(--red)}
+.bl.blk{animation:blk .9s ease-out}
+@keyframes blk{0%,40%{stroke:#ff8a7c}100%{stroke:var(--br)}}
+.bl.hin{animation:hin 1.6s ease-out}
+@keyframes hin{0%,35%{stroke:#fff3cf}100%{stroke:var(--br)}}
+.pv{stroke:var(--gold);stroke-linecap:round;opacity:.5}
+.is circle{fill:var(--tile);stroke:#5c5d62}
+.is text{fill:var(--tx);font-family:Geist,-apple-system,"SF Pro Text",system-ui,sans-serif;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums}
+.is.ok circle{fill:var(--gold-d);stroke:var(--gold)}
+.is.ok text{fill:var(--gold)}
+.is.ov circle{stroke:var(--red)}
+.is.ov text{fill:#e48a80}
+.is.sel circle{stroke:var(--gold)}
+.bl.cm{stroke:#8db9dc}
+.is.cm circle{fill:#1d2b37;stroke:#8db9dc}
+.is.cm text{fill:#d6e8f6}
+.is.cm.ok text{fill:var(--gold)}
+.won .bl{stroke:var(--gold)}
+.won .is circle{fill:var(--gold);stroke:var(--gold)}
+.won .is text{fill:#1b1c1e}
+#pal{display:flex;gap:4px;flex:none}
+.pb{flex:1;min-width:0;height:48px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--dim);padding:0}
+.pb b{display:flex;color:var(--tx)}
+.pb:disabled{opacity:.3}
+#toast{position:fixed;left:50%;bottom:calc(var(--bp) + 72px);transform:translate(-50%,10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#mo,#hs{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:12}
+.hbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:440px;max-height:100%;overflow-y:auto}
+.hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hh h2{margin:0;font-size:24px}
+.hx{width:36px;height:36px;border-radius:10px;background:var(--tile);border:1px solid var(--line);font-size:16px}
+.hbox p{color:var(--dim);margin:0 0 14px;font-size:14px;line-height:1.45}
+.hbox p b{color:var(--tx);font-weight:600}
+.hsn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.hsn .len{height:38px;border-radius:10px;font-size:15px}
+#hs{padding:12px 8px}
+#hs .hbox{padding:16px 10px}
+.hst{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow-x:auto;overflow-y:hidden;text-align:center}
+.hst.sm{max-height:min(34vh,250px);overflow-y:auto;margin-top:8px}
+.hs{width:100%;border-collapse:separate;border-spacing:0;font:500 12px "Geist Mono",monospace;white-space:nowrap}
+.hs th{background:var(--panel);font:500 10px Geist,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);height:30px;padding:0 3px;position:sticky;top:0;z-index:1}
+.hs td{height:34px;padding:0 3px;border-top:1px solid var(--line)}
+.hs td .dia{vertical-align:-1px}
+.hs tr.tp td:first-child{color:var(--gold);font-weight:700}
+.hs tr.hl td{background:var(--gold-d);color:var(--gold);font-weight:700;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.hs tr.hl td:first-child{border-left:1px solid var(--gold)}
+.hs tr.hl td:last-child{border-right:1px solid var(--gold)}
+.hsf{margin-top:14px;text-align:center}
+.hsx0{height:34px;padding:0 14px;border-radius:10px;background:transparent;border:1px solid var(--line);color:var(--dim);font-size:13px}
+.hsq p{color:var(--tx);font-size:14px;line-height:1.4;margin:0 0 10px}
+.hsb2{display:flex;gap:8px}
+.hsb2 .main{margin-top:0;height:46px;font-size:15px;flex:1}
+.hint{margin-top:8px;text-align:center;color:var(--dim);font-size:12px;line-height:1.45}
+.hse{padding:26px 10px;color:var(--dim);font-size:14px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.nhs{margin-top:2px;color:var(--gold);font-weight:600;font-size:15px}
+.ex{display:flex;justify-content:center;margin:2px 0 14px}
+.ex svg{width:200px;height:auto;overflow:visible}
+</style>
+</head>
+<body>
+<section id="start">
+  <div id="ver"></div>
+  <h1><img id="logo" alt="">Brücken</h1>
+  <p class="sub">Verbinde alle Inseln mit Brücken.</p>
+  <div id="demo"></div>
+  <div class="lbl">Spielgröße</div>
+  <div class="df" id="szs"></div>
+  <div class="lbl">Schwierigkeit</div>
+  <div class="df" id="lvs"></div>
+  <button class="main cont" id="ct" hidden></button>
+  <button class="main" id="go">Neues Spiel</button>
+  <button class="main ghost" id="hs0">Bestenliste</button>
+</section>
+<div id="app" hidden>
+  <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
+  <div id="ttl">Brücken</div>
+  <div id="info"></div>
+  <div id="bd"></div>
+  <div id="pal">
+    <button class="pb" id="un"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></b>Zurück</button>
+    <button class="pb" id="hi"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></b>Tipp</button>
+    <button class="pb" id="ck"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></b>Prüfen</button>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="mo" hidden><div class="hbox" id="mb"></div></div>
+<div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
+<script>
+/*__CORE__*/
+</script>
+<script>
+const APP_VER="__VERSION__";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
+fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
+const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// App icon (home screen and browser tab), drawn at runtime: a solved mini Hashi (the former Hashi generator logo)
+function drawIcon(c){const S=c.width/180,x=c.getContext("2d");x.setTransform(S,0,0,S,0,0);x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
+  x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
+  const A=[60,62],B=[120,62],C=[60,120],D=[120,120];
+  x.strokeStyle="#cdbf9c";x.lineWidth=5;x.lineCap="round";x.beginPath();
+  x.moveTo(A[0],A[1]-6);x.lineTo(B[0],B[1]-6);x.moveTo(A[0],A[1]+6);x.lineTo(B[0],B[1]+6);
+  x.moveTo(A[0],A[1]);x.lineTo(C[0],C[1]);x.moveTo(C[0],C[1]);x.lineTo(D[0],D[1]);x.stroke();
+  const isl=(p,n,gold)=>{x.fillStyle=gold?"#c9b17a":"#cdbf9c";x.beginPath();x.arc(p[0],p[1],16,0,7);x.fill();
+    x.fillStyle="#1b1c1e";x.font="700 21px Geist,-apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,p[0],p[1]+1.5)};
+  isl(A,"3",true);isl(B,"2");isl(C,"2");isl(D,"1")}
+try{const c=document.createElement("canvas");c.width=c.height=180;drawIcon(c);$("icon").href=$("fav").href=$("logo").src=c.toDataURL("image/png")}catch(e){}
+
+// ---- Settings ----
+// Game sizes: grid in cells (width x height). Portrait format for the larger ones, so they fill the phone screen.
+const SZ={klein:{n:"Klein",w:7,h:7},mittel:{n:"Mittel",w:9,h:9},gross:{n:"Groß",w:10,h:13},mega:{n:"Mega",w:12,h:17}},SZK=["klein","mittel","gross","mega"];
+const LV={leicht:"Leicht",mittel:"Mittel",schwer:"Schwer"},LVK=["leicht","mittel","schwer"];
+// Difficulty diamond as in the printed booklet: empty = easy, lower half filled = medium, filled = hard
+function dia(l,s,col){s=s||12;col=col||"currentColor";const p="6,1 11,6 6,11 1,6";
+  return'<svg class="dia" viewBox="0 0 12 12" width="'+s+'" height="'+s+'" aria-hidden="true"><polygon points="'+p+'" fill="'+(l==="schwer"?col:"none")+'" stroke="'+col+'" stroke-width="1.3" stroke-linejoin="round"/>'+(l==="mittel"?'<polygon points="1,6 11,6 6,11" fill="'+col+'"/>':"")+"</svg>"}
+let cfg={sz:"mittel",lv:"mittel"};try{const c=JSON.parse(ls.get("hb-cfg"));if(c&&SZ[c.sz]&&LV[c.lv])cfg=c}catch(e){}
+const saveCfg=()=>ls.set("hb-cfg",JSON.stringify(cfg));
+function cfgUI(){
+  $("szs").innerHTML=SZK.map(k=>'<button class="len'+(k===cfg.sz?" on":"")+'" data-s="'+k+'">'+SZ[k].n+"<small>"+SZ[k].w+"×"+SZ[k].h+"</small></button>").join("");
+  $("lvs").innerHTML=LVK.map(k=>'<button class="len'+(k===cfg.lv?" on":"")+'" data-l="'+k+'">'+dia(k,12)+LV[k]+"</button>").join("");
+  const sv=loadGame();$("ct").hidden=!sv;
+  if(sv)$("ct").innerHTML="Spiel fortsetzen<small>"+SZ[sv.sz].n+" · "+LV[sv.lv]+" · "+fmt(sv.el)+"</small>";
+  $("go").className=sv?"main ghost":"main"}
+$("start").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="go"){newGame();return}
+  if(b.id==="ct"){resume();return}
+  if(b.dataset.s)cfg.sz=b.dataset.s;else if(b.dataset.l)cfg.lv=b.dataset.l;else return;
+  saveCfg();cfgUI()};
+function showStart(){save();clearTimeout(finT);$("app").hidden=true;$("start").hidden=false;closeM();cfgUI()}
+
+// ---- Board drawing (shared by the game, the start screen example and the help) ----
+// st: bridge count per edge. opt: {ok:Set of complete islands, ov:Set of overfull islands, err, blk, hin: Sets of edges, sel: island}
+// Drawn in pixel units (u = cell size in px), so that the numbers are rendered sharp at their real size
+function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u||40,X=v=>((v+.5)*u).toFixed(1),f=v=>(v*u).toFixed(2);let s="";
+  const gw=Math.max(1,u*.028).toFixed(2);
+  for(let y=0;y<h;y++)s+='<line class="gl" stroke-width="'+gw+'" x1="'+X(0)+'" y1="'+X(y)+'" x2="'+X(w-1)+'" y2="'+X(y)+'"/>';
+  for(let x=0;x<w;x++)s+='<line class="gl" stroke-width="'+gw+'" x1="'+X(x)+'" y1="'+X(0)+'" x2="'+X(x)+'" y2="'+X(h-1)+'"/>';
+  const bw=f(.085);
+  for(let e=0;e<m.E;e++){const v=st[e];if(!v)continue;const a=I[m.ea[e]],b=I[m.eb[e]],hz=a[1]===b[1];
+    const c="bl"+(opt.err&&opt.err.has(e)?" err":"")+(opt.blk&&opt.blk.has(e)?" blk":"")+(opt.hin&&opt.hin.has(e)?" hin":"")+(opt.cmE&&opt.cmE.has(e)?" cm":"")+(opt.anim?" dr":"");
+    const offs=v===2?[-.12,.12]:[0];
+    const ex=opt.anim?' pathLength="1" style="animation-delay:'+(.35+opt.anim.k++*.16).toFixed(2)+'s"':"";
+    for(const o of offs)s+=hz?'<line class="'+c+'"'+ex+' stroke-width="'+bw+'" x1="'+X(a[0])+'" y1="'+X(a[1]+o)+'" x2="'+X(b[0])+'" y2="'+X(b[1]+o)+'"/>':'<line class="'+c+'"'+ex+' stroke-width="'+bw+'" x1="'+X(a[0]+o)+'" y1="'+X(a[1])+'" x2="'+X(b[0]+o)+'" y2="'+X(b[1])+'"/>'}
+  s+='<g class="pvg"></g>';
+  const fs=u*.54,r=f(.43);
+  I.forEach((q,i)=>{const sel=opt.sel===i,c="is"+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(sel?" sel":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
+    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:.05)+'"/><text x="'+X(q[0])+'" y="'+((q[1]+.5)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">'+q[2]+"</text></g>"});
+  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w*u+" "+h*u+'"'+(opt.won?' class="won"':"")+">"+s+"</svg>"}
+function solvedState(p,m){const st=new Int8Array(m.E),key=new Map();for(let e=0;e<m.E;e++)key.set(m.ea[e]*1000+m.eb[e],e);
+  for(const [a,b,v] of p.solution)st[key.get(Math.min(a,b)*1000+Math.max(a,b))]=v;return st}
+// Example on the start screen: a small solved puzzle, always the same
+(function(){try{const p=HashiCore.generate(7,5,"leicht",20261216),m=HashiCore.buildModel(p.w,p.h,p.islands),st=solvedState(p,m);
+  const ok=new Set(p.islands.map((_,i)=>i));$("demo").innerHTML=boardSVG(p,m,st,{ok,u:48,anim:{k:0}})}catch(e){}})();
+
+// ---- Game ----
+let P,M,SOL,st,hist=[],errs=new Set(),blk=new Set(),hin=new Set(),gSz="mittel",gLv="mittel",t0=0,tEnd=0,won=false,finT=0,gid=0,hints=0,NB,POS;
+const fmt=ms=>{const t=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
+function newGame(){closeM();toast("Rätsel wird erzeugt …");setTimeout(()=>{
+  const s=SZ[cfg.sz];let p=null;
+  for(let k=0;k<6&&!p;k++){try{p=HashiCore.generate(s.w,s.h,cfg.lv,(Math.random()*4294967296)>>>0)}catch(e){}}
+  if(!p){toast("Kein Rätsel gefunden, bitte nochmal versuchen");return}
+  setup(p,cfg.sz,cfg.lv,null,0,0);toast("Rätsel bereit")},40)}
+function setup(p,sz,lv,state,el,hn){
+  P=p;gSz=sz;gLv=lv;M=HashiCore.buildModel(p.w,p.h,p.islands);SOL=solvedState(p,M);
+  st=new Int8Array(M.E);if(state&&state.length===M.E)state.forEach((v,e)=>st[e]=v);
+  // Neighbors per island and direction (edge index), and island lookup by cell
+  NB=p.islands.map(()=>({}));POS=new Map();p.islands.forEach((q,i)=>POS.set(q[1]*p.w+q[0],i));
+  for(let e=0;e<M.E;e++){const a=M.ea[e],b=M.eb[e],hz=p.islands[a][1]===p.islands[b][1];NB[a][hz?"r":"d"]=e;NB[b][hz?"l":"u"]=e}
+  hist=[];errs=new Set();blk=new Set();hin=new Set();won=false;hl=-1;fitK="";tEnd=0;t0=Date.now()-(el||0);hints=hn||0;gid++;clearTimeout(finT);
+  $("start").hidden=true;$("app").hidden=false;render();tickT();save()}
+const deg=i=>M.inc[i].reduce((a,e)=>a+st[e],0);
+function connected(){const n=M.n,p=Array.from({length:n},(_,i)=>i),f=x=>{while(p[x]!==x)x=p[x]=p[p[x]];return x};let c=n;
+  for(let e=0;e<M.E;e++)if(st[e]>0){const a=f(M.ea[e]),b=f(M.eb[e]);if(a!==b){p[a]=b;c--}}return c===1}
+function solved(){for(let i=0;i<M.n;i++)if(deg(i)!==P.islands[i][2])return false;return connected()}
+let CS=30;
+function render(){
+  const ok=new Set(),ov=new Set();for(let i=0;i<M.n;i++){const d=deg(i),n=P.islands[i][2];if(d===n)ok.add(i);else if(d>n)ov.add(i)}
+  // Long press highlight: the group of islands already connected to the pressed island
+  let cm=null,cmE=null;if(hl>=0&&!won){cm=new Set([hl]);cmE=new Set();const q=[hl];
+    while(q.length){const i=q.pop();for(const e of M.inc[i])if(st[e]>0){cmE.add(e);const j=M.ea[e]===i?M.eb[e]:M.ea[e];if(!cm.has(j)){cm.add(j);q.push(j)}}}}
+  const bd=$("bd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,sel:drag?drag.i:-1,won,cm,cmE});
+  const sv=bd.querySelector("svg");sv.setAttribute("width",Math.round(CS*P.w));sv.setAttribute("height",Math.round(CS*P.h));
+  $("info").innerHTML=dia(gLv,11)+" "+LV[gLv]+" · "+P.w+"×"+P.h+" · <b>"+ok.size+"</b>/"+M.n+" Inseln"+(cm?' · Gruppe <b style="color:#8db9dc">'+cm.size+"</b>":"");
+  $("un").disabled=!hist.length||won}
+function calcCS(){const bd=$("bd");CS=Math.max(10,Math.min(bd.clientWidth/P.w,(bd.clientHeight-14)/P.h,64))}
+let fitK="";function fit(){if(!P)return;const k=$("bd").clientWidth+"x"+$("bd").clientHeight;if(k===fitK)return;fitK=k;render()}
+// ---- Input ----
+// Drag from an island towards a neighbor: adds a bridge (0 -> 1 -> 2 -> 0). A tap on the water between two islands does the same.
+let drag=null,tapE=-1,hl=-1,lpT=0;
+// Long press on an island (0.45 s without moving): highlight its connected group, long press again to switch off
+function pt(e){const r=$("bd").querySelector("svg").getBoundingClientRect();return[(e.clientX-r.left)/r.width*P.w-.5,(e.clientY-r.top)/r.height*P.h-.5]}
+function islandAt(x,y){const cx=Math.round(x),cy=Math.round(y),i=POS.get(cy*P.w+cx);return i!==undefined&&Math.hypot(x-cx,y-cy)<.56?i:-1}
+function edgeAt(x,y){let best=-1,bs=1e9;const I=P.islands;
+  for(let e=0;e<M.E;e++){const a=I[M.ea[e]],b=I[M.eb[e]],hz=a[1]===b[1];let d;
+    if(hz){if(x<a[0]+.3||x>b[0]-.3)continue;d=Math.abs(y-a[1])}else{if(y<a[1]+.3||y>b[1]-.3)continue;d=Math.abs(x-a[0])}
+    if(d>.42)continue;const sc=d-(st[e]>0?.25:0);if(sc<bs){bs=sc;best=e}}
+  return best}
+function preview(){const g=$("bd").querySelector(".pvg");if(!g)return;
+  if(!drag||drag.e<0){g.innerHTML="";return}const a=P.islands[M.ea[drag.e]],b=P.islands[M.eb[drag.e]];
+  const l=document.createElementNS("http://www.w3.org/2000/svg","line");l.setAttribute("class","pv");
+  [["x1",a[0]],["y1",a[1]],["x2",b[0]],["y2",b[1]]].forEach(([k,v])=>l.setAttribute(k,(v+.5)*CS));l.setAttribute("stroke-width",CS*.22);g.replaceChildren(l)}
+$("bd").addEventListener("pointerdown",e=>{if(won||!P||!$("bd").querySelector("svg"))return;const [x,y]=pt(e),i=islandAt(x,y);tapE=-1;
+  clearTimeout(lpT);
+  if(i>=0){drag={i,e:-1,far:false};render();try{$("bd").setPointerCapture(e.pointerId)}catch(_){}
+    lpT=setTimeout(()=>{if(!drag||drag.i!==i||drag.far)return;drag=null;hl=hl===i?-1:i;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}render()},450);return}
+  tapE=edgeAt(x,y);if(tapE<0&&hl>=0){hl=-1;render()}});
+$("bd").addEventListener("pointermove",e=>{if(!drag)return;const [x,y]=pt(e),q=P.islands[drag.i],dx=x-q[0],dy=y-q[1];let ne=-1;
+  if(Math.hypot(dx,dy)>.3){drag.far=true;clearTimeout(lpT)}
+  if(Math.hypot(dx,dy)>.45){const d=Math.abs(dx)>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u");ne=NB[drag.i][d];if(ne===undefined)ne=-1}
+  if(ne!==drag.e){drag.e=ne;preview()}});
+function up(e){clearTimeout(lpT);if(drag){const ed=drag.e;drag=null;if(ed>=0)cycle(ed);else render();return}
+  if(tapE>=0&&e.type==="pointerup"){const [x,y]=pt(e);if(edgeAt(x,y)===tapE)cycle(tapE)}tapE=-1}
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+function cycle(e){const a=M.ea[e],b=M.eb[e],mx=Math.min(2,P.islands[a][2],P.islands[b][2]);let v=st[e]+1;if(v>mx)v=0;
+  if(st[e]===0&&v>0){const bl=M.cross[e].filter(f=>st[f]>0);if(bl.length){blk=new Set(bl);render();setTimeout(()=>{blk=new Set();if(!won)render()},950);toast("Brücken dürfen sich nicht kreuzen");return}}
+  hist.push(Array.from(st));st[e]=v;errs=new Set();hin=new Set();render();save();fin()}
+$("un").onclick=()=>{if(won||!hist.length)return;st=Int8Array.from(hist.pop());errs=new Set();hin=new Set();render();save()};
+// Hint: first corrects a wrong bridge, otherwise adds a missing one (+30 s)
+$("hi").onclick=()=>{if(won)return;const wrong=[],miss=[];for(let e=0;e<M.E;e++){if(st[e]>SOL[e])wrong.push(e);else if(st[e]<SOL[e])miss.push(e)}
+  const L=wrong.length?wrong:miss;if(!L.length)return toast("Nichts mehr zu tun");
+  // Prefer a missing bridge at an island that already has some bridges (closer to where the player is working)
+  let e=L[rnd(L.length)];if(!wrong.length){const near=miss.filter(f=>deg(M.ea[f])>0||deg(M.eb[f])>0);if(near.length)e=near[rnd(near.length)]}
+  hist.push(Array.from(st));st[e]=SOL[e];hints++;t0-=30000;penFx();tickT();errs=new Set();hin=new Set([e]);render();save();
+  toast(wrong.length?"Falsche Brücke korrigiert":"Brücke ergänzt");fin()};
+function penFx(){const p=$("pen"),t=$("tm");[p,t].forEach(e=>e.classList.remove("on","bump"));void p.offsetWidth;p.classList.add("on");t.classList.add("bump");clearTimeout(penFx.k);penFx.k=setTimeout(()=>{p.classList.remove("on");t.classList.remove("bump")},1800)}
+// Check: marks bridges that are not part of the solution (too many bridges between two islands)
+$("ck").onclick=()=>{if(won)return;errs=new Set();for(let e=0;e<M.E;e++)if(st[e]>SOL[e])errs.add(e);render();
+  toast(errs.size?errs.size+(errs.size===1?" falsche Brücke markiert":" falsche Brücken markiert"):"Bisher alles korrekt")};
+function fin(){if(won||!solved())return;won=true;tEnd=Date.now();drag=null;render();ls.del("hb-game");
+  const ms=tEnd-t0,k="hb-n-"+gLv,b="hb-b-"+gLv;ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
+  const rank=hsAdd({l:gLv,w:P.w,h:P.h,t:ms,d:Date.now(),k:hints},gSz);hsCur=gSz;
+  const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Inseln verbunden ('+SZ[gSz].n+' '+P.w+'×'+P.h+', Stufe '+LV[gLv]+') in <b>'+fm1(ms)+'</b>'+(hints?' mit '+hints+(hints===1?' Tipp':' Tipps'):'')+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · Bestenliste '+SZ[gSz].n+'</div>'+hsTable(gSz,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>';
+  const my=gid;clearTimeout(finT);
+  fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;showM(html);
+    if(rank){const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst");p.scrollTop=Math.max(0,h.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-p.clientHeight/2+17)}}},350)})}
+// ---- Saving the running game ----
+function save(){if(!P||won)return;ls.set("hb-game",JSON.stringify({p:{w:P.w,h:P.h,islands:P.islands,solution:P.solution},sz:gSz,lv:gLv,st:Array.from(st),el:Date.now()-t0,k:hints}))}
+function loadGame(){try{const g=JSON.parse(ls.get("hb-game"));if(g&&g.p&&SZ[g.sz]&&LV[g.lv]&&Array.isArray(g.st))return g}catch(e){}return null}
+function resume(){const g=loadGame();if(!g)return newGame();closeM();setup(g.p,g.sz,g.lv,g.st,g.el,g.k)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!$("app").hidden)save()});
+addEventListener("pagehide",()=>{if(!$("app").hidden)save()});
+// ---- Dialogs ----
+function showM(h){$("mb").innerHTML=h;$("mo").hidden=false}
+function closeM(){$("mo").hidden=true}
+function menu(){const stt=l=>{const n=ls.get("hb-n-"+l)||0,b=+ls.get("hb-b-"+l);return dia(l,11)+" "+LV[l]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
+  showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Schwierigkeit (gilt ab dem nächsten Rätsel)</div><div class="df">'+LVK.map(l=>'<button class="len'+(l===cfg.lv?" on":"")+'" data-d="'+l+'">'+dia(l,12)+LV[l]+"</button>").join("")+"</div><p>"+LVK.map(stt).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>')}
+$("mn").onclick=menu;$("bk").onclick=showStart;
+function helpEx(){try{const p=HashiCore.generate(5,4,"leicht",4711),m=HashiCore.buildModel(p.w,p.h,p.islands);return'<div class="ex">'+boardSVG(p,m,solvedState(p,m),{u:40,ok:new Set(p.islands.map((_,i)=>i))})+"</div>"}catch(e){return""}}
+$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Verbinde alle Inseln mit Brücken. Die Zahl auf jeder Insel sagt, wie viele Brücken von ihr ausgehen.</p><p>Brücken verlaufen nur waagerecht oder senkrecht, dürfen sich nicht kreuzen und führen höchstens doppelt zwischen zwei Inseln. Am Ende müssen alle Inseln zu einem einzigen Netz verbunden sein.</p>'+helpEx()+'<p><b>Bedienung:</b> Von einer Insel in Richtung Nachbarinsel wischen setzt eine Brücke, nochmal wischen macht sie doppelt, ein drittes Mal entfernt sie wieder. Antippen des Wassers zwischen zwei Inseln wirkt genauso. Fertige Inseln leuchten golden, zu viele Brücken rot.</p><p><b>Gruppe anzeigen:</b> Lange auf eine Insel drücken färbt alle Inseln und Brücken blau, die schon mit ihr verbunden sind. Nochmal lange drücken oder ins leere Wasser tippen schaltet das wieder aus.</p><p><b>Tipp</b> korrigiert eine falsche Brücke oder ergänzt eine fehlende und kostet 30 Sekunden. <b>Prüfen</b> markiert falsche Brücken rot. Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt.</p><p>Schwierigkeit '+dia("leicht",11)+' Leicht: nur Abzählen. '+dia("mittel",11)+' Mittel: zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird. '+dia("schwer",11)+' Schwer: zusätzlich einen Schritt vorausdenken.</p><button class="main" id="hpok">Los geht’s</button>');
+$("mo").onclick=e=>{const t=e.target.closest("button")||e.target;
+  if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok")closeM();
+  else if(t.dataset&&t.dataset.d){cfg.lv=t.dataset.d;saveCfg();menu()}
+  else if(t.id==="nw")newGame();
+  else if(t.id==="cf")showStart()};
+// ---- Highscores (stored locally): one list of 20 places per game size, ranked by time ----
+const HS_N=20;let hsRs=false,hsCur="mittel";
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function hsLoad(k){try{const a=JSON.parse(ls.get("hb-hs-"+k)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function hsAdd(e,k){const a=hsLoad(k);let i=a.findIndex(x=>e.t<x.t);if(i<0)i=a.length;if(i>=HS_N)return 0;a.splice(i,0,e);a.length=Math.min(a.length,HS_N);ls.set("hb-hs-"+k,JSON.stringify(a));return i+1}
+function fm1(ms){const q=Math.floor(Math.max(0,+ms||0)/100),t=Math.floor(q/10);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")+"."+q%10}
+function fd(d){const x=new Date(+d);return isNaN(x)?"–":x.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})}
+function hsTable(k,hl,sm){const a=hsLoad(k).slice(0,HS_N);
+  if(!a.length)return'<div class="hse">Noch keine Einträge</div>';
+  return'<div class="hst'+(sm?" sm":"")+'"><table class="hs"><thead><tr><th>Platz</th><th>Stufe</th><th>Tipps</th><th>Zeit</th><th>Datum</th></tr></thead><tbody>'+a.map((e,i)=>'<tr class="'+(i===hl?"hl ":"")+(i<3?"tp":"")+'"><td>'+(i+1)+"</td><td>"+(LV[e.l]?dia(e.l,11):"–")+"</td><td>"+(e.k||"–")+"</td><td>"+fm1(e.t)+"</td><td>"+fd(e.d)+"</td></tr>").join("")+"</tbody></table></div>"}
+function hsFoot(k,ask){if(!hsRs||!hsLoad(k).length)return"";
+  if(!ask)return'<div class="hsf"><button class="hsx0" id="hsrst">Liste zurücksetzen</button></div>';
+  return'<div class="hsf hsq"><p>Die Liste „Bestenliste '+SZ[k].n+'“ wirklich komplett löschen? Das lässt sich nicht rückgängig machen. Die anderen Listen bleiben erhalten.</p><div class="hsb2"><button class="main ghost" id="hsno">Abbrechen</button><button class="main dng" id="hsyes">Ja, zurücksetzen</button></div></div>'}
+function openHs(k,rs){if(rs!==undefined)hsRs=!!rs;hsCur=k;
+  $("hst").textContent="Bestenliste "+SZ[k].n;
+  $("hsn").innerHTML=SZK.map(q=>'<button class="len'+(q===k?" on":"")+'" data-n="'+q+'">'+SZ[q].n+"</button>").join("");
+  $("hsbody").innerHTML=hsTable(k,-1,false)+(hsLoad(k).length?'<div class="hint">Stufe: '+dia("leicht",10)+" leicht · "+dia("mittel",10)+" mittel · "+dia("schwer",10)+" schwer</div>":"")+hsFoot(k,false);$("hs").hidden=false}
+$("hsn").onclick=e=>{const b=e.target.closest("[data-n]");if(b)openHs(b.dataset.n)};
+$("hsb").onclick=()=>openHs(gSz,false);
+$("hs0").onclick=()=>openHs(cfg.sz,true);
+$("hsbody").onclick=e=>{const id=e.target.id;
+  if(id==="hsrst")$("hsbody").querySelector(".hsf").outerHTML=hsFoot(hsCur,true);
+  else if(id==="hsno")openHs(hsCur);
+  else if(id==="hsyes"){const k=hsCur;ls.set("hb-hs-"+k,"[]");openHs(k);toast("Liste „"+SZ[k].n+"“ zurückgesetzt")}};
+$("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
+function fireworks(done){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
+  const c=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+  c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30";c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
+  const x=c.getContext("2d");x.scale(dpr,dpr);
+  const cols=["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
+  function burst(){const cx=W*(.2+Math.random()*.6),cy=H*(.1+Math.random()*.35),col=R(cols),n=48;
+    for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.2,v=70+Math.random()*140;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.8+Math.random()*.7,c:Math.random()<.75?col:R(cols)})}}
+  [0,450,900,1500,2100].forEach(d=>setTimeout(burst,d));
+  (function f(now){const dt=Math.min(.05,(now-last)/1000);last=now;x.clearRect(0,0,W,H);
+    ps.forEach(p=>{p.vx*=.985;p.vy=p.vy*.985+90*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt/p.d;if(p.l>0){x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.3,0,7);x.fill()}});
+    ps=ps.filter(p=>p.l>0);x.globalAlpha=1;
+    if(now-s0<4200||ps.length)requestAnimationFrame(f);else{c.remove();done&&done()}})(s0);
+}
+// Clock: tap toggles between the running time and a clock symbol (the timer keeps running)
+let clkHide=ls.get("hb-clk")==="1";
+const CLK_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+function tickT(){const c=$("tm");if(clkHide){if(c.dataset.ic!=="1"){c.innerHTML=CLK_SVG;c.dataset.ic="1"}return}c.dataset.ic="";c.textContent=fmt((tEnd||Date.now())-t0)}
+$("tm").onclick=()=>{clkHide=!clkHide;ls.set("hb-clk",clkHide?"1":"0");$("tm").dataset.ic="";tickT()};
+setInterval(()=>{if(t0&&!$("app").hidden)tickT()},500);
+addEventListener("resize",()=>{if(!$("app").hidden)fit()});
+$("bd").addEventListener("contextmenu",e=>e.preventDefault());
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!$("app").hidden)fit()}).observe($("bd"));
+addEventListener("orientationchange",()=>setTimeout(()=>{if(!$("app").hidden)fit()},300));
+cfgUI();
+</script>
+</body>
+</html>
