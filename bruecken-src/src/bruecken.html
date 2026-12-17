@@ -244,8 +244,10 @@ function showStart(){save();clearTimeout(finT);$("app").hidden=true;$("start").h
 function mini(m){const p=exP(m),M=buildV(p);return boardSVG(p,M,p.sv,{u:12,mini:1})}
 function mdOpen(){const f=$("md"),r=f.getBoundingClientRect(),l=$("mdl"),b=$("mdb");
   b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfg.md?" on":"")+'" role="option" aria-selected="'+(k===cfg.md)+'" data-m="'+k+'"><span class="t"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+mini(k)+"</button>").join("");
-  const top=8;b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
-  if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6)+"px";else{b.style.top=top+"px";b.style.maxHeight=(innerHeight-2*top)+"px"}
+  // Abstand oben und unten wie der Seiteninhalt (enthält Notch/Statusleiste und Home-Balken), damit nichts verdeckt wird
+  const cs=getComputedStyle(document.body),top=Math.max(8,parseFloat(cs.paddingTop)||8),bot=Math.max(8,parseFloat(cs.paddingBottom)||0);
+  b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
+  if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6)+"px";else{b.style.top=top+"px";b.style.maxHeight=(innerHeight-top-bot)+"px"}
   f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on)on.focus({preventScroll:true})}
 function mdClose(){$("mdl").hidden=true;$("md").classList.remove("open");$("md").setAttribute("aria-expanded","false")}
 $("mdl").onclick=e=>{const o=e.target.closest(".mo");if(o){cfg.md=o.dataset.m;saveCfg();cfgUI();showDemo();fitDemo()}mdClose()};
