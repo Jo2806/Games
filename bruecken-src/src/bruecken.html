@@ -149,7 +149,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .is.c1.ok circle{fill:#2d2541;stroke:#b39ddb}.is.c1.ok text{fill:#cbb6f2}
 .bl.c1{stroke:#b6a3da}
 .is.q text{fill:#b9ad93}
-.wa{fill:none;stroke:var(--gold);stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .rf{fill:none;stroke:rgba(201,177,122,.42)}
 .gl.gr{stroke:#2a2b2f;stroke-dasharray:3 4}
 .won .bl.c1{stroke:var(--gold)}
@@ -274,7 +273,7 @@ function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u|
   // Felsen: flacher Stein mit Lichtkante
   for(const [rx,ry] of p.rocks||[]){const cx=(rx+.5+pd)*u,cy=(ry+.5+pd)*u,r=u*.34,P=(a,b)=>(cx+a*r).toFixed(1)+" "+(cy+b*r).toFixed(1);
     s+='<path class="rk" stroke-width="'+f(.035)+'" stroke-linejoin="round" d="M'+P(-1,.5)+"L"+P(-.75,-.35)+"L"+P(-.1,-.82)+"L"+P(.62,-.55)+"L"+P(1,.2)+"L"+P(.6,.74)+"L"+P(-.45,.8)+'Z"/>'+(mini?"":'<path class="rk2" stroke-width="'+f(.04)+'" d="M'+P(-.4,-.2)+"L"+P(.25,-.46)+'"/>')}
-  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);s+='<clipPath id="'+cid+'"><rect x="0" y="0" width="'+W+'" height="'+H+'"/></clipPath><rect class="rf" x="'+f(pd)+'" y="'+f(pd)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(.2)+'" stroke-width="'+f(mini?.05:.035)+'"/>'}
+  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);const cl=pd*.3;s+='<clipPath id="'+cid+'"><rect x="'+f(cl)+'" y="'+f(cl)+'" width="'+(W-2*cl*u)+'" height="'+(H-2*cl*u)+'"/></clipPath><rect class="rf" x="'+f(pd)+'" y="'+f(pd)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(.2)+'" stroke-width="'+f(mini?.05:.035)+'"/>'}
   const bw=f(mini?.1:.085),ord=[...Array(m.E).keys()];
   // Kreuzungen: zuerst waagerechte Brücken, darüber die anderen mit schmalem Spalt
   if(p.mode==="kreuz")ord.sort((a,b)=>(m.dir[a][1]!==0)-(m.dir[b][1]!==0));
@@ -283,15 +282,11 @@ function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u|
     const [dx,dy]=m.dir[e],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,offs=v===1?[0]:v===2?[-.12,.12]:[-.19,0,.19];
     const ex=opt.anim?' pathLength="1" style="animation-delay:'+(.35+opt.anim.k++*.16).toFixed(2)+'s"':"";
     let g="";
-    for(const [x1,y1,x2,y2] of m.seg[e]){
+    for(let [x1,y1,x2,y2] of m.seg[e].map((q,k)=>!m.wr[e]?q:k===0?[q[0],q[1],q[2]+dx,q[3]+dy]:[q[0]-dx,q[1]-dy,q[2],q[3]])){
       if(p.mode==="kreuz"&&dy!==0&&m.xo[e].some(q=>st[q]>0)){const sh=.46/L;g+='<line class="ul" stroke-width="'+f(.12+(v-1)*.24+.14)+'" x1="'+X(x1+dx*sh*L/L)+'" y1="'+X(y1+dy*sh)+'" x2="'+X(x2-dx*sh)+'" y2="'+X(y2-dy*sh)+'"/>'}
       for(const o of offs)g+='<line class="'+c+'"'+ex+' stroke-width="'+(v===3?f(.07):bw)+'" x1="'+X(x1+nx*o)+'" y1="'+X(y1+ny*o)+'" x2="'+X(x2+nx*o)+'" y2="'+X(y2+ny*o)+'"/>'}
-    if(m.wr[e]){s+='<g clip-path="url(#'+cid+')">'+g+"</g>";
-      // kleine Pfeile dort, wo die Brücke den Rand verlässt und wieder hereinkommt
-      const a=I[m.ea[e]],b=I[m.eb[e]],tt=(q,sx,sy)=>Math.min(sx>0?(w-.5-q[0])/sx:sx<0?(q[0]+.5)/-sx:1e9,sy>0?(h-.5-q[1])/sy:sy<0?(q[1]+.5)/-sy:1e9);
-      const ta=tt(a,dx,dy),tb=tt(b,-dx,-dy),ch=(x,y)=>{const k=.15,pa=x-dx*k+nx*k,pb=y-dy*k+ny*k,qa=x-dx*k-nx*k,qb=y-dy*k-ny*k;return'<path class="wa" stroke-width="'+f(.06)+'" d="M'+X(pa)+" "+X(pb)+"L"+X(x)+" "+X(y)+"L"+X(qa)+" "+X(qb)+'"/>'};
-      if(!mini)s+=ch(a[0]+dx*(ta+pd*.72),a[1]+dy*(ta+pd*.72))+ch(b[0]-dx*(tb+pd*.5),b[1]-dy*(tb+pd*.5))}
-    else s+=g}
+    // Über den Rand: die Brücke läuft auf beiden Seiten bis an den Rand des Randstreifens
+    s+=m.wr[e]?'<g clip-path="url(#'+cid+')">'+g+"</g>":g}
   s+='<g class="pvg"></g>';
   const fs=u*.54,r=f(mini?.36:.43);
   I.forEach((q,i)=>{const sel=opt.sel===i,c="is"+(col[i]?" c1":"")+(hid.has(i)?" q":"")+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(sel?" sel":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
