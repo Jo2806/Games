@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Brücken</title>
-<meta name="claude:search" content="Brücken, a Hashi (bridges) puzzle game for iPhone: connect all islands with horizontal and vertical bridges so that every island carries as many bridges as its number. Uniquely solvable puzzles in four sizes and three difficulty levels. Dark anthracite design with champagne gold, installable as a home screen web app.">
+<meta name="claude:search" content="Brücken, a Hashi (bridges) puzzle game for iPhone: connect all islands with horizontal and vertical bridges so that every island carries as many bridges as its number. Uniquely solvable puzzles in four sizes and three difficulty levels. Dark anthracite design with champagne gold, installable as a home screen web app. Game types (Spielarten): classic, rocks, triple bridges, question marks, no loops, crossings, two networks, diagonals and wrap-around.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1b1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -126,6 +126,43 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .nhs{margin-top:2px;color:var(--gold);font-weight:600;font-size:15px}
 .ex{display:flex;justify-content:center;margin:2px 0 14px}
 .ex svg{width:200px;height:auto;overflow:visible}
+/* Spielart: Feld im Look eines gewählten Chips, öffnet eine Liste mit kleiner Vorschau je Spielart (wie bei Sudoku) */
+#md{width:100%;height:54px;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;margin-bottom:24px;border-radius:12px;background:var(--gold-d);border:1px solid var(--gold);text-align:left}
+#md .t{flex:1;min-width:0;line-height:1.2}#md b{display:block;font-weight:600;font-size:15px;color:var(--gold)}#md small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#md .chv{flex:none;color:var(--gold);transition:transform .2s}#md.open .chv{transform:rotate(180deg)}
+#mdl{position:fixed;inset:0;z-index:12;background:rgba(10,10,11,.6);animation:mdf .18s ease-out}
+@keyframes mdf{from{opacity:0}}
+.mdb{position:absolute;background:#232427;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow-y:auto;animation:mdu .2s cubic-bezier(.2,.8,.3,1)}
+@keyframes mdu{from{opacity:0;transform:translateY(10px)}}
+.mo{width:100%;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 12px;border-radius:11px;text-align:left;min-height:60px;background:transparent;border:1px solid transparent}
+.mo+.mo{margin-top:2px}
+.mo .t{flex:1;min-width:0;line-height:1.25}.mo b{display:block;font-weight:600;font-size:15.5px}.mo small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.mo svg{width:50px;height:50px;flex:none;display:block}
+@media (max-height:760px){.mo{min-height:52px;padding-block:4px}.mo svg{width:42px;height:42px}}
+.mo.on{background:var(--gold-d);border-color:var(--gold)}.mo.on b{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){#mdl,.mdb{animation:none}#md .chv{transition:none}}
+/* Spielarten auf dem Brett */
+.rk{fill:#46433c;stroke:#6e695e}.rk2{fill:none;stroke:#86806f;stroke-linecap:round}
+.ul{stroke:var(--bg)}
+.gl.gd{stroke:#2a2b2f}.mini .gl.gd{stroke:#2e2f33}
+.is.c1 circle{fill:#262131;stroke:#7d6aa8}.is.c1 text{fill:#e6ddf7}
+.is.c1.ok circle{fill:#2d2541;stroke:#b39ddb}.is.c1.ok text{fill:#cbb6f2}
+.bl.c1{stroke:#b6a3da}
+.is.q text{fill:#b9ad93}
+.wa{fill:none;stroke:var(--gold);stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.rf{fill:none;stroke:rgba(201,177,122,.38)}
+.won .bl.c1{stroke:var(--gold)}
+.mini .is circle{fill:#2d2e31;stroke:#6a6964}.mini .is.c1 circle{stroke:#8f7bbf}.mini .gl{stroke:#323337}
+.hsn{display:block}
+.hsm{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -10px 8px;padding:0 10px}
+.hsm::-webkit-scrollbar{display:none}
+.hsm .len{flex:none;height:34px;padding:0 13px;border-radius:999px;font-size:13.5px}
+.hsz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hsz .len{height:38px;border-radius:10px;font-size:15px}
+#demo{margin-bottom:22px;padding:10px 14px}
+#demo svg{width:auto;max-width:78%;max-height:190px}
+#start.tight{padding-top:6px;padding-bottom:30px}#start.tight h1{font-size:36px;margin-top:2px}#start.tight .sub{margin-bottom:14px}#start.tight #demo{margin-bottom:16px;padding:8px 12px}
+#start.tight .lbl{margin-bottom:7px}#start.tight .df{margin-bottom:16px}#start.tight #md{margin-bottom:16px;height:50px}#start.tight .len{height:48px}#start.tight .main{margin-top:8px}
 </style>
 </head>
 <body>
@@ -134,6 +171,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <h1>Brücken</h1>
   <p class="sub">Verbinde alle Inseln mit Brücken.</p>
   <div id="demo"></div>
+  <div class="lbl">Spielart</div>
+  <button id="md" aria-haspopup="listbox" aria-expanded="false"><span class="t"><b id="mdn"></b><small id="mdd"></small></span><svg class="chv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div class="lbl">Spielgröße</div>
   <div class="df" id="szs"></div>
   <div class="lbl">Schwierigkeit</div>
@@ -155,6 +194,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="toast"></div>
 <div id="mo" hidden><div class="hbox" id="mb"></div></div>
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
+<div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
 /*__CORE__*/
 </script>
@@ -183,69 +223,213 @@ const LV={leicht:"Leicht",mittel:"Mittel",schwer:"Schwer"},LVK=["leicht","mittel
 // Difficulty diamond as in the printed booklet: empty = easy, lower half filled = medium, filled = hard
 function dia(l,s,col){s=s||12;col=col||"currentColor";const p="6,1 11,6 6,11 1,6";
   return'<svg class="dia" viewBox="0 0 12 12" width="'+s+'" height="'+s+'" aria-hidden="true"><polygon points="'+p+'" fill="'+(l==="schwer"?col:"none")+'" stroke="'+col+'" stroke-width="1.3" stroke-linejoin="round"/>'+(l==="mittel"?'<polygon points="1,6 11,6 6,11" fill="'+col+'"/>':"")+"</svg>"}
-let cfg={sz:"mittel",lv:"mittel"};try{const c=JSON.parse(ls.get("hb-cfg"));if(c&&SZ[c.sz]&&LV[c.lv])cfg=c}catch(e){}
+// ---- Spielarten (Varianten) ----
+// Jede Spielart nutzt dasselbe Modell: Kanten zwischen Inseln mit Wegpunkten (für Kreuzungen) und Zeichen-Segmenten.
+// p.mode: classic|felsen|drei|frage|baum|kreuz|netze|diag|ring · p.rocks: [[x,y]] · p.col: Farbe je Insel (0/1) · p.hid: Inseln mit „?“ · p.sv: Lösung je Kante
+const MD={
+  classic:{n:"Klassisch",d:"Waagerecht, senkrecht, höchstens doppelt"},
+  felsen:{n:"Felsen",d:"Felsen im Wasser sperren den Weg"},
+  drei:{n:"Drei Brücken",d:"Bis zu drei Brücken zwischen zwei Inseln"},
+  frage:{n:"Fragezeichen",d:"Manche Inseln verraten ihre Zahl nicht"},
+  baum:{n:"Ohne Kreis",d:"Kein Rundweg, jede Insel auf genau einem Weg"},
+  kreuz:{n:"Kreuzungen",d:"Brücken dürfen übereinander führen"},
+  netze:{n:"Zwei Netze",d:"Gold und Violett bilden je ein eigenes Netz"},
+  diag:{n:"Diagonalen",d:"Brücken auch schräg im 45°-Winkel"},
+  ring:{n:"Ringwelt",d:"Brücken führen über den Rand hinaus"}},MDK=Object.keys(MD);
+const hk=(m,z)=>m&&m!=="classic"?m+"-"+z:z;
+const MXB=m=>m==="drei"?3:2;
+
+function buildV(p){
+  const w=p.w,h=p.h,I=p.islands,n=I.length,mode=p.mode||"classic",wrap=mode==="ring",col=p.col||[];
+  const pos=new Map();I.forEach((q,i)=>pos.set(q[1]*w+q[0],i));
+  const rock=new Set((p.rocks||[]).map(r=>r[1]*w+r[0]));
+  const dirs=mode==="diag"?[[1,0],[0,1],[1,1],[1,-1]]:[[1,0],[0,1]];
+  const ea=[],eb=[],keys=[],dir=[],len=[],wr=[],sig=[];
+  for(let i=0;i<n;i++)dirs.forEach(([dx,dy],di)=>{let x=I[i][0],y=I[i][1],L=0,k=[],wd=false;
+    for(let s=0;s<Math.max(w,h);s++){
+      let nx=x+dx,ny=y+dy;
+      if(dx===1&&dy!==0)k.push("d"+(2*x+1)+","+(2*y+dy));      // Mittelpunkt eines Diagonalschritts
+      if(nx<0||nx>=w||ny<0||ny>=h){if(!wrap)return;nx=(nx+w)%w;ny=(ny+h)%h;wd=true}
+      L++;x=nx;y=ny;
+      if(rock.has(y*w+x))return;
+      const j=pos.get(y*w+x);
+      if(j!==undefined){if(j===i)return;if(mode==="netze"&&(col[i]|0)!==(col[j]|0))return;
+        ea.push(i);eb.push(j);keys.push(k);dir.push([dx,dy]);len.push(L);wr.push(wd);sig.push(i+"-"+j+"-"+di+(wd?"w":""));return}
+      k.push("p"+x+","+y)}});
+  const E=ea.length,xo=Array.from({length:E},()=>[]),own=new Map();
+  for(let e=0;e<E;e++)for(const k of keys[e]){if(!own.has(k))own.set(k,[]);own.get(k).push(e)}
+  for(const l of own.values())for(let a=0;a<l.length;a++)for(let b=a+1;b<l.length;b++){xo[l[a]].push(l[b]);xo[l[b]].push(l[a])}
+  const cross=mode==="kreuz"?xo.map(()=>[]):xo;
+  const inc=Array.from({length:n},()=>[]);for(let e=0;e<E;e++){inc[ea[e]].push(e);inc[eb[e]].push(e)}
+  // Zeichen-Segmente in Gitterkoordinaten; über den Rand: zwei Stücke, die am Rand abgeschnitten werden
+  const seg=[];for(let e=0;e<E;e++){const a=I[ea[e]],b=I[eb[e]],[dx,dy]=dir[e],L=len[e];
+    seg.push(wr[e]?[[a[0],a[1],a[0]+dx*L,a[1]+dy*L],[b[0]-dx*L,b[1]-dy*L,b[0],b[1]]]:[[a[0],a[1],b[0],b[1]]])}
+  const need=I.map(q=>q[2]);
+  return{n,E,ea,eb,inc,cross,xo,dir,wr,seg,sig,need,keys,mx:MXB(mode)}}
+
+const svOf=(m,pairs)=>{const sv=new Int8Array(m.E),k=new Map();for(let e=0;e<m.E;e++)k.set(Math.min(m.ea[e],m.eb[e])+"-"+Math.max(m.ea[e],m.eb[e])+(m.wr[e]?"w":""),e);
+  for(const [a,b,v,w] of pairs){const e=k.get(Math.min(a,b)+"-"+Math.max(a,b)+(w?"w":""));if(e!==undefined)sv[e]=v}return Array.from(sv)};
+const recount=(p,m,sv)=>{p.islands.forEach(q=>q[2]=0);for(let e=0;e<m.E;e++)if(sv[e]){p.islands[m.ea[e]][2]+=sv[e];p.islands[m.eb[e]][2]+=sv[e]}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function compsOf(n,m,sv,skip){const p=Array.from({length:n},(_,i)=>i),f=x=>{while(p[x]!==x)x=p[x]=p[p[x]];return x};
+  for(let e=0;e<m.E;e++)if(sv[e]&&e!==skip){const a=f(m.ea[e]),b=f(m.eb[e]);if(a!==b)p[a]=b}return Array.from({length:n},(_,i)=>f(i))}
+
+// Aus einem klassischen Rätsel eine Spielart ableiten (Entwurf: zeigt das Aussehen, Eindeutigkeit wird noch nicht geprüft)
+function derive(base,mode){
+  const p={w:base.w,h:base.h,islands:base.islands.map(q=>[q[0],q[1],q[2]]),mode};
+  let m=buildV(p),sv=svOf(m,base.solution);const used=()=>{const s=new Set();for(let e=0;e<m.E;e++)if(sv[e])for(const k of m.keys[e])s.add(k);return s};
+  const free=(e,U)=>m.keys[e].every(k=>!U.has(k));
+  if(mode==="felsen"){const U=used(),occ=new Set(p.islands.map(q=>q[1]*p.w+q[0])),cand=[];
+    for(let e=0;e<m.E;e++)if(!sv[e])for(const k of m.keys[e])if(k[0]==="p"&&!U.has(k))cand.push(k.slice(1));
+    const rk=new Set();for(const c of shuf(cand)){if(rk.size>=Math.round(p.w*p.h*.05))break;const [x,y]=c.split(",").map(Number);if(!occ.has(y*p.w+x))rk.add(c)}
+    p.rocks=[...rk].map(c=>c.split(",").map(Number));m=buildV(p);sv=svOf(m,base.solution)}
+  if(mode==="drei"){for(let e=0;e<m.E;e++)if(sv[e]===2&&Math.random()<.45)sv[e]=3;recount(p,m,sv)}
+  if(mode==="frage"){const ids=shuf(p.islands.map((_,i)=>i));p.hid=ids.slice(0,Math.max(2,Math.round(ids.length*.18))).sort((a,b)=>a-b)}
+  if(mode==="baum"||mode==="netze"){ // Kreise auflösen: Spannbaum der Lösung behalten
+    const par=Array.from({length:m.n},(_,i)=>i),f=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x};
+    for(const e of shuf([...Array(m.E).keys()]))if(sv[e]){const a=f(m.ea[e]),b=f(m.eb[e]);if(a===b)sv[e]=0;else par[a]=b}
+    if(mode==="netze"){let best=-1,bs=0;for(let e=0;e<m.E;e++)if(sv[e]){const c=compsOf(m.n,m,sv,e),r=c[0],k=c.filter(x=>x===r).length,s=Math.min(k,m.n-k);if(s>bs){bs=s;best=e}}
+      const c=compsOf(m.n,m,sv,best),r=c[0];p.col=c.map(x=>x===r?0:1);sv[best]=0;
+      if(p.col.filter(x=>x).length>p.col.length/2)p.col=p.col.map(x=>1-x)}
+    recount(p,m,sv)}
+  if(mode==="kreuz"||mode==="diag"||mode==="ring"){
+    const want=mode==="kreuz"?Math.max(3,Math.round(m.n*.12)):mode==="diag"?Math.round(m.n*.35):Math.max(3,Math.round(m.n*.15));let add=0;
+    for(const e of shuf([...Array(m.E).keys()])){if(add>=want)break;if(sv[e])continue;
+      const ok=mode==="kreuz"?m.xo[e].some(f=>sv[f])&&m.keys[e].length<6:mode==="diag"?m.dir[e][0]&&m.dir[e][1]&&free(e,used()):m.wr[e]&&free(e,used());
+      if(!ok)continue;sv[e]=mode==="kreuz"||Math.random()<.6?1:2;add++}
+    recount(p,m,sv)}
+  const val=new Map();for(let e=0;e<m.E;e++)if(sv[e])val.set(m.sig[e],sv[e]);
+  const m2=buildV(p);p.sv=m2.sig.map(s=>val.get(s)||0);return p}
+
+// Kleine handgebaute Beispiele für Startseite und Auswahlliste
+const EXV={
+  classic:null,
+  felsen:{w:6,h:6,isl:[[0,0],[5,0],[0,3],[3,3],[5,3],[0,5],[3,5]],br:[[0,2,2],[2,3,1],[3,4,2],[1,4,2],[2,5,1],[5,6,2],[3,6,1]],rocks:[[2,0],[4,1],[1,4]]},
+  drei:{w:5,h:5,isl:[[0,0],[4,0],[0,2],[2,2],[4,2],[2,4],[4,4]],br:[[0,1,3],[0,2,2],[2,3,3],[3,4,1],[1,4,2],[4,6,3],[6,5,1],[3,5,2]]},
+  frage:{w:6,h:6,isl:[[0,0],[3,0],[5,0],[0,2],[3,2],[5,3],[0,5],[3,5],[5,5]],br:[[0,1,2],[1,2,1],[0,3,1],[1,4,2],[3,4,1],[2,5,2],[4,7,1],[3,6,2],[6,7,1],[7,8,2],[5,8,1]],hid:[4,8]},
+  baum:{w:5,h:5,isl:[[0,0],[3,0],[0,2],[3,2],[0,4],[3,4]],br:[[0,1,2],[0,2,1],[2,3,2],[3,5,1],[2,4,2]]},
+  kreuz:{w:5,h:5,isl:[[0,0],[2,0],[4,0],[0,2],[4,2],[0,4],[2,4],[4,4]],br:[[3,4,1],[1,6,2],[0,1,1],[0,3,2],[3,5,1],[5,6,1],[6,7,2],[7,4,1],[1,2,1],[2,4,2]]},
+  netze:{w:6,h:6,isl:[[0,0],[4,0],[2,1],[5,1],[0,3],[4,3],[0,5],[2,5],[5,5]],col:[0,0,1,1,0,0,1,1,1],br:[[0,1,2],[1,5,1],[0,4,2],[2,7,2],[7,8,1],[6,7,1],[3,8,2]]},
+  diag:{w:5,h:5,isl:[[0,0],[2,0],[0,2],[2,2],[4,2],[0,4],[4,4]],br:[[0,1,1],[1,3,1],[0,3,2],[1,4,2],[3,4,1],[4,6,2],[3,6,1],[2,3,1],[5,2,2],[5,3,1]]},
+  ring:{w:5,h:5,isl:[[1,0],[1,2],[4,2],[1,4],[4,4]],br:[[0,1,1],[1,2,2,1],[2,4,1],[0,3,2,1],[3,4,1,1]]}};
+const EXP={};
+function exP(mode){if(EXP[mode])return EXP[mode];let p;
+  if(mode==="classic"){const b=HashiCore.generate(7,5,"leicht",20261216);p={w:b.w,h:b.h,islands:b.islands.map(q=>q.slice()),mode};p.sv=svOf(buildV(p),b.solution)}
+  else{const x=EXV[mode];p={w:x.w,h:x.h,islands:x.isl.map(q=>[q[0],q[1],0]),mode,rocks:x.rocks,col:x.col,hid:x.hid};const m=buildV(p);p.sv=svOf(m,x.br);recount(p,m,p.sv)}
+  return EXP[mode]=p}
+
+// Prüfen, ob gelöst: Zahlen (bei „?“ mindestens eine Brücke), Zusammenhang (je Farbe), bei „Ohne Kreis“ kein Rundweg
+function solvedV(p,m,st,deg){const hid=new Set(p.hid||[]);
+  for(let i=0;i<m.n;i++){const d=deg(i);if(hid.has(i)?d<1:d!==p.islands[i][2])return false}
+  const c=compsOf(m.n,m,st,-1),col=p.col||[],roots=new Map();
+  for(let i=0;i<m.n;i++){const k=col[i]|0;if(!roots.has(k))roots.set(k,c[i]);else if(roots.get(k)!==c[i])return false}
+  if(p.mode==="baum"){let u=0;for(let e=0;e<m.E;e++)if(st[e])u++;if(u!==m.n-1)return false}
+  return true}
+
+let cfg={md:"classic",sz:"mittel",lv:"mittel"};try{const c=JSON.parse(ls.get("hb-cfg"));if(c&&SZ[c.sz]&&LV[c.lv])cfg=Object.assign(cfg,c)}catch(e){}if(!MD[cfg.md])cfg.md="classic";
 const saveCfg=()=>ls.set("hb-cfg",JSON.stringify(cfg));
 function cfgUI(){
+  $("mdn").textContent=MD[cfg.md].n;$("mdd").textContent=MD[cfg.md].d;
   $("szs").innerHTML=SZK.map(k=>'<button class="len'+(k===cfg.sz?" on":"")+'" data-s="'+k+'">'+SZ[k].n+"<small>"+SZ[k].w+"×"+SZ[k].h+"</small></button>").join("");
   $("lvs").innerHTML=LVK.map(k=>'<button class="len'+(k===cfg.lv?" on":"")+'" data-l="'+k+'">'+dia(k,12)+LV[k]+"</button>").join("");
   const sv=loadGame();$("ct").hidden=!sv;
-  if(sv)$("ct").innerHTML="Spiel fortsetzen<small>"+SZ[sv.sz].n+" · "+LV[sv.lv]+" · "+fmt(sv.el)+"</small>";
+  if(sv)$("ct").innerHTML="Spiel fortsetzen<small>"+(sv.p.mode&&MD[sv.p.mode]&&sv.p.mode!=="classic"?MD[sv.p.mode].n+" · ":"")+SZ[sv.sz].n+" · "+LV[sv.lv]+" · "+fmt(sv.el)+"</small>";
   $("go").className=sv?"main ghost":"main"}
 $("start").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.id==="go"){newGame();return}
   if(b.id==="ct"){resume();return}
+  if(b.id==="md"){mdOpen();return}
   if(b.dataset.s)cfg.sz=b.dataset.s;else if(b.dataset.l)cfg.lv=b.dataset.l;else return;
   saveCfg();cfgUI()};
-function showStart(){save();clearTimeout(finT);$("app").hidden=true;$("start").hidden=false;closeM();cfgUI()}
+function showStart(){save();clearTimeout(finT);$("app").hidden=true;$("start").hidden=false;closeM();cfgUI();showDemo();fitDemo()}
+// Auswahlliste: öffnet über dem Feld, rechts je Spielart ein kleines gelöstes Beispiel
+function mini(m){const p=exP(m),M=buildV(p);return boardSVG(p,M,p.sv,{u:12,mini:1})}
+function mdOpen(){const f=$("md"),r=f.getBoundingClientRect(),l=$("mdl"),b=$("mdb");
+  b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfg.md?" on":"")+'" role="option" aria-selected="'+(k===cfg.md)+'" data-m="'+k+'"><span class="t"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+mini(k)+"</button>").join("");
+  const top=8;b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
+  if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6)+"px";else{b.style.top=top+"px";b.style.maxHeight=(innerHeight-2*top)+"px"}
+  f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on)on.focus({preventScroll:true})}
+function mdClose(){$("mdl").hidden=true;$("md").classList.remove("open");$("md").setAttribute("aria-expanded","false")}
+$("mdl").onclick=e=>{const o=e.target.closest(".mo");if(o){cfg.md=o.dataset.m;saveCfg();cfgUI();showDemo();fitDemo()}mdClose()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mdl").hidden)mdClose()});
 
 // ---- Board drawing (shared by the game, the start screen example and the help) ----
 // st: bridge count per edge. opt: {ok:Set of complete islands, ov:Set of overfull islands, err, blk, hin: Sets of edges, sel: island}
 // Drawn in pixel units (u = cell size in px), so that the numbers are rendered sharp at their real size
-function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u||40,X=v=>((v+.5)*u).toFixed(1),f=v=>(v*u).toFixed(2);let s="";
-  const gw=Math.max(1,u*.028).toFixed(2);
+let CLIPN=0;
+function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u||40,X=v=>((v+.5)*u).toFixed(1),f=v=>(v*u).toFixed(2),mini=opt.mini,col=p.col||[],hid=new Set(p.hid||[]);let s="";
+  if(mini)s+='<rect width="'+w*u+'" height="'+h*u+'" rx="'+(u*.35)+'" fill="#26272a"/>';
+  const gw=Math.max(mini?.6:1,u*.028).toFixed(2);
   for(let y=0;y<h;y++)s+='<line class="gl" stroke-width="'+gw+'" x1="'+X(0)+'" y1="'+X(y)+'" x2="'+X(w-1)+'" y2="'+X(y)+'"/>';
   for(let x=0;x<w;x++)s+='<line class="gl" stroke-width="'+gw+'" x1="'+X(x)+'" y1="'+X(0)+'" x2="'+X(x)+'" y2="'+X(h-1)+'"/>';
-  const bw=f(.085);
-  for(let e=0;e<m.E;e++){const v=st[e];if(!v)continue;const a=I[m.ea[e]],b=I[m.eb[e]],hz=a[1]===b[1];
-    const c="bl"+(opt.err&&opt.err.has(e)?" err":"")+(opt.blk&&opt.blk.has(e)?" blk":"")+(opt.hin&&opt.hin.has(e)?" hin":"")+(opt.cmE&&opt.cmE.has(e)?" cm":"")+(opt.anim?" dr":"");
-    const offs=v===2?[-.12,.12]:[0];
+  // Diagonalen: feine Schräglinien im Raster, damit die acht Richtungen sichtbar sind
+  if(p.mode==="diag"){const dw=(gw*.8).toFixed(2);
+    for(let k=-(h-1);k<=w-1;k++){const x0=Math.max(0,k),x1=Math.min(w-1,h-1+k);if(x1>x0)s+='<line class="gl gd" stroke-width="'+dw+'" x1="'+X(x0)+'" y1="'+X(x0-k)+'" x2="'+X(x1)+'" y2="'+X(x1-k)+'"/>'}
+    for(let k=0;k<=w+h-2;k++){const x0=Math.max(0,k-(h-1)),x1=Math.min(w-1,k);if(x1>x0)s+='<line class="gl gd" stroke-width="'+dw+'" x1="'+X(x0)+'" y1="'+X(k-x0)+'" x2="'+X(x1)+'" y2="'+X(k-x1)+'"/>'}}
+  // Felsen: flacher Stein mit Lichtkante
+  for(const [rx,ry] of p.rocks||[]){const cx=(rx+.5)*u,cy=(ry+.5)*u,r=u*.34,P=(a,b)=>(cx+a*r).toFixed(1)+" "+(cy+b*r).toFixed(1);
+    s+='<path class="rk" stroke-width="'+f(.035)+'" stroke-linejoin="round" d="M'+P(-1,.5)+"L"+P(-.75,-.35)+"L"+P(-.1,-.82)+"L"+P(.62,-.55)+"L"+P(1,.2)+"L"+P(.6,.74)+"L"+P(-.45,.8)+'Z"/>'+(mini?"":'<path class="rk2" stroke-width="'+f(.04)+'" d="M'+P(-.4,-.2)+"L"+P(.25,-.46)+'"/>')}
+  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);s+='<clipPath id="'+cid+'"><rect x="0" y="0" width="'+w*u+'" height="'+h*u+'"/></clipPath><rect class="rf" x="'+f(.04)+'" y="'+f(.04)+'" width="'+f(w-.08)+'" height="'+f(h-.08)+'" rx="'+f(.25)+'" stroke-width="'+f(.03)+'" stroke-dasharray="'+f(.06)+" "+f(.16)+'"/>'}
+  const bw=f(mini?.1:.085),ord=[...Array(m.E).keys()];
+  // Kreuzungen: zuerst waagerechte Brücken, darüber die anderen mit schmalem Spalt
+  if(p.mode==="kreuz")ord.sort((a,b)=>(m.dir[a][1]!==0)-(m.dir[b][1]!==0));
+  for(const e of ord){const v=st[e];if(!v)continue;
+    const c="bl"+(col[m.ea[e]]?" c1":"")+(opt.err&&opt.err.has(e)?" err":"")+(opt.blk&&opt.blk.has(e)?" blk":"")+(opt.hin&&opt.hin.has(e)?" hin":"")+(opt.cmE&&opt.cmE.has(e)?" cm":"")+(opt.anim?" dr":"");
+    const [dx,dy]=m.dir[e],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,offs=v===1?[0]:v===2?[-.12,.12]:[-.19,0,.19];
     const ex=opt.anim?' pathLength="1" style="animation-delay:'+(.35+opt.anim.k++*.16).toFixed(2)+'s"':"";
-    for(const o of offs)s+=hz?'<line class="'+c+'"'+ex+' stroke-width="'+bw+'" x1="'+X(a[0])+'" y1="'+X(a[1]+o)+'" x2="'+X(b[0])+'" y2="'+X(b[1]+o)+'"/>':'<line class="'+c+'"'+ex+' stroke-width="'+bw+'" x1="'+X(a[0]+o)+'" y1="'+X(a[1])+'" x2="'+X(b[0]+o)+'" y2="'+X(b[1])+'"/>'}
+    let g="";
+    for(const [x1,y1,x2,y2] of m.seg[e]){
+      if(p.mode==="kreuz"&&dy!==0&&m.xo[e].some(q=>st[q]>0)){const sh=.46/L;g+='<line class="ul" stroke-width="'+f(.12+(v-1)*.24+.14)+'" x1="'+X(x1+dx*sh*L/L)+'" y1="'+X(y1+dy*sh)+'" x2="'+X(x2-dx*sh)+'" y2="'+X(y2-dy*sh)+'"/>'}
+      for(const o of offs)g+='<line class="'+c+'"'+ex+' stroke-width="'+(v===3?f(.07):bw)+'" x1="'+X(x1+nx*o)+'" y1="'+X(y1+ny*o)+'" x2="'+X(x2+nx*o)+'" y2="'+X(y2+ny*o)+'"/>'}
+    if(m.wr[e]){s+='<g clip-path="url(#'+cid+')">'+g+"</g>";
+      // kleine Pfeile dort, wo die Brücke den Rand verlässt und wieder hereinkommt
+      const a=I[m.ea[e]],b=I[m.eb[e]],tt=(q,sx,sy)=>Math.min(sx>0?(w-.5-q[0])/sx:sx<0?(q[0]+.5)/-sx:1e9,sy>0?(h-.5-q[1])/sy:sy<0?(q[1]+.5)/-sy:1e9);
+      const ta=tt(a,dx,dy),tb=tt(b,-dx,-dy),ch=(x,y)=>{const k=.15,pa=x-dx*k+nx*k,pb=y-dy*k+ny*k,qa=x-dx*k-nx*k,qb=y-dy*k-ny*k;return'<path class="wa" stroke-width="'+f(.06)+'" d="M'+X(pa)+" "+X(pb)+"L"+X(x)+" "+X(y)+"L"+X(qa)+" "+X(qb)+'"/>'};
+      if(!mini)s+=ch(a[0]+dx*(ta-.08),a[1]+dy*(ta-.08))+ch(b[0]-dx*(tb-.24),b[1]-dy*(tb-.24))}
+    else s+=g}
   s+='<g class="pvg"></g>';
-  const fs=u*.54,r=f(.43);
-  I.forEach((q,i)=>{const sel=opt.sel===i,c="is"+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(sel?" sel":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
-    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:.05)+'"/><text x="'+X(q[0])+'" y="'+((q[1]+.5)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">'+q[2]+"</text></g>"});
-  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w*u+" "+h*u+'"'+(opt.won?' class="won"':"")+">"+s+"</svg>"}
-function solvedState(p,m){const st=new Int8Array(m.E),key=new Map();for(let e=0;e<m.E;e++)key.set(m.ea[e]*1000+m.eb[e],e);
-  for(const [a,b,v] of p.solution)st[key.get(Math.min(a,b)*1000+Math.max(a,b))]=v;return st}
-// Example on the start screen: a small solved puzzle, always the same
-(function(){try{const p=HashiCore.generate(7,5,"leicht",20261216),m=HashiCore.buildModel(p.w,p.h,p.islands),st=solvedState(p,m);
-  const ok=new Set(p.islands.map((_,i)=>i));$("demo").innerHTML=boardSVG(p,m,st,{ok,u:48,anim:{k:0}})}catch(e){}})();
+  const fs=u*.54,r=f(mini?.36:.43);
+  I.forEach((q,i)=>{const sel=opt.sel===i,c="is"+(col[i]?" c1":"")+(hid.has(i)?" q":"")+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(sel?" sel":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
+    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">'+(hid.has(i)?"?":q[2])+"</text>")+"</g>"});
+  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w*u+" "+h*u+'"'+(opt.won?' class="won"':mini?' class="mini"':"")+">"+s+"</svg>"}
+// Klassisches Rätsel aus dem Generator in das gemeinsame Format bringen
+function fromCore(b){const p={w:b.w,h:b.h,islands:b.islands.map(q=>q.slice()),mode:"classic"};p.sv=svOf(buildV(p),b.solution);return p}
+// Beispiel auf der Startseite: das gelöste Beispiel der gewählten Spielart, Brücken zeichnen sich nacheinander
+function showDemo(){try{const m=cfg.md;if($("demo").dataset.m===m)return;$("demo").dataset.m=m;const p=exP(m),M=buildV(p);
+  $("demo").innerHTML=boardSVG(p,M,p.sv,{ok:new Set(p.islands.map((_,i)=>i)),u:48,anim:{k:0}});fitDemo()}catch(e){console.error(e)}}
+// Startseite passt auf eine Seite: das Beispiel schrumpft um so viel, wie sonst gescrollt werden müsste
+// Erst die Abstände etwas enger, dann das Beispiel kleiner (nicht unter 56 px)
+function fitDemo(){const s=$("start"),v=$("demo").querySelector("svg");if(!v||s.hidden)return;v.style.maxHeight="";s.classList.remove("tight");
+  if(s.scrollHeight<=s.clientHeight)return;s.classList.add("tight");
+  const over=s.scrollHeight-s.clientHeight;if(over>0)v.style.maxHeight=Math.max(56,v.getBoundingClientRect().height-over-1)+"px"}
+addEventListener("resize",fitDemo);
+showDemo();
 
 // ---- Game ----
-let P,M,SOL,st,hist=[],errs=new Set(),blk=new Set(),hin=new Set(),gSz="mittel",gLv="mittel",t0=0,tEnd=0,won=false,finT=0,gid=0,hints=0,NB,POS;
+let P,M,SOL,st,hist=[],errs=new Set(),blk=new Set(),hin=new Set(),gSz="mittel",gLv="mittel",gMd="classic",t0=0,tEnd=0,won=false,finT=0,gid=0,hints=0,NB,POS;
 const fmt=ms=>{const t=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
 function newGame(){closeM();toast("Rätsel wird erzeugt …");setTimeout(()=>{
   const s=SZ[cfg.sz];let p=null;
   for(let k=0;k<6&&!p;k++){try{p=HashiCore.generate(s.w,s.h,cfg.lv,(Math.random()*4294967296)>>>0)}catch(e){}}
   if(!p){toast("Kein Rätsel gefunden, bitte nochmal versuchen");return}
+  p=cfg.md==="classic"?fromCore(p):derive(p,cfg.md);
   setup(p,cfg.sz,cfg.lv,null,0,0);toast("Rätsel bereit")},40)}
 function setup(p,sz,lv,state,el,hn){
-  P=p;gSz=sz;gLv=lv;M=HashiCore.buildModel(p.w,p.h,p.islands);SOL=solvedState(p,M);
+  if(!p.sv&&p.solution)p=fromCore(p);
+  P=p;gSz=sz;gLv=lv;gMd=MD[p.mode]?p.mode:"classic";M=buildV(p);SOL=Int8Array.from(p.sv);
   st=new Int8Array(M.E);if(state&&state.length===M.E)state.forEach((v,e)=>st[e]=v);
   // Neighbors per island and direction (edge index), and island lookup by cell
-  NB=p.islands.map(()=>({}));POS=new Map();p.islands.forEach((q,i)=>POS.set(q[1]*p.w+q[0],i));
-  for(let e=0;e<M.E;e++){const a=M.ea[e],b=M.eb[e],hz=p.islands[a][1]===p.islands[b][1];NB[a][hz?"r":"d"]=e;NB[b][hz?"l":"u"]=e}
+  POS=new Map();p.islands.forEach((q,i)=>POS.set(q[1]*p.w+q[0],i));
   hist=[];errs=new Set();blk=new Set();hin=new Set();won=false;hl=-1;fitK="";tEnd=0;t0=Date.now()-(el||0);hints=hn||0;gid++;clearTimeout(finT);
   $("start").hidden=true;$("app").hidden=false;render();tickT();save()}
 const deg=i=>M.inc[i].reduce((a,e)=>a+st[e],0);
 function connected(){const n=M.n,p=Array.from({length:n},(_,i)=>i),f=x=>{while(p[x]!==x)x=p[x]=p[p[x]];return x};let c=n;
   for(let e=0;e<M.E;e++)if(st[e]>0){const a=f(M.ea[e]),b=f(M.eb[e]);if(a!==b){p[a]=b;c--}}return c===1}
-function solved(){for(let i=0;i<M.n;i++)if(deg(i)!==P.islands[i][2])return false;return connected()}
+function solved(){return solvedV(P,M,st,deg)}
 let CS=30;
 function render(){
-  const ok=new Set(),ov=new Set();for(let i=0;i<M.n;i++){const d=deg(i),n=P.islands[i][2];if(d===n)ok.add(i);else if(d>n)ov.add(i)}
+  const ok=new Set(),ov=new Set(),hd=new Set(P.hid||[]);for(let i=0;i<M.n;i++){const d=deg(i),n=P.islands[i][2];if(hd.has(i)){if(d>0)ok.add(i)}else if(d===n)ok.add(i);else if(d>n)ov.add(i)}
   // Long press highlight: the group of islands already connected to the pressed island
   let cm=null,cmE=null;if(hl>=0&&!won){cm=new Set([hl]);cmE=new Set();const q=[hl];
     while(q.length){const i=q.pop();for(const e of M.inc[i])if(st[e]>0){cmE.add(e);const j=M.ea[e]===i?M.eb[e]:M.ea[e];if(!cm.has(j)){cm.add(j);q.push(j)}}}}
@@ -254,7 +438,7 @@ function render(){
   // The board stays centered as before; the title block is centered in the free space above it
   $("hd").style.height=Math.max(0,sv.getBoundingClientRect().top-$("bd").getBoundingClientRect().top)+"px";
   // Counter = islands with exactly as many bridges as their number; while a group is shown, its size instead
-  $("info").innerHTML=dia(gLv,11)+"<span>"+LV[gLv]+" · "+P.w+"×"+P.h+" · "+(cm?'Gruppe: <b style="color:#8db9dc">'+cm.size+"</b> "+(cm.size===1?"Insel":"Inseln"):"<b>"+ok.size+"</b>/"+M.n+" fertige Zahlen")+"</span>";
+  $("info").innerHTML=dia(gLv,11)+"<span>"+LV[gLv]+" · "+(gMd!=="classic"?MD[gMd].n+" ":"")+P.w+"×"+P.h+" · "+(cm?'Gruppe: <b style="color:#8db9dc">'+cm.size+"</b> "+(cm.size===1?"Insel":"Inseln"):"<b>"+ok.size+"</b>/"+M.n+(gMd!=="classic"?"":" fertige Zahlen"))+"</span>";
   $("un").disabled=!hist.length||won}
 function calcCS(){const bd=$("bd");CS=Math.max(10,Math.min(bd.clientWidth/P.w,(bd.clientHeight-72)/P.h,64))}
 let fitK="";function fit(){if(!P)return;const k=$("bd").clientWidth+"x"+$("bd").clientHeight;if(k===fitK)return;fitK=k;render()}
@@ -264,15 +448,17 @@ let drag=null,tapE=-1,hl=-1,lpT=0;
 // Long press on an island (0.45 s without moving): highlight its connected group as long as the finger stays down
 function pt(e){const r=$("brd").querySelector("svg").getBoundingClientRect();return[(e.clientX-r.left)/r.width*P.w-.5,(e.clientY-r.top)/r.height*P.h-.5]}
 function islandAt(x,y){const cx=Math.round(x),cy=Math.round(y),i=POS.get(cy*P.w+cx);return i!==undefined&&Math.hypot(x-cx,y-cy)<.56?i:-1}
-function edgeAt(x,y){let best=-1,bs=1e9;const I=P.islands;
-  for(let e=0;e<M.E;e++){const a=I[M.ea[e]],b=I[M.eb[e]],hz=a[1]===b[1];let d;
-    if(hz){if(x<a[0]+.3||x>b[0]-.3)continue;d=Math.abs(y-a[1])}else{if(y<a[1]+.3||y>b[1]-.3)continue;d=Math.abs(x-a[0])}
-    if(d>.42)continue;const sc=d-(st[e]>0?.25:0);if(sc<bs){bs=sc;best=e}}
+// Antippen des Wassers: nächstgelegene Brückenstrecke (alle Richtungen, auch über den Rand)
+function edgeAt(x,y){let best=-1,bs=1e9;
+  for(let e=0;e<M.E;e++)for(const [x1,y1,x2,y2] of M.seg[e]){const vx=x2-x1,vy=y2-y1,L2=vx*vx+vy*vy,L=Math.sqrt(L2);let t=((x-x1)*vx+(y-y1)*vy)/L2;
+    if(t*L<.3||t*L>L-.3)continue;const d=Math.hypot(x-x1-t*vx,y-y1-t*vy);if(d>.42)continue;const sc=d-(st[e]>0?.25:0);if(sc<bs){bs=sc;best=e}}
   return best}
 function preview(){const g=$("brd").querySelector(".pvg");if(!g)return;
-  if(!drag||drag.e<0){g.innerHTML="";return}const a=P.islands[M.ea[drag.e]],b=P.islands[M.eb[drag.e]];
-  const l=document.createElementNS("http://www.w3.org/2000/svg","line");l.setAttribute("class","pv");
-  [["x1",a[0]],["y1",a[1]],["x2",b[0]],["y2",b[1]]].forEach(([k,v])=>l.setAttribute(k,(v+.5)*CS));l.setAttribute("stroke-width",CS*.22);g.replaceChildren(l)}
+  if(!drag||drag.e<0){g.innerHTML="";return}
+  g.innerHTML=M.seg[drag.e].map(([x1,y1,x2,y2])=>'<line class="pv" stroke-width="'+CS*.22+'" x1="'+(x1+.5)*CS+'" y1="'+(y1+.5)*CS+'" x2="'+(x2+.5)*CS+'" y2="'+(y2+.5)*CS+'"/>').join("")}
+// Wischrichtung: die Brücke der Insel, deren Richtung am besten zur Fingerbewegung passt
+function edgeDir(i,dx,dy){const L=Math.hypot(dx,dy);let best=-1,bd=gMd==="diag"?.9:.7;
+  for(const e of M.inc[i]){const [ux,uy]=M.dir[e],s=M.ea[e]===i?1:-1,k=(ux*dx+uy*dy)*s/(L*Math.hypot(ux,uy));if(k>bd){bd=k;best=e}}return best}
 $("bd").addEventListener("pointerdown",e=>{if(won||!P||!$("brd").querySelector("svg"))return;const [x,y]=pt(e),i=islandAt(x,y);tapE=-1;
   clearTimeout(lpT);
   if(i>=0){drag={i,e:-1,far:false};render();try{$("bd").setPointerCapture(e.pointerId)}catch(_){}
@@ -280,12 +466,12 @@ $("bd").addEventListener("pointerdown",e=>{if(won||!P||!$("brd").querySelector("
   tapE=edgeAt(x,y)});
 $("bd").addEventListener("pointermove",e=>{if(!drag)return;const [x,y]=pt(e),q=P.islands[drag.i],dx=x-q[0],dy=y-q[1];let ne=-1;
   if(Math.hypot(dx,dy)>.3){drag.far=true;clearTimeout(lpT)}
-  if(Math.hypot(dx,dy)>.45){const d=Math.abs(dx)>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u");ne=NB[drag.i][d];if(ne===undefined)ne=-1}
+  if(Math.hypot(dx,dy)>.45)ne=edgeDir(drag.i,dx,dy);
   if(ne!==drag.e){drag.e=ne;preview()}});
 function up(e){clearTimeout(lpT);if(hl>=0){hl=-1;tapE=-1;render();return}if(drag){const ed=drag.e;drag=null;if(ed>=0)cycle(ed);else render();return}
   if(tapE>=0&&e.type==="pointerup"){const [x,y]=pt(e);if(edgeAt(x,y)===tapE)cycle(tapE)}tapE=-1}
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
-function cycle(e){const a=M.ea[e],b=M.eb[e],mx=Math.min(2,P.islands[a][2],P.islands[b][2]);let v=st[e]+1;if(v>mx)v=0;
+function cycle(e){const a=M.ea[e],b=M.eb[e],hd=new Set(P.hid||[]),na=hd.has(a)?99:P.islands[a][2],nb=hd.has(b)?99:P.islands[b][2],mx=Math.min(M.mx,na,nb);let v=st[e]+1;if(v>mx)v=0;
   if(st[e]===0&&v>0){const bl=M.cross[e].filter(f=>st[f]>0);if(bl.length){blk=new Set(bl);render();setTimeout(()=>{blk=new Set();if(!won)render()},950);toast("Brücken dürfen sich nicht kreuzen");return}}
   hist.push(Array.from(st));st[e]=v;errs=new Set();hin=new Set();render();save();fin()}
 $("un").onclick=()=>{if(won||!hist.length)return;st=Int8Array.from(hist.pop());errs=new Set();hin=new Set();render();save()};
@@ -302,13 +488,13 @@ $("ck").onclick=()=>{if(won)return;errs=new Set();for(let e=0;e<M.E;e++)if(st[e]
   toast(errs.size?errs.size+(errs.size===1?" falsche Brücke markiert":" falsche Brücken markiert"):"Bisher alles korrekt")};
 function fin(){if(won||!solved())return;won=true;tEnd=Date.now();drag=null;render();ls.del("hb-game");
   const ms=tEnd-t0,k="hb-n-"+gLv,b="hb-b-"+gLv;ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
-  const rank=hsAdd({l:gLv,w:P.w,h:P.h,t:ms,d:Date.now(),k:hints},gSz);hsCur=gSz;
-  const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Inseln verbunden ('+SZ[gSz].n+' '+P.w+'×'+P.h+', Stufe '+LV[gLv]+') in <b>'+fm1(ms)+'</b>'+(hints?' mit '+hints+(hints===1?' Tipp':' Tipps'):'')+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · Bestenliste '+SZ[gSz].n+'</div>'+hsTable(gSz,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>';
+  const hkey=hk(gMd,gSz),rank=hsAdd({l:gLv,w:P.w,h:P.h,t:ms,d:Date.now(),k:hints},hkey);hsCur=gSz;hsMd=gMd;
+  const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Inseln verbunden ('+(gMd!=="classic"?MD[gMd].n+', ':'')+SZ[gSz].n+' '+P.w+'×'+P.h+', Stufe '+LV[gLv]+') in <b>'+fm1(ms)+'</b>'+(hints?' mit '+hints+(hints===1?' Tipp':' Tipps'):'')+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName(gMd,gSz)+'</div>'+hsTable(hkey,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>';
   const my=gid;clearTimeout(finT);
   fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;showM(html);
     if(rank){const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst");p.scrollTop=Math.max(0,h.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-p.clientHeight/2+17)}}},350)})}
 // ---- Saving the running game ----
-function save(){if(!P||won)return;ls.set("hb-game",JSON.stringify({p:{w:P.w,h:P.h,islands:P.islands,solution:P.solution},sz:gSz,lv:gLv,st:Array.from(st),el:Date.now()-t0,k:hints}))}
+function save(){if(!P||won)return;ls.set("hb-game",JSON.stringify({p:{w:P.w,h:P.h,islands:P.islands,mode:P.mode,rocks:P.rocks,col:P.col,hid:P.hid,sv:P.sv},sz:gSz,lv:gLv,st:Array.from(st),el:Date.now()-t0,k:hints}))}
 function loadGame(){try{const g=JSON.parse(ls.get("hb-game"));if(g&&g.p&&SZ[g.sz]&&LV[g.lv]&&Array.isArray(g.st))return g}catch(e){}return null}
 function resume(){const g=loadGame();if(!g)return newGame();closeM();setup(g.p,g.sz,g.lv,g.st,g.el,g.k)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&!$("app").hidden)save()});
@@ -319,15 +505,16 @@ function closeM(){$("mo").hidden=true}
 function menu(){const stt=l=>{const n=ls.get("hb-n-"+l)||0,b=+ls.get("hb-b-"+l);return dia(l,11)+" "+LV[l]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
   showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Schwierigkeit (gilt ab dem nächsten Rätsel)</div><div class="df">'+LVK.map(l=>'<button class="len'+(l===cfg.lv?" on":"")+'" data-d="'+l+'">'+dia(l,12)+LV[l]+"</button>").join("")+"</div><p>"+LVK.map(stt).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>')}
 $("mn").onclick=menu;$("bk").onclick=showStart;
-function helpEx(){try{const p=HashiCore.generate(5,4,"leicht",4711),m=HashiCore.buildModel(p.w,p.h,p.islands);return'<div class="ex">'+boardSVG(p,m,solvedState(p,m),{u:40,ok:new Set(p.islands.map((_,i)=>i))})+"</div>"}catch(e){return""}}
-$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Verbinde alle Inseln mit Brücken. Die Zahl auf jeder Insel sagt, wie viele Brücken von ihr ausgehen.</p><p>Brücken verlaufen nur waagerecht oder senkrecht, dürfen sich nicht kreuzen und führen höchstens doppelt zwischen zwei Inseln. Am Ende müssen alle Inseln zu einem einzigen Netz verbunden sein.</p>'+helpEx()+'<p><b>Bedienung:</b> Von einer Insel in Richtung Nachbarinsel wischen setzt eine Brücke, nochmal wischen macht sie doppelt, ein drittes Mal entfernt sie wieder. Antippen des Wassers zwischen zwei Inseln wirkt genauso. Fertige Inseln leuchten golden, zu viele Brücken rot.</p><p><b>Gruppe anzeigen:</b> Hältst du eine Insel gedrückt, werden alle Inseln und Brücken blau, die schon mit ihr verbunden sind. Beim Loslassen verschwindet die Markierung wieder.</p><p><b>Tipp</b> korrigiert eine falsche Brücke oder ergänzt eine fehlende und kostet 30 Sekunden. <b>Prüfen</b> markiert falsche Brücken rot. Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt.</p><p>Schwierigkeit '+dia("leicht",11)+' Leicht: nur Abzählen. '+dia("mittel",11)+' Mittel: zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird. '+dia("schwer",11)+' Schwer: zusätzlich einen Schritt vorausdenken.</p><button class="main" id="hpok">Los geht’s</button>');
+function helpEx(){try{const p=fromCore(HashiCore.generate(5,4,"leicht",4711)),m=buildV(p);return'<div class="ex">'+boardSVG(p,m,p.sv,{u:40,ok:new Set(p.islands.map((_,i)=>i))})+"</div>"}catch(e){return""}}
+$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Verbinde alle Inseln mit Brücken. Die Zahl auf jeder Insel sagt, wie viele Brücken von ihr ausgehen.</p><p>Brücken verlaufen nur waagerecht oder senkrecht, dürfen sich nicht kreuzen und führen höchstens doppelt zwischen zwei Inseln. Am Ende müssen alle Inseln zu einem einzigen Netz verbunden sein.</p>'+helpEx()+'<p><b>Bedienung:</b> Von einer Insel in Richtung Nachbarinsel wischen setzt eine Brücke, nochmal wischen macht sie doppelt, ein drittes Mal entfernt sie wieder. Antippen des Wassers zwischen zwei Inseln wirkt genauso. Fertige Inseln leuchten golden, zu viele Brücken rot.</p><p><b>Gruppe anzeigen:</b> Hältst du eine Insel gedrückt, werden alle Inseln und Brücken blau, die schon mit ihr verbunden sind. Beim Loslassen verschwindet die Markierung wieder.</p><p><b>Tipp</b> korrigiert eine falsche Brücke oder ergänzt eine fehlende und kostet 30 Sekunden. <b>Prüfen</b> markiert falsche Brücken rot. Klassische Rätsel haben genau eine Lösung, die sich ohne Raten finden lässt. Bei den anderen Spielarten zählt jede Lösung, die alle Regeln erfüllt.</p><p>Schwierigkeit '+dia("leicht",11)+' Leicht: nur Abzählen. '+dia("mittel",11)+' Mittel: zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird. '+dia("schwer",11)+' Schwer: zusätzlich einen Schritt vorausdenken.</p><p><b>Spielarten</b> wählst du auf der Startseite. Die Grundregeln gelten immer, dazu kommt: <b>Felsen:</b> über einen Felsen führt keine Brücke. <b>Drei Brücken:</b> zwischen zwei Inseln dürfen bis zu drei Brücken liegen. <b>Fragezeichen:</b> eine Insel mit „?“ braucht mindestens eine Brücke, wie viele, verrät sie nicht. <b>Ohne Kreis:</b> die Brücken dürfen keinen Rundweg bilden. <b>Kreuzungen:</b> Brücken dürfen übereinander führen. <b>Zwei Netze:</b> goldene und violette Inseln bilden je ein eigenes Netz, Brücken nur zwischen gleichen Farben, kreuzen ist weiter verboten. <b>Diagonalen:</b> Brücken laufen auch schräg, wischen in acht Richtungen. <b>Ringwelt:</b> eine Brücke darf am Rand hinaus und gegenüber wieder herein.</p><button class="main" id="hpok">Los geht’s</button>');
 $("mo").onclick=e=>{const t=e.target.closest("button")||e.target;
   if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok")closeM();
   else if(t.dataset&&t.dataset.d){cfg.lv=t.dataset.d;saveCfg();menu()}
   else if(t.id==="nw")newGame();
   else if(t.id==="cf")showStart()};
 // ---- Highscores (stored locally): one list of 20 places per game size, ranked by time ----
-const HS_N=20;let hsRs=false,hsCur="mittel";
+const HS_N=20;let hsRs=false,hsCur="mittel",hsMd="classic";
+const hsName=(m,z)=>(m!=="classic"?MD[m].n+" ":"")+SZ[z].n;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function hsLoad(k){try{const a=JSON.parse(ls.get("hb-hs-"+k)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function hsAdd(e,k){const a=hsLoad(k);let i=a.findIndex(x=>e.t<x.t);if(i<0)i=a.length;if(i>=HS_N)return 0;a.splice(i,0,e);a.length=Math.min(a.length,HS_N);ls.set("hb-hs-"+k,JSON.stringify(a));return i+1}
@@ -338,18 +525,19 @@ function hsTable(k,hl,sm){const a=hsLoad(k).slice(0,HS_N);
   return'<div class="hst'+(sm?" sm":"")+'"><table class="hs"><thead><tr><th>Platz</th><th>Stufe</th><th>Tipps</th><th>Zeit</th><th>Datum</th></tr></thead><tbody>'+a.map((e,i)=>'<tr class="'+(i===hl?"hl ":"")+(i<3?"tp":"")+'"><td>'+(i+1)+"</td><td>"+(LV[e.l]?dia(e.l,11):"–")+"</td><td>"+(e.k||"–")+"</td><td>"+fm1(e.t)+"</td><td>"+fd(e.d)+"</td></tr>").join("")+"</tbody></table></div>"}
 function hsFoot(k,ask){if(!hsRs||!hsLoad(k).length)return"";
   if(!ask)return'<div class="hsf"><button class="hsx0" id="hsrst">Liste zurücksetzen</button></div>';
-  return'<div class="hsf hsq"><p>Die Liste „Bestenliste '+SZ[k].n+'“ wirklich komplett löschen? Das lässt sich nicht rückgängig machen. Die anderen Listen bleiben erhalten.</p><div class="hsb2"><button class="main ghost" id="hsno">Abbrechen</button><button class="main dng" id="hsyes">Ja, zurücksetzen</button></div></div>'}
-function openHs(k,rs){if(rs!==undefined)hsRs=!!rs;hsCur=k;
-  $("hst").textContent="Bestenliste "+SZ[k].n;
-  $("hsn").innerHTML=SZK.map(q=>'<button class="len'+(q===k?" on":"")+'" data-n="'+q+'">'+SZ[q].n+"</button>").join("");
-  $("hsbody").innerHTML=hsTable(k,-1,false)+(hsLoad(k).length?'<div class="hint">Stufe: '+dia("leicht",10)+" leicht · "+dia("mittel",10)+" mittel · "+dia("schwer",10)+" schwer</div>":"")+hsFoot(k,false);$("hs").hidden=false}
-$("hsn").onclick=e=>{const b=e.target.closest("[data-n]");if(b)openHs(b.dataset.n)};
-$("hsb").onclick=()=>openHs(gSz,false);
-$("hs0").onclick=()=>openHs(cfg.sz,true);
+  return'<div class="hsf hsq"><p>Die Liste „Bestenliste '+hsName(hsMd,hsCur)+'“ wirklich komplett löschen? Das lässt sich nicht rückgängig machen. Die anderen Listen bleiben erhalten.</p><div class="hsb2"><button class="main ghost" id="hsno">Abbrechen</button><button class="main dng" id="hsyes">Ja, zurücksetzen</button></div></div>'}
+function openHs(z,rs,m){if(rs!==undefined)hsRs=!!rs;if(m&&MD[m])hsMd=m;hsCur=z;const k=hk(hsMd,z);
+  $("hst").textContent="Bestenliste";
+  $("hsn").innerHTML='<div class="hsm">'+MDK.map(q=>'<button class="len'+(q===hsMd?" on":"")+'" data-hm="'+q+'">'+MD[q].n+"</button>").join("")+'</div><div class="hsz">'+SZK.map(q=>'<button class="len'+(q===z?" on":"")+'" data-n="'+q+'">'+SZ[q].n+"</button>").join("")+"</div>";
+  $("hsbody").innerHTML=hsTable(k,-1,false)+(hsLoad(k).length?'<div class="hint">Stufe: '+dia("leicht",10)+" leicht · "+dia("mittel",10)+" mittel · "+dia("schwer",10)+" schwer</div>":"")+hsFoot(k,false);$("hs").hidden=false;
+  const on=$("hsn").querySelector(".hsm .on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"})}
+$("hsn").onclick=e=>{const b=e.target.closest("[data-n],[data-hm]");if(!b)return;if(b.dataset.hm)openHs(hsCur,undefined,b.dataset.hm);else openHs(b.dataset.n)};
+$("hsb").onclick=()=>openHs(gSz,false,gMd);
+$("hs0").onclick=()=>openHs(cfg.sz,true,cfg.md);
 $("hsbody").onclick=e=>{const id=e.target.id;
-  if(id==="hsrst")$("hsbody").querySelector(".hsf").outerHTML=hsFoot(hsCur,true);
+  if(id==="hsrst")$("hsbody").querySelector(".hsf").outerHTML=hsFoot(hk(hsMd,hsCur),true);
   else if(id==="hsno")openHs(hsCur);
-  else if(id==="hsyes"){const k=hsCur;ls.set("hb-hs-"+k,"[]");openHs(k);toast("Liste „"+SZ[k].n+"“ zurückgesetzt")}};
+  else if(id==="hsyes"){const z=hsCur;ls.set("hb-hs-"+hk(hsMd,z),"[]");openHs(z);toast("Liste „"+hsName(hsMd,z)+"“ zurückgesetzt")}};
 $("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
 function fireworks(done){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
@@ -375,7 +563,7 @@ addEventListener("resize",()=>{if(!$("app").hidden)fit()});
 $("bd").addEventListener("contextmenu",e=>e.preventDefault());
 if(window.ResizeObserver)new ResizeObserver(()=>{if(!$("app").hidden)fit()}).observe($("bd"));
 addEventListener("orientationchange",()=>setTimeout(()=>{if(!$("app").hidden)fit()},300));
-cfgUI();
+cfgUI();fitDemo();try{document.fonts.ready.then(fitDemo)}catch(e){}
 </script>
 </body>
 </html>
