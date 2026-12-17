@@ -223,109 +223,7 @@ const LV={leicht:"Leicht",mittel:"Mittel",schwer:"Schwer"},LVK=["leicht","mittel
 // Difficulty diamond as in the printed booklet: empty = easy, lower half filled = medium, filled = hard
 function dia(l,s,col){s=s||12;col=col||"currentColor";const p="6,1 11,6 6,11 1,6";
   return'<svg class="dia" viewBox="0 0 12 12" width="'+s+'" height="'+s+'" aria-hidden="true"><polygon points="'+p+'" fill="'+(l==="schwer"?col:"none")+'" stroke="'+col+'" stroke-width="1.3" stroke-linejoin="round"/>'+(l==="mittel"?'<polygon points="1,6 11,6 6,11" fill="'+col+'"/>':"")+"</svg>"}
-// ---- Spielarten (Varianten) ----
-// Jede Spielart nutzt dasselbe Modell: Kanten zwischen Inseln mit Wegpunkten (für Kreuzungen) und Zeichen-Segmenten.
-// p.mode: classic|felsen|drei|frage|baum|kreuz|netze|diag|ring · p.rocks: [[x,y]] · p.col: Farbe je Insel (0/1) · p.hid: Inseln mit „?“ · p.sv: Lösung je Kante
-const MD={
-  classic:{n:"Klassisch",d:"Waagerecht, senkrecht, höchstens doppelt"},
-  felsen:{n:"Felsen",d:"Felsen im Wasser sperren den Weg"},
-  drei:{n:"Drei Brücken",d:"Bis zu drei Brücken zwischen zwei Inseln"},
-  frage:{n:"Fragezeichen",d:"Manche Inseln verraten ihre Zahl nicht"},
-  baum:{n:"Ohne Kreis",d:"Kein Rundweg, jede Insel auf genau einem Weg"},
-  kreuz:{n:"Kreuzungen",d:"Brücken dürfen übereinander führen"},
-  netze:{n:"Zwei Netze",d:"Gold und Violett bilden je ein eigenes Netz"},
-  diag:{n:"Diagonalen",d:"Brücken auch schräg im 45°-Winkel"},
-  ring:{n:"Ringwelt",d:"Brücken führen über den Rand hinaus"}},MDK=Object.keys(MD);
-const hk=(m,z)=>m&&m!=="classic"?m+"-"+z:z;
-const MXB=m=>m==="drei"?3:2;
-
-function buildV(p){
-  const w=p.w,h=p.h,I=p.islands,n=I.length,mode=p.mode||"classic",wrap=mode==="ring",col=p.col||[];
-  const pos=new Map();I.forEach((q,i)=>pos.set(q[1]*w+q[0],i));
-  const rock=new Set((p.rocks||[]).map(r=>r[1]*w+r[0]));
-  const dirs=mode==="diag"?[[1,0],[0,1],[1,1],[1,-1]]:[[1,0],[0,1]];
-  const ea=[],eb=[],keys=[],dir=[],len=[],wr=[],sig=[];
-  for(let i=0;i<n;i++)dirs.forEach(([dx,dy],di)=>{let x=I[i][0],y=I[i][1],L=0,k=[],wd=false;
-    for(let s=0;s<Math.max(w,h);s++){
-      let nx=x+dx,ny=y+dy;
-      if(dx===1&&dy!==0)k.push("d"+(2*x+1)+","+(2*y+dy));      // Mittelpunkt eines Diagonalschritts
-      if(nx<0||nx>=w||ny<0||ny>=h){if(!wrap)return;nx=(nx+w)%w;ny=(ny+h)%h;wd=true}
-      L++;x=nx;y=ny;
-      if(rock.has(y*w+x))return;
-      const j=pos.get(y*w+x);
-      if(j!==undefined){if(j===i)return;if(mode==="netze"&&(col[i]|0)!==(col[j]|0))return;
-        ea.push(i);eb.push(j);keys.push(k);dir.push([dx,dy]);len.push(L);wr.push(wd);sig.push(i+"-"+j+"-"+di+(wd?"w":""));return}
-      k.push("p"+x+","+y)}});
-  const E=ea.length,xo=Array.from({length:E},()=>[]),own=new Map();
-  for(let e=0;e<E;e++)for(const k of keys[e]){if(!own.has(k))own.set(k,[]);own.get(k).push(e)}
-  for(const l of own.values())for(let a=0;a<l.length;a++)for(let b=a+1;b<l.length;b++){xo[l[a]].push(l[b]);xo[l[b]].push(l[a])}
-  const cross=mode==="kreuz"?xo.map(()=>[]):xo;
-  const inc=Array.from({length:n},()=>[]);for(let e=0;e<E;e++){inc[ea[e]].push(e);inc[eb[e]].push(e)}
-  // Zeichen-Segmente in Gitterkoordinaten; über den Rand: zwei Stücke, die am Rand abgeschnitten werden
-  const seg=[];for(let e=0;e<E;e++){const a=I[ea[e]],b=I[eb[e]],[dx,dy]=dir[e],L=len[e];
-    seg.push(wr[e]?[[a[0],a[1],a[0]+dx*L,a[1]+dy*L],[b[0]-dx*L,b[1]-dy*L,b[0],b[1]]]:[[a[0],a[1],b[0],b[1]]])}
-  const need=I.map(q=>q[2]);
-  return{n,E,ea,eb,inc,cross,xo,dir,wr,seg,sig,need,keys,mx:MXB(mode)}}
-
-const svOf=(m,pairs)=>{const sv=new Int8Array(m.E),k=new Map();for(let e=0;e<m.E;e++)k.set(Math.min(m.ea[e],m.eb[e])+"-"+Math.max(m.ea[e],m.eb[e])+(m.wr[e]?"w":""),e);
-  for(const [a,b,v,w] of pairs){const e=k.get(Math.min(a,b)+"-"+Math.max(a,b)+(w?"w":""));if(e!==undefined)sv[e]=v}return Array.from(sv)};
-const recount=(p,m,sv)=>{p.islands.forEach(q=>q[2]=0);for(let e=0;e<m.E;e++)if(sv[e]){p.islands[m.ea[e]][2]+=sv[e];p.islands[m.eb[e]][2]+=sv[e]}};
-const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-function compsOf(n,m,sv,skip){const p=Array.from({length:n},(_,i)=>i),f=x=>{while(p[x]!==x)x=p[x]=p[p[x]];return x};
-  for(let e=0;e<m.E;e++)if(sv[e]&&e!==skip){const a=f(m.ea[e]),b=f(m.eb[e]);if(a!==b)p[a]=b}return Array.from({length:n},(_,i)=>f(i))}
-
-// Aus einem klassischen Rätsel eine Spielart ableiten (Entwurf: zeigt das Aussehen, Eindeutigkeit wird noch nicht geprüft)
-function derive(base,mode){
-  const p={w:base.w,h:base.h,islands:base.islands.map(q=>[q[0],q[1],q[2]]),mode};
-  let m=buildV(p),sv=svOf(m,base.solution);const used=()=>{const s=new Set();for(let e=0;e<m.E;e++)if(sv[e])for(const k of m.keys[e])s.add(k);return s};
-  const free=(e,U)=>m.keys[e].every(k=>!U.has(k));
-  if(mode==="felsen"){const U=used(),occ=new Set(p.islands.map(q=>q[1]*p.w+q[0])),cand=[];
-    for(let e=0;e<m.E;e++)if(!sv[e])for(const k of m.keys[e])if(k[0]==="p"&&!U.has(k))cand.push(k.slice(1));
-    const rk=new Set();for(const c of shuf(cand)){if(rk.size>=Math.round(p.w*p.h*.05))break;const [x,y]=c.split(",").map(Number);if(!occ.has(y*p.w+x))rk.add(c)}
-    p.rocks=[...rk].map(c=>c.split(",").map(Number));m=buildV(p);sv=svOf(m,base.solution)}
-  if(mode==="drei"){for(let e=0;e<m.E;e++)if(sv[e]===2&&Math.random()<.45)sv[e]=3;recount(p,m,sv)}
-  if(mode==="frage"){const ids=shuf(p.islands.map((_,i)=>i));p.hid=ids.slice(0,Math.max(2,Math.round(ids.length*.18))).sort((a,b)=>a-b)}
-  if(mode==="baum"||mode==="netze"){ // Kreise auflösen: Spannbaum der Lösung behalten
-    const par=Array.from({length:m.n},(_,i)=>i),f=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x};
-    for(const e of shuf([...Array(m.E).keys()]))if(sv[e]){const a=f(m.ea[e]),b=f(m.eb[e]);if(a===b)sv[e]=0;else par[a]=b}
-    if(mode==="netze"){let best=-1,bs=0;for(let e=0;e<m.E;e++)if(sv[e]){const c=compsOf(m.n,m,sv,e),r=c[0],k=c.filter(x=>x===r).length,s=Math.min(k,m.n-k);if(s>bs){bs=s;best=e}}
-      const c=compsOf(m.n,m,sv,best),r=c[0];p.col=c.map(x=>x===r?0:1);sv[best]=0;
-      if(p.col.filter(x=>x).length>p.col.length/2)p.col=p.col.map(x=>1-x)}
-    recount(p,m,sv)}
-  if(mode==="kreuz"||mode==="diag"||mode==="ring"){
-    const want=mode==="kreuz"?Math.max(3,Math.round(m.n*.12)):mode==="diag"?Math.round(m.n*.35):Math.max(3,Math.round(m.n*.15));let add=0;
-    for(const e of shuf([...Array(m.E).keys()])){if(add>=want)break;if(sv[e])continue;
-      const ok=mode==="kreuz"?m.xo[e].some(f=>sv[f])&&m.keys[e].length<6:mode==="diag"?m.dir[e][0]&&m.dir[e][1]&&free(e,used()):m.wr[e]&&free(e,used());
-      if(!ok)continue;sv[e]=mode==="kreuz"||Math.random()<.6?1:2;add++}
-    recount(p,m,sv)}
-  const val=new Map();for(let e=0;e<m.E;e++)if(sv[e])val.set(m.sig[e],sv[e]);
-  const m2=buildV(p);p.sv=m2.sig.map(s=>val.get(s)||0);return p}
-
-// Kleine handgebaute Beispiele für Startseite und Auswahlliste
-const EXV={
-  classic:null,
-  felsen:{w:6,h:6,isl:[[0,0],[5,0],[0,3],[3,3],[5,3],[0,5],[3,5]],br:[[0,2,2],[2,3,1],[3,4,2],[1,4,2],[2,5,1],[5,6,2],[3,6,1]],rocks:[[2,0],[4,1],[1,4]]},
-  drei:{w:5,h:5,isl:[[0,0],[4,0],[0,2],[2,2],[4,2],[2,4],[4,4]],br:[[0,1,3],[0,2,2],[2,3,3],[3,4,1],[1,4,2],[4,6,3],[6,5,1],[3,5,2]]},
-  frage:{w:6,h:6,isl:[[0,0],[3,0],[5,0],[0,2],[3,2],[5,3],[0,5],[3,5],[5,5]],br:[[0,1,2],[1,2,1],[0,3,1],[1,4,2],[3,4,1],[2,5,2],[4,7,1],[3,6,2],[6,7,1],[7,8,2],[5,8,1]],hid:[4,8]},
-  baum:{w:5,h:5,isl:[[0,0],[3,0],[0,2],[3,2],[0,4],[3,4]],br:[[0,1,2],[0,2,1],[2,3,2],[3,5,1],[2,4,2]]},
-  kreuz:{w:5,h:5,isl:[[0,0],[2,0],[4,0],[0,2],[4,2],[0,4],[2,4],[4,4]],br:[[3,4,1],[1,6,2],[0,1,1],[0,3,2],[3,5,1],[5,6,1],[6,7,2],[7,4,1],[1,2,1],[2,4,2]]},
-  netze:{w:6,h:6,isl:[[0,0],[4,0],[2,1],[5,1],[0,3],[4,3],[0,5],[2,5],[5,5]],col:[0,0,1,1,0,0,1,1,1],br:[[0,1,2],[1,5,1],[0,4,2],[2,7,2],[7,8,1],[6,7,1],[3,8,2]]},
-  diag:{w:5,h:5,isl:[[0,0],[2,0],[0,2],[2,2],[4,2],[0,4],[4,4]],br:[[0,1,1],[1,3,1],[0,3,2],[1,4,2],[3,4,1],[4,6,2],[3,6,1],[2,3,1],[5,2,2],[5,3,1]]},
-  ring:{w:5,h:5,isl:[[1,0],[1,2],[4,2],[1,4],[4,4]],br:[[0,1,1],[1,2,2,1],[2,4,1],[0,3,2,1],[3,4,1,1]]}};
-const EXP={};
-function exP(mode){if(EXP[mode])return EXP[mode];let p;
-  if(mode==="classic"){const b=HashiCore.generate(7,5,"leicht",20261216);p={w:b.w,h:b.h,islands:b.islands.map(q=>q.slice()),mode};p.sv=svOf(buildV(p),b.solution)}
-  else{const x=EXV[mode];p={w:x.w,h:x.h,islands:x.isl.map(q=>[q[0],q[1],0]),mode,rocks:x.rocks,col:x.col,hid:x.hid};const m=buildV(p);p.sv=svOf(m,x.br);recount(p,m,p.sv)}
-  return EXP[mode]=p}
-
-// Prüfen, ob gelöst: Zahlen (bei „?“ mindestens eine Brücke), Zusammenhang (je Farbe), bei „Ohne Kreis“ kein Rundweg
-function solvedV(p,m,st,deg){const hid=new Set(p.hid||[]);
-  for(let i=0;i<m.n;i++){const d=deg(i);if(hid.has(i)?d<1:d!==p.islands[i][2])return false}
-  const c=compsOf(m.n,m,st,-1),col=p.col||[],roots=new Map();
-  for(let i=0;i<m.n;i++){const k=col[i]|0;if(!roots.has(k))roots.set(k,c[i]);else if(roots.get(k)!==c[i])return false}
-  if(p.mode==="baum"){let u=0;for(let e=0;e<m.E;e++)if(st[e])u++;if(u!==m.n-1)return false}
-  return true}
-
+/*__VARIANTEN__*/
 let cfg={md:"classic",sz:"mittel",lv:"mittel"};try{const c=JSON.parse(ls.get("hb-cfg"));if(c&&SZ[c.sz]&&LV[c.lv])cfg=Object.assign(cfg,c)}catch(e){}if(!MD[cfg.md])cfg.md="classic";
 const saveCfg=()=>ls.set("hb-cfg",JSON.stringify(cfg));
 function cfgUI(){
@@ -411,9 +309,9 @@ const fmt=ms=>{const t=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
 function newGame(){closeM();toast("Rätsel wird erzeugt …");setTimeout(()=>{
   const s=SZ[cfg.sz];let p=null;
-  for(let k=0;k<6&&!p;k++){try{p=HashiCore.generate(s.w,s.h,cfg.lv,(Math.random()*4294967296)>>>0)}catch(e){}}
+  // Klassisch aus dem gemeinsamen Generator, die anderen Spielarten aus generateV (beide nur eindeutige Rätsel)
+  for(let k=0;k<6&&!p;k++){try{p=cfg.md==="classic"?fromCore(HashiCore.generate(s.w,s.h,cfg.lv,(Math.random()*4294967296)>>>0)):generateV(cfg.md,s.w,s.h,cfg.lv)}catch(e){}}
   if(!p){toast("Kein Rätsel gefunden, bitte nochmal versuchen");return}
-  p=cfg.md==="classic"?fromCore(p):derive(p,cfg.md);
   setup(p,cfg.sz,cfg.lv,null,0,0);toast("Rätsel bereit")},40)}
 function setup(p,sz,lv,state,el,hn){
   if(!p.sv&&p.solution)p=fromCore(p);
@@ -506,7 +404,7 @@ function menu(){const stt=l=>{const n=ls.get("hb-n-"+l)||0,b=+ls.get("hb-b-"+l);
   showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Schwierigkeit (gilt ab dem nächsten Rätsel)</div><div class="df">'+LVK.map(l=>'<button class="len'+(l===cfg.lv?" on":"")+'" data-d="'+l+'">'+dia(l,12)+LV[l]+"</button>").join("")+"</div><p>"+LVK.map(stt).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>')}
 $("mn").onclick=menu;$("bk").onclick=showStart;
 function helpEx(){try{const p=fromCore(HashiCore.generate(5,4,"leicht",4711)),m=buildV(p);return'<div class="ex">'+boardSVG(p,m,p.sv,{u:40,ok:new Set(p.islands.map((_,i)=>i))})+"</div>"}catch(e){return""}}
-$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Verbinde alle Inseln mit Brücken. Die Zahl auf jeder Insel sagt, wie viele Brücken von ihr ausgehen.</p><p>Brücken verlaufen nur waagerecht oder senkrecht, dürfen sich nicht kreuzen und führen höchstens doppelt zwischen zwei Inseln. Am Ende müssen alle Inseln zu einem einzigen Netz verbunden sein.</p>'+helpEx()+'<p><b>Bedienung:</b> Von einer Insel in Richtung Nachbarinsel wischen setzt eine Brücke, nochmal wischen macht sie doppelt, ein drittes Mal entfernt sie wieder. Antippen des Wassers zwischen zwei Inseln wirkt genauso. Fertige Inseln leuchten golden, zu viele Brücken rot.</p><p><b>Gruppe anzeigen:</b> Hältst du eine Insel gedrückt, werden alle Inseln und Brücken blau, die schon mit ihr verbunden sind. Beim Loslassen verschwindet die Markierung wieder.</p><p><b>Tipp</b> korrigiert eine falsche Brücke oder ergänzt eine fehlende und kostet 30 Sekunden. <b>Prüfen</b> markiert falsche Brücken rot. Klassische Rätsel haben genau eine Lösung, die sich ohne Raten finden lässt. Bei den anderen Spielarten zählt jede Lösung, die alle Regeln erfüllt.</p><p>Schwierigkeit '+dia("leicht",11)+' Leicht: nur Abzählen. '+dia("mittel",11)+' Mittel: zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird. '+dia("schwer",11)+' Schwer: zusätzlich einen Schritt vorausdenken.</p><p><b>Spielarten</b> wählst du auf der Startseite. Die Grundregeln gelten immer, dazu kommt: <b>Felsen:</b> über einen Felsen führt keine Brücke. <b>Drei Brücken:</b> zwischen zwei Inseln dürfen bis zu drei Brücken liegen. <b>Fragezeichen:</b> eine Insel mit „?“ braucht mindestens eine Brücke, wie viele, verrät sie nicht. <b>Ohne Kreis:</b> die Brücken dürfen keinen Rundweg bilden. <b>Kreuzungen:</b> Brücken dürfen übereinander führen. <b>Zwei Netze:</b> goldene und violette Inseln bilden je ein eigenes Netz, Brücken nur zwischen gleichen Farben, kreuzen ist weiter verboten. <b>Diagonalen:</b> Brücken laufen auch schräg, wischen in acht Richtungen. <b>Ringwelt:</b> eine Brücke darf am Rand hinaus und gegenüber wieder herein.</p><button class="main" id="hpok">Los geht’s</button>');
+$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Verbinde alle Inseln mit Brücken. Die Zahl auf jeder Insel sagt, wie viele Brücken von ihr ausgehen.</p><p>Brücken verlaufen nur waagerecht oder senkrecht, dürfen sich nicht kreuzen und führen höchstens doppelt zwischen zwei Inseln. Am Ende müssen alle Inseln zu einem einzigen Netz verbunden sein.</p>'+helpEx()+'<p><b>Bedienung:</b> Von einer Insel in Richtung Nachbarinsel wischen setzt eine Brücke, nochmal wischen macht sie doppelt, ein drittes Mal entfernt sie wieder. Antippen des Wassers zwischen zwei Inseln wirkt genauso. Fertige Inseln leuchten golden, zu viele Brücken rot.</p><p><b>Gruppe anzeigen:</b> Hältst du eine Insel gedrückt, werden alle Inseln und Brücken blau, die schon mit ihr verbunden sind. Beim Loslassen verschwindet die Markierung wieder.</p><p><b>Tipp</b> korrigiert eine falsche Brücke oder ergänzt eine fehlende und kostet 30 Sekunden. <b>Prüfen</b> markiert falsche Brücken rot. Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt, in jeder Spielart.</p><p>Schwierigkeit '+dia("leicht",11)+' Leicht: nur Abzählen. '+dia("mittel",11)+' Mittel: zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird. '+dia("schwer",11)+' Schwer: zusätzlich einen Schritt vorausdenken.</p><p><b>Spielarten</b> wählst du auf der Startseite. Die Grundregeln gelten immer, dazu kommt: <b>Felsen:</b> über einen Felsen führt keine Brücke. <b>Drei Brücken:</b> zwischen zwei Inseln dürfen bis zu drei Brücken liegen. <b>Fragezeichen:</b> eine Insel mit „?“ braucht mindestens eine Brücke, wie viele, verrät sie nicht. <b>Ohne Kreis:</b> die Brücken dürfen keinen Rundweg bilden. <b>Kreuzungen:</b> Brücken dürfen übereinander führen. <b>Zwei Netze:</b> goldene und violette Inseln bilden je ein eigenes Netz, Brücken nur zwischen gleichen Farben, kreuzen ist weiter verboten. <b>Diagonalen:</b> Brücken laufen auch schräg, wischen in acht Richtungen. <b>Ringwelt:</b> eine Brücke darf am Rand hinaus und gegenüber wieder herein.</p><button class="main" id="hpok">Los geht’s</button>');
 $("mo").onclick=e=>{const t=e.target.closest("button")||e.target;
   if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok")closeM();
   else if(t.dataset&&t.dataset.d){cfg.lv=t.dataset.d;saveCfg();menu()}
