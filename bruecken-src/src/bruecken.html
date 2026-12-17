@@ -150,7 +150,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .bl.c1{stroke:#b6a3da}
 .is.q text{fill:#b9ad93}
 .wa{fill:none;stroke:var(--gold);stroke-linecap:round;stroke-linejoin:round;opacity:.85}
-.rf{fill:none;stroke:rgba(201,177,122,.38)}
+.rf{fill:none;stroke:rgba(201,177,122,.42)}
+.gl.gr{stroke:#2a2b2f;stroke-dasharray:3 4}
 .won .bl.c1{stroke:var(--gold)}
 .mini .is circle{fill:#2d2e31;stroke:#6a6964}.mini .is.c1 circle{stroke:#8f7bbf}.mini .gl{stroke:#323337}
 .hsn{display:block}
@@ -257,19 +258,23 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mdl").hidden)mdClose()})
 // st: bridge count per edge. opt: {ok:Set of complete islands, ov:Set of overfull islands, err, blk, hin: Sets of edges, sel: island}
 // Drawn in pixel units (u = cell size in px), so that the numbers are rendered sharp at their real size
 let CLIPN=0;
-function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u||40,X=v=>((v+.5)*u).toFixed(1),f=v=>(v*u).toFixed(2),mini=opt.mini,col=p.col||[],hid=new Set(p.hid||[]);let s="";
-  if(mini)s+='<rect width="'+w*u+'" height="'+h*u+'" rx="'+(u*.35)+'" fill="#26272a"/>';
+// Ringwelt: ein Randstreifen um das Brett, in dem Brücken über den Rand sichtbar weiterlaufen und sich setzen lassen
+const padOf=p=>p&&p.mode==="ring"?.9:0;
+function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u||40,pd=padOf(p),W=(w+2*pd)*u,H=(h+2*pd)*u,X=v=>((v+.5+pd)*u).toFixed(1),f=v=>(v*u).toFixed(2),mini=opt.mini,col=p.col||[],hid=new Set(p.hid||[]);let s="";
+  if(mini)s+='<rect width="'+W+'" height="'+H+'" rx="'+(u*.35)+'" fill="#26272a"/>';
   const gw=Math.max(mini?.6:1,u*.028).toFixed(2);
   for(let y=0;y<h;y++)s+='<line class="gl" stroke-width="'+gw+'" x1="'+X(0)+'" y1="'+X(y)+'" x2="'+X(w-1)+'" y2="'+X(y)+'"/>';
   for(let x=0;x<w;x++)s+='<line class="gl" stroke-width="'+gw+'" x1="'+X(x)+'" y1="'+X(0)+'" x2="'+X(x)+'" y2="'+X(h-1)+'"/>';
+  if(pd){const ex=pd+.5-.05;for(let y=0;y<h;y++)s+='<line class="gl gr" stroke-width="'+gw+'" x1="'+X(-ex)+'" y1="'+X(y)+'" x2="'+X(0)+'" y2="'+X(y)+'"/><line class="gl gr" stroke-width="'+gw+'" x1="'+X(w-1)+'" y1="'+X(y)+'" x2="'+X(w-1+ex)+'" y2="'+X(y)+'"/>';
+    for(let x=0;x<w;x++)s+='<line class="gl gr" stroke-width="'+gw+'" x1="'+X(x)+'" y1="'+X(-ex)+'" x2="'+X(x)+'" y2="'+X(0)+'"/><line class="gl gr" stroke-width="'+gw+'" x1="'+X(x)+'" y1="'+X(h-1)+'" x2="'+X(x)+'" y2="'+X(h-1+ex)+'"/>'}
   // Diagonalen: feine Schräglinien im Raster, damit die acht Richtungen sichtbar sind
   if(p.mode==="diag"){const dw=(gw*.8).toFixed(2);
     for(let k=-(h-1);k<=w-1;k++){const x0=Math.max(0,k),x1=Math.min(w-1,h-1+k);if(x1>x0)s+='<line class="gl gd" stroke-width="'+dw+'" x1="'+X(x0)+'" y1="'+X(x0-k)+'" x2="'+X(x1)+'" y2="'+X(x1-k)+'"/>'}
     for(let k=0;k<=w+h-2;k++){const x0=Math.max(0,k-(h-1)),x1=Math.min(w-1,k);if(x1>x0)s+='<line class="gl gd" stroke-width="'+dw+'" x1="'+X(x0)+'" y1="'+X(k-x0)+'" x2="'+X(x1)+'" y2="'+X(k-x1)+'"/>'}}
   // Felsen: flacher Stein mit Lichtkante
-  for(const [rx,ry] of p.rocks||[]){const cx=(rx+.5)*u,cy=(ry+.5)*u,r=u*.34,P=(a,b)=>(cx+a*r).toFixed(1)+" "+(cy+b*r).toFixed(1);
+  for(const [rx,ry] of p.rocks||[]){const cx=(rx+.5+pd)*u,cy=(ry+.5+pd)*u,r=u*.34,P=(a,b)=>(cx+a*r).toFixed(1)+" "+(cy+b*r).toFixed(1);
     s+='<path class="rk" stroke-width="'+f(.035)+'" stroke-linejoin="round" d="M'+P(-1,.5)+"L"+P(-.75,-.35)+"L"+P(-.1,-.82)+"L"+P(.62,-.55)+"L"+P(1,.2)+"L"+P(.6,.74)+"L"+P(-.45,.8)+'Z"/>'+(mini?"":'<path class="rk2" stroke-width="'+f(.04)+'" d="M'+P(-.4,-.2)+"L"+P(.25,-.46)+'"/>')}
-  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);s+='<clipPath id="'+cid+'"><rect x="0" y="0" width="'+w*u+'" height="'+h*u+'"/></clipPath><rect class="rf" x="'+f(.04)+'" y="'+f(.04)+'" width="'+f(w-.08)+'" height="'+f(h-.08)+'" rx="'+f(.25)+'" stroke-width="'+f(.03)+'" stroke-dasharray="'+f(.06)+" "+f(.16)+'"/>'}
+  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);s+='<clipPath id="'+cid+'"><rect x="0" y="0" width="'+W+'" height="'+H+'"/></clipPath><rect class="rf" x="'+f(pd)+'" y="'+f(pd)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(.2)+'" stroke-width="'+f(mini?.05:.035)+'"/>'}
   const bw=f(mini?.1:.085),ord=[...Array(m.E).keys()];
   // Kreuzungen: zuerst waagerechte Brücken, darüber die anderen mit schmalem Spalt
   if(p.mode==="kreuz")ord.sort((a,b)=>(m.dir[a][1]!==0)-(m.dir[b][1]!==0));
@@ -285,13 +290,13 @@ function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u|
       // kleine Pfeile dort, wo die Brücke den Rand verlässt und wieder hereinkommt
       const a=I[m.ea[e]],b=I[m.eb[e]],tt=(q,sx,sy)=>Math.min(sx>0?(w-.5-q[0])/sx:sx<0?(q[0]+.5)/-sx:1e9,sy>0?(h-.5-q[1])/sy:sy<0?(q[1]+.5)/-sy:1e9);
       const ta=tt(a,dx,dy),tb=tt(b,-dx,-dy),ch=(x,y)=>{const k=.15,pa=x-dx*k+nx*k,pb=y-dy*k+ny*k,qa=x-dx*k-nx*k,qb=y-dy*k-ny*k;return'<path class="wa" stroke-width="'+f(.06)+'" d="M'+X(pa)+" "+X(pb)+"L"+X(x)+" "+X(y)+"L"+X(qa)+" "+X(qb)+'"/>'};
-      if(!mini)s+=ch(a[0]+dx*(ta-.08),a[1]+dy*(ta-.08))+ch(b[0]-dx*(tb-.24),b[1]-dy*(tb-.24))}
+      if(!mini)s+=ch(a[0]+dx*(ta+pd*.72),a[1]+dy*(ta+pd*.72))+ch(b[0]-dx*(tb+pd*.5),b[1]-dy*(tb+pd*.5))}
     else s+=g}
   s+='<g class="pvg"></g>';
   const fs=u*.54,r=f(mini?.36:.43);
   I.forEach((q,i)=>{const sel=opt.sel===i,c="is"+(col[i]?" c1":"")+(hid.has(i)?" q":"")+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(sel?" sel":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
-    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">'+(hid.has(i)?"?":q[2])+"</text>")+"</g>"});
-  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w*u+" "+h*u+'"'+(opt.won?' class="won"':mini?' class="mini"':"")+">"+s+"</svg>"}
+    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">'+(hid.has(i)?"?":q[2])+"</text>")+"</g>"});
+  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'"'+(opt.won?' class="won"':mini?' class="mini"':"")+">"+s+"</svg>"}
 // Klassisches Rätsel aus dem Generator in das gemeinsame Format bringen
 function fromCore(b){const p={w:b.w,h:b.h,islands:b.islands.map(q=>q.slice()),mode:"classic"};p.sv=svOf(buildV(p),b.solution);return p}
 // Beispiel auf der Startseite: das gelöste Beispiel der gewählten Spielart, Brücken zeichnen sich nacheinander
@@ -334,28 +339,30 @@ function render(){
   let cm=null,cmE=null;if(hl>=0&&!won){cm=new Set([hl]);cmE=new Set();const q=[hl];
     while(q.length){const i=q.pop();for(const e of M.inc[i])if(st[e]>0){cmE.add(e);const j=M.ea[e]===i?M.eb[e]:M.ea[e];if(!cm.has(j)){cm.add(j);q.push(j)}}}}
   const bd=$("brd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,sel:drag?drag.i:-1,won,cm,cmE});
-  const sv=bd.querySelector("svg");sv.setAttribute("width",Math.round(CS*P.w));sv.setAttribute("height",Math.round(CS*P.h));
+  const sv=bd.querySelector("svg");const pd=padOf(P);sv.setAttribute("width",Math.round(CS*(P.w+2*pd)));sv.setAttribute("height",Math.round(CS*(P.h+2*pd)));
   // The board stays centered as before; the title block is centered in the free space above it
   $("hd").style.height=Math.max(0,sv.getBoundingClientRect().top-$("bd").getBoundingClientRect().top)+"px";
   // Counter = islands with exactly as many bridges as their number; while a group is shown, its size instead
   $("info").innerHTML=dia(gLv,11)+"<span>"+LV[gLv]+" · "+(gMd!=="classic"?MD[gMd].n+" ":"")+P.w+"×"+P.h+" · "+(cm?'Gruppe: <b style="color:#8db9dc">'+cm.size+"</b> "+(cm.size===1?"Insel":"Inseln"):"<b>"+ok.size+"</b>/"+M.n+(gMd!=="classic"?"":" fertige Zahlen"))+"</span>";
   $("un").disabled=!hist.length||won}
-function calcCS(){const bd=$("bd");CS=Math.max(10,Math.min(bd.clientWidth/P.w,(bd.clientHeight-72)/P.h,64))}
+function calcCS(){const bd=$("bd"),pd=padOf(P);CS=Math.max(10,Math.min(bd.clientWidth/(P.w+2*pd),(bd.clientHeight-72)/(P.h+2*pd),64))}
 let fitK="";function fit(){if(!P)return;const k=$("bd").clientWidth+"x"+$("bd").clientHeight;if(k===fitK)return;fitK=k;render()}
 // ---- Input ----
 // Drag from an island towards a neighbor: adds a bridge (0 -> 1 -> 2 -> 0). A tap on the water between two islands does the same.
 let drag=null,tapE=-1,hl=-1,lpT=0;
 // Long press on an island (0.45 s without moving): highlight its connected group as long as the finger stays down
-function pt(e){const r=$("brd").querySelector("svg").getBoundingClientRect();return[(e.clientX-r.left)/r.width*P.w-.5,(e.clientY-r.top)/r.height*P.h-.5]}
-function islandAt(x,y){const cx=Math.round(x),cy=Math.round(y),i=POS.get(cy*P.w+cx);return i!==undefined&&Math.hypot(x-cx,y-cy)<.56?i:-1}
+function pt(e){const r=$("brd").querySelector("svg").getBoundingClientRect(),pd=padOf(P);return[(e.clientX-r.left)/r.width*(P.w+2*pd)-.5-pd,(e.clientY-r.top)/r.height*(P.h+2*pd)-.5-pd]}
+function islandAt(x,y){const cx=Math.round(x),cy=Math.round(y);if(cx<0||cy<0||cx>=P.w||cy>=P.h)return -1;const i=POS.get(cy*P.w+cx);return i!==undefined&&Math.hypot(x-cx,y-cy)<.56?i:-1}
 // Antippen des Wassers: nächstgelegene Brückenstrecke (alle Richtungen, auch über den Rand)
 function edgeAt(x,y){let best=-1,bs=1e9;
-  for(let e=0;e<M.E;e++)for(const [x1,y1,x2,y2] of M.seg[e]){const vx=x2-x1,vy=y2-y1,L2=vx*vx+vy*vy,L=Math.sqrt(L2);let t=((x-x1)*vx+(y-y1)*vy)/L2;
-    if(t*L<.3||t*L>L-.3)continue;const d=Math.hypot(x-x1-t*vx,y-y1-t*vy);if(d>.42)continue;const sc=d-(st[e]>0?.25:0);if(sc<bs){bs=sc;best=e}}
+  // Über den Rand: nur das Ende an der echten Insel freihalten, das andere Ende liegt außerhalb (gegenüber)
+  for(let e=0;e<M.E;e++)M.seg[e].forEach(([x1,y1,x2,y2],k)=>{const vx=x2-x1,vy=y2-y1,L2=vx*vx+vy*vy,L=Math.sqrt(L2),w=M.wr[e];let t=((x-x1)*vx+(y-y1)*vy)/L2;
+    if(t*L<(w&&k===1?0:.3)||t*L>L-(w&&k===0?0:.3))return;const d=Math.hypot(x-x1-t*vx,y-y1-t*vy);if(d>.42)return;const sc=d-(st[e]>0?.25:0);if(sc<bs){bs=sc;best=e}})
   return best}
 function preview(){const g=$("brd").querySelector(".pvg");if(!g)return;
   if(!drag||drag.e<0){g.innerHTML="";return}
-  g.innerHTML=M.seg[drag.e].map(([x1,y1,x2,y2])=>'<line class="pv" stroke-width="'+CS*.22+'" x1="'+(x1+.5)*CS+'" y1="'+(y1+.5)*CS+'" x2="'+(x2+.5)*CS+'" y2="'+(y2+.5)*CS+'"/>').join("")}
+  const k=.5+padOf(P),cp=M.wr[drag.e]?' clip-path="url(#'+($("brd").querySelector("clipPath")||{}).id+')"':"";
+  g.innerHTML='<g'+cp+'>'+M.seg[drag.e].map(([x1,y1,x2,y2])=>'<line class="pv" stroke-width="'+CS*.22+'" x1="'+(x1+k)*CS+'" y1="'+(y1+k)*CS+'" x2="'+(x2+k)*CS+'" y2="'+(y2+k)*CS+'"/>').join("")+"</g>"}
 // Wischrichtung: die Brücke der Insel, deren Richtung am besten zur Fingerbewegung passt
 function edgeDir(i,dx,dy){const L=Math.hypot(dx,dy);let best=-1,bd=gMd==="diag"?.9:.7;
   for(const e of M.inc[i]){const [ux,uy]=M.dir[e],s=M.ea[e]===i?1:-1,k=(ux*dx+uy*dy)*s/(L*Math.hypot(ux,uy));if(k>bd){bd=k;best=e}}return best}
