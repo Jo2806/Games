@@ -4,16 +4,17 @@
 // p.hid: Inseln mit „?“ · p.sv: Lösung je Kante (in der Reihenfolge von buildV)
 // Klassische Rätsel kommen aus HashiCore.generate. Für die anderen Spielarten gibt es hier einen eigenen Löser,
 // der die Zusatzregeln kennt, und einen Generator, der nur Rätsel mit genau einer Lösung liefert.
+// n: Name, d: kurze Zeile in der Liste, r: Regel oben in der Anleitung
 const MD={
-  classic:{n:"Klassisch",d:"Waagerecht, senkrecht, höchstens doppelt"},
-  felsen:{n:"Felsen",d:"Felsen im Wasser sperren den Weg"},
-  drei:{n:"Drei Brücken",d:"Bis zu drei Brücken zwischen zwei Inseln"},
-  frage:{n:"Fragezeichen",d:"Manche Inseln verraten ihre Zahl nicht"},
-  baum:{n:"Ohne Kreis",d:"Kein Rundweg, jede Insel auf genau einem Weg"},
-  kreuz:{n:"Kreuzungen",d:"Brücken dürfen übereinander führen"},
-  netze:{n:"Zwei Netze",d:"Gold und Violett bilden je ein eigenes Netz"},
-  diag:{n:"Diagonalen",d:"Brücken auch schräg im 45°-Winkel"},
-  ring:{n:"Ringwelt",d:"Brücken führen über den Rand hinaus"}},MDK=Object.keys(MD);
+  classic:{n:"Klassisch",d:"Waagerecht, senkrecht, höchstens doppelt",r:""},
+  felsen:{n:"Felsen",d:"Felsen im Wasser sperren den Weg",r:"Im Wasser liegen Felsen. Über einen Felsen führt keine Brücke, eine Insel dahinter musst du auf einem anderen Weg erreichen."},
+  drei:{n:"Drei Brücken",d:"Bis zu drei Brücken zwischen zwei Inseln",r:"Zwischen zwei Inseln dürfen bis zu drei Brücken liegen. Jedes Wischen legt eine Brücke mehr, nach der dritten wird die Verbindung wieder entfernt."},
+  frage:{n:"Fragezeichen",d:"Manche Inseln verraten ihre Zahl nicht",r:"Eine Insel mit „?“ verrät ihre Zahl nicht. Sie braucht mindestens eine Brücke, wie viele genau, ergibt sich aus den anderen Inseln."},
+  baum:{n:"Ohne Kreis",d:"Kein Rundweg, jede Insel auf genau einem Weg",r:"Die Brücken dürfen keinen Rundweg bilden: Von jeder Insel führt genau ein Weg zu jeder anderen. Eine doppelte Brücke zählt dabei nicht als Rundweg."},
+  kreuz:{n:"Kreuzungen",d:"Brücken dürfen übereinander führen",r:"Brücken dürfen übereinander führen und sich kreuzen. Alle anderen Regeln bleiben gleich."},
+  netze:{n:"Zwei Netze",d:"Gold und Violett bilden je ein eigenes Netz",r:"Goldene und violette Inseln bilden je ein eigenes Netz. Brücken verbinden nur Inseln gleicher Farbe und dürfen sich auch zwischen den Netzen nicht kreuzen."},
+  diag:{n:"Diagonalen",d:"Brücken auch schräg im 45°-Winkel",r:"Brücken laufen auch schräg im 45°-Winkel. Du wischst dafür in acht Richtungen. Auch schräge Brücken dürfen sich nicht kreuzen."},
+  ring:{n:"Ringwelt",d:"Brücken führen über den Rand hinaus",r:"Das Brett ist an den Rändern verbunden: Eine Brücke darf am Rand hinaus und auf der gegenüberliegenden Seite wieder herein. Solche Brücken siehst du im Streifen um das Brett."}},MDK=Object.keys(MD);
 const hk=(m,z)=>m&&m!=="classic"?m+"-"+z:z;
 const MXB=m=>m==="drei"?3:2;
 
