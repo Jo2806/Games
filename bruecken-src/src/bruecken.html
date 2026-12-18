@@ -239,7 +239,8 @@ $("start").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.id==="md"){mdOpen();return}
   if(b.dataset.s)cfg.sz=b.dataset.s;else if(b.dataset.l)cfg.lv=b.dataset.l;else return;
   saveCfg();cfgUI()};
-function showStart(){save();clearTimeout(finT);$("app").hidden=true;$("start").hidden=false;closeM();cfgUI();showDemo();fitDemo()}
+const ANDROID=/Android/i.test(navigator.userAgent);
+function showStart(){if(ANDROID&&history.state&&history.state.bg){history.back();return}save();clearTimeout(finT);$("app").hidden=true;$("start").hidden=false;closeM();cfgUI();showDemo();fitDemo()}
 // Auswahlliste: öffnet über dem Feld, rechts je Spielart ein kleines gelöstes Beispiel
 function mini(m){const p=exP(m),M=buildV(p);return boardSVG(p,M,p.sv,{u:12,mini:1})}
 function mdOpen(){const f=$("md"),r=f.getBoundingClientRect(),l=$("mdl"),b=$("mdb");
@@ -322,7 +323,7 @@ function setup(p,sz,lv,state,el,hn){
   // Neighbors per island and direction (edge index), and island lookup by cell
   POS=new Map();p.islands.forEach((q,i)=>POS.set(q[1]*p.w+q[0],i));
   hist=[];errs=new Set();blk=new Set();hin=new Set();won=false;hl=-1;fitK="";tEnd=0;t0=Date.now()-(el||0);hints=hn||0;gid++;clearTimeout(finT);
-  $("start").hidden=true;$("app").hidden=false;render();tickT();save()}
+  $("start").hidden=true;$("app").hidden=false;if(ANDROID&&!(history.state&&history.state.bg))try{history.pushState({bg:1},"")}catch(e){}render();tickT();save()}
 const deg=i=>M.inc[i].reduce((a,e)=>a+st[e],0);
 function connected(){const n=M.n,p=Array.from({length:n},(_,i)=>i),f=x=>{while(p[x]!==x)x=p[x]=p[p[x]];return x};let c=n;
   for(let e=0;e<M.E;e++)if(st[e]>0){const a=f(M.ea[e]),b=f(M.eb[e]);if(a!==b){p[a]=b;c--}}return c===1}
@@ -465,6 +466,12 @@ addEventListener("resize",()=>{if(!$("app").hidden)fit()});
 $("bd").addEventListener("contextmenu",e=>e.preventDefault());
 if(window.ResizeObserver)new ResizeObserver(()=>{if(!$("app").hidden)fit()}).observe($("bd"));
 addEventListener("orientationchange",()=>setTimeout(()=>{if(!$("app").hidden)fit()},300));
+// Android-Zurück-Taste (nur Android, iPhone bleibt unverändert): schließt erst offene Fenster, dann zurück zur Startseite (statt die App zu beenden)
+addEventListener("popstate",()=>{if(!ANDROID||$("app").hidden)return;
+  if(!$("mo").hidden||!$("hs").hidden){closeM();$("hs").hidden=true;try{history.pushState({bg:1},"")}catch(e){}return}
+  showStart()});
+// Offline-Start (installierte App, Android und iPhone): Service Worker
+if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("bruecken-sw.js",{scope:"./bruecken.html"}).catch(()=>{}));
 cfgUI();fitDemo();try{document.fonts.ready.then(fitDemo)}catch(e){}
 </script>
 </body>
