@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Schiffe versenken</title>
-<meta name="claude:search" content="Battleship Solitaire for iPhone: configure fleet and field size, then find all ships from the row and column counts. Place water, single ships, middle and end pieces. Game types: classic, reefs (rock cells) and Tetris ships (bent polyomino ships). Dark anthracite design with champagne gold, three difficulty levels, installable as a home screen web app.">
+<meta name="claude:search" content="Battleship Solitaire for iPhone: configure fleet and field size, then find all ships from the row and column counts. Place water, single ships, middle and end pieces. Game types: classic, reefs (rock cells), Tetris ships (bent polyomino ships), hidden counts, sonar numbers, a wrap-around ring world, a daily puzzle with streak, and a duel against the computer. Dark anthracite design with champagne gold, three difficulty levels, installable as a home screen web app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#1b1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -250,8 +250,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .fs svg.f path{fill:var(--gold)}
 /* Highscores: one row of game types, one row of sizes */
 .hsn{display:block}
-.hsm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
-.hsm .len{height:34px;border-radius:999px;font-size:13px;padding:0 6px}
+.hsm{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -10px 8px;padding:0 10px}
+.hsm::-webkit-scrollbar{display:none}
+.hsm .len{flex:none;height:34px;padding:0 13px;border-radius:999px;font-size:13.5px}
 .hsz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 .hsz .len{height:38px;border-radius:10px;font-size:15px}
 .mg i{position:relative}.mg u.bl{position:absolute;width:auto;height:auto}
@@ -288,6 +289,105 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #fz .st{height:46px}#fz .st button{width:46px;height:38px}
 #fz #sum{margin:8px 0 16px}
 #fz .fsz{margin-bottom:18px}
+
+/* Verdeckte Zahlen */
+.h.q{color:#c9a04a}
+/* Sonar: water cells with the number of ship cells around them */
+.c.so{background:radial-gradient(circle at 50% 50%,#1f3a44 0,#1d2a30 70%)}
+.c.so b{display:flex;align-items:center;justify-content:center;width:68%;height:68%;border-radius:50%;background:#1f4a55;color:#9FE1CB;font:600 calc(var(--cs,30px)*.42) "Geist Mono",monospace;box-shadow:0 0 0 1px #2d6672 inset}
+/* Ringwelt: strip around the board with the opposite edge, slightly faded */
+#g.ring{aspect-ratio:1}#g.ring .c{aspect-ratio:auto}
+.c.gh{overflow:hidden;background:#222326}.c.gh .gi{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.5}
+.c.gh.gx .gi{width:calc(100% / .45)}.c.gh.gl .gi{left:auto;right:0}.c.gh.gy .gi{height:calc(100% / .45)}.c.gh.gt .gi{top:auto;bottom:0}
+.c.gh.err{box-shadow:none}
+
+/* Tagesrätsel card on the start screen */
+#dly{margin-top:4px}
+#dly .dc{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--tile);border:1px solid var(--line)}
+#dly svg.dx{width:72px;height:72px;flex:none}
+#dly .dt{display:flex;flex-direction:column;gap:3px;min-width:0}#dly .dt b{font-size:16px;font-weight:600}#dly .dt span{font-size:13px;color:var(--dim)}#dly .dt span.ok{color:#7fae88}
+#dly .ds{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--dim)}#dly .ds i{font-style:normal;color:var(--gold);font-weight:600;font-size:15px}
+/* Duell */
+#app.duel #top,#app.duel #mid,#app.duel #vt,#app.duel #fl,#app.duel #pal{display:none!important}
+#dz{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px 0 6px}
+#dz .dst{font-size:15px;font-weight:600;color:var(--gold);min-height:22px;text-align:center}#dz .dst.op{color:#e08a6a}
+#dz .dhd{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-size:13px;color:var(--dim)}#dz .dhd b{color:var(--tx);font-weight:600;font-size:14px}
+#deb+.dlg,#dz .dhd{max-width:100%}
+.dbd{display:grid;gap:1px;background:#4a4b4f;border:1px solid #4a4b4f;touch-action:manipulation;flex:none}
+.dbd .dc{background:#26272a;display:flex;align-items:center;justify-content:center;position:relative;aspect-ratio:1}
+.dbd .dc u{display:block;width:84%;height:84%;background:#cdbf9c}
+.dbd .dc s{display:block;width:26%;height:26%;border-radius:50%;background:#6b7c8f}.dbd .dc s.f{opacity:.45}
+.dbd .dc.tg{cursor:pointer}.dbd .dc.tg:active{background:#34353a}
+.dbd .dc.ht{background:#4a2626}.dbd .dc.ht u{background:#b98e7a}
+.dbd .dc.sk{background:#3a2422}.dbd .dc.sk u{background:#c0645c}
+.dbd .dc.rv u{background:transparent;border:2px solid #c0645c;box-sizing:border-box}
+.dbd .dc .hx2{position:absolute;inset:14%;display:flex}.dbd .dc .hx2 svg{width:100%;height:100%;fill:none;stroke:#ff9a8a;stroke-width:3;stroke-linecap:round}
+#deb .dc:not(.sk):not(.rv) .hx2{inset:18%}#deb .dc.ht{background:#5a2a2a}
+.dbd .dc.ls{box-shadow:inset 0 0 0 2px var(--gold);animation:dls .9s ease-out}
+@keyframes dls{0%{box-shadow:inset 0 0 0 4px #fff}100%{box-shadow:inset 0 0 0 2px var(--gold)}}
+#dz .dlg{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;--sg:9px;--sp:2px}
+#dz .dlg .sp{display:flex;gap:2px}#dz .dlg .sp span{width:9px;height:9px;border-radius:2px;background:#4b4c51}#dz .dlg .sp.x span{background:#c0645c}
+#dz .dmy{display:flex;gap:14px;align-items:flex-end;width:100%;justify-content:center}
+#dz .dstat{display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--dim);min-width:72px}#dz .dstat i{display:block;font:600 18px "Geist Mono",monospace;font-style:normal;color:var(--tx)}
+#dz .dsub{font-size:13px;color:var(--dim);text-align:center}
+#dz .dbtn{display:flex;gap:10px;width:100%;margin-top:6px}#dz .dbtn .main{flex:1;margin:0}
+@media (prefers-reduced-motion:reduce){.dbd .dc.ls{animation:none}}
+#demo b.q{color:#c9a04a}
+#demo .dg i.so{background:#1d2a30}#demo .dg i.so b{display:flex;align-items:center;justify-content:center;width:74%;height:74%;border-radius:50%;background:#1f4a55;color:#9FE1CB;font:600 calc(var(--c)*.5) "Geist Mono",monospace}
+
+/* Anleitung */
+.hbox .hsec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:18px 0 8px}
+.hbox .hh+.hsec{margin-top:2px}
+.hv{display:flex;gap:12px;align-items:center;padding:8px 12px 8px 8px;border-radius:12px;background:var(--tile);border:1px solid var(--line)}.hv+.hv{margin-top:6px}
+.hv svg{width:48px;height:48px;flex:none}.hv b{font-size:14.5px;font-weight:600}.hv small{display:block;font-size:12.5px;color:var(--dim);line-height:1.4;margin-top:2px}
+.hv.cur{border-color:var(--gold);background:var(--gold-d)}.hv.cur b{color:var(--gold)}.hv .tg{font-size:11px;color:var(--gold);margin-left:8px;border:1px solid var(--gold);border-radius:999px;padding:1px 7px;vertical-align:1px}
+.hi{display:flex;gap:12px;align-items:center;margin:8px 0}.hi .ic{width:36px;height:36px;flex:none;border-radius:10px;background:var(--tile);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.hi .ic svg{width:22px;height:22px}.hi .ic b.num{font:600 17px "Geist Mono",monospace;color:#7fae88}
+.hbox .hi p{margin:0;font-size:13.5px;line-height:1.45}.hi p .gn{color:#7fae88}.hi p .rd{color:#c0645c}
+.hpcs{display:flex;gap:4px;justify-content:space-between;margin:4px 0 12px}.hpcs span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:var(--dim);flex:1;min-width:0}
+.hpcs i{display:flex;align-items:center;justify-content:center;width:22px;height:22px}.hpcs i.wv svg{width:22px;height:22px;color:var(--tx)}
+.hero{display:flex;gap:16px;align-items:center;padding:14px;border-radius:16px;background:var(--gold-d);border:1px solid var(--gold);margin:2px 0 12px}
+.hero svg{width:96px;height:96px;flex:none}.hero small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.hero b{display:block;font-size:21px;font-weight:700;color:var(--gold);margin:2px 0 3px;letter-spacing:-.01em}.hero span{font-size:13px;color:var(--tx);opacity:.85}
+.hsub{font-size:13px;font-weight:600;color:var(--gold);margin:12px 0 4px}
+.hi .ic b.son{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1f4a55;color:#9FE1CB;font:600 13px "Geist Mono",monospace}
+.hlv{display:flex;flex-direction:column;gap:6px}.hlv div{display:flex;gap:12px;align-items:baseline;padding:9px 12px;border-radius:11px;background:var(--tile);border:1px solid var(--line)}
+.hlv b{font-size:14px;font-weight:600;min-width:52px;color:var(--gold)}.hlv span{font-size:13px;color:var(--dim);line-height:1.4}
+#demo .dw.wr .dch{grid-template-columns:calc(var(--c)*.45) repeat(7,var(--c)) calc(var(--c)*.45)}#demo .dw.wr .drh{grid-template-rows:calc(var(--c)*.45) repeat(4,var(--c)) calc(var(--c)*.45)}
+#demo .dw.wr .dg{grid-template-columns:calc(var(--c)*.45) repeat(7,var(--c)) calc(var(--c)*.45);grid-template-rows:calc(var(--c)*.45) repeat(4,var(--c)) calc(var(--c)*.45);grid-auto-rows:auto}
+#demo .dg i.gh{overflow:hidden;background:#222326}#demo .dg i.gh .gi{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.5}
+#demo .dg i.gh.gx .gi{width:calc(100% / .45)}#demo .dg i.gh.gl .gi{left:auto;right:0}#demo .dg i.gh.gy .gi{height:calc(100% / .45)}#demo .dg i.gh.gt .gi{top:auto;bottom:0}
+#demo .dw.du{grid-template-columns:auto}#demo .dw.du .dlb{font:600 calc(var(--c)*.62) Geist,sans-serif;color:var(--dim);text-align:left;padding:0 0 2px 1px}
+#demo .dg i.ht{background:#5a2a2a}#demo .dg i em{font-style:normal;color:#ff9a8a;font-weight:700;font-size:calc(var(--c)*.62);line-height:1;animation:dpop .26s ease-out}
+#demo .dg i.sk{background:#3a2422}#demo .dg i.sk u{background:#c0645c}#demo .dg i s.f{opacity:.4}
+#demo .dg i.aim{box-shadow:inset 0 0 0 2px var(--gold)}
+.dbd .dc.sel{background:#3a3424}.dbd .dc.sel u{background:var(--gold);box-shadow:0 0 0 2px rgba(201,177,122,.35)}
+#dz .dtray{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;min-height:30px;align-items:center}
+#dz .dtray .sp{display:flex;gap:2px;padding:6px 8px;border-radius:9px;background:var(--tile);border:1px solid var(--line)}#dz .dtray .sp span{width:13px;height:13px;border-radius:3px;background:#cdbf9c}
+#dz .dtray .sp.on{border-color:var(--gold);background:var(--gold-d)}#dz .dtray .sp.on span{background:var(--gold)}
+#dz .dtray .dok{font-size:13px;color:#7fae88}
+#dz .main.off{opacity:.45}
+.dbd.ed{touch-action:none;user-select:none;-webkit-user-select:none}
+.dbd .dc.pv{background:#3a3424}.dbd .dc.pv::after{content:"";position:absolute;inset:8%;border-radius:4px;background:rgba(201,177,122,.55)}
+.dbd .dc.pv.bad{background:#3a2422}.dbd .dc.pv.bad::after{background:rgba(192,100,92,.6)}
+#dz .dmiss{font-size:13px;color:var(--dim);text-align:center}#dz .dmiss.ok{color:#7fae88}
+#dz .dtools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}#dz .dtools .len{height:40px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
+#dz .dtray .sp{padding:4px 6px}#dz .dtray .sp span{background:#4b4c51;width:11px;height:11px}#dz .dtray .sp.on span{background:var(--gold)}
+#dz .dpan{display:flex;flex-direction:column;gap:4px;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.3,1),filter .6s ease;transform-origin:50% 50%}
+#dz .dpan:not(.act){opacity:.42;transform:scale(.93);filter:saturate(.5)}
+#dz .dpan .dbd{transition:box-shadow .6s ease}
+#dz .dpan.act .dbd{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(201,177,122,.25)}#dz .dpan.op.act .dbd{box-shadow:0 0 0 2px #e08a6a,0 0 18px rgba(224,138,106,.25)}
+#dz .dhd{gap:8px;align-items:center}#dz .dhd .dl{flex:1;display:flex;flex-wrap:wrap;gap:3px 6px;justify-content:flex-end}#dz .dhd .dl .sp{display:flex;gap:1.5px}#dz .dhd .dl .sp span{width:6px;height:6px;border-radius:1.5px;background:#4b4c51}#dz .dhd .dl .sp.x span{background:#c0645c}
+#dz .dhd>span:last-child{font-size:12px;white-space:nowrap}
+#dz .dsx{display:flex;gap:16px;justify-content:center;font-size:12.5px;color:var(--dim)}#dz .dsx i{font-style:normal;font-weight:600;color:var(--tx);font-family:"Geist Mono",monospace}
+@media (prefers-reduced-motion:reduce){#dz .dpan{transition:none}}
+#dz .drow{display:flex;gap:12px;align-items:center;justify-content:center}
+#dz .dfl{display:flex;flex-direction:column;justify-content:center;gap:4px;flex:none}
+#dz .fs2{display:flex;gap:2px}#dz .fs2 span{width:var(--sg,12px);height:var(--sg,12px);border-radius:3px;background:#4b4c51;transition:background .3s}
+#dz .fs2.own span{background:#cdbf9c}#dz .fs2 span.h{background:#c0645c}#dz .fs2.x span{background:#c0645c}#dz .fs2.own.x span{background:#7a3a34}
+#dz .fs2.own.off span{background:transparent;box-shadow:inset 0 0 0 1.5px #5a5b60}#dz .fs2.own.on span{background:var(--gold)}
+#dz .fs2 span:first-child{border-radius:calc(var(--sg,12px)*.5) 3px 3px calc(var(--sg,12px)*.5)}#dz .fs2 span:last-child{border-radius:3px calc(var(--sg,12px)*.5) calc(var(--sg,12px)*.5) 3px}#dz .fs2 span:only-child{border-radius:50%}
+#dz .dpan .dhd{width:100%}
 </style>
 </head>
 <body>
@@ -296,11 +396,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div id="demo" aria-hidden="true"></div>
   <div class="lbl">Spielart</div>
   <button id="md" aria-haspopup="listbox" aria-expanded="false"><span id="mdi"></span><span class="t"><b id="mdn"></b><small id="mdd"></small></span><svg class="chv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-  <div class="lbl">Spielgröße</div>
+  <div id="dly" hidden></div>
+  <div id="secSz"><div class="lbl">Spielgröße</div>
   <div class="df" id="szs"></div>
   <button id="flb" aria-haspopup="dialog"><span class="fi" aria-hidden="true"><svg viewBox="0 0 30 30"><rect x="5" y="7" width="20" height="4.4" rx="2.2"/><rect x="5" y="13" width="14" height="4.4" rx="2.2"/><rect x="5" y="19" width="8" height="4.4" rx="2.2"/><rect x="16" y="19" width="5" height="4.4" rx="2.2"/></svg></span><span class="t"><b id="flt"></b><small id="fld"></small></span><span class="tag" id="flc" hidden>angepasst</span><svg class="chv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <div class="lbl">Vorgaben</div>
-  <div class="df" id="dfb"></div>
+</div>
+  <div id="secDf"><div class="lbl" id="dfl">Vorgaben</div>
+  <div class="df" id="dfb"></div></div>
   <div class="acts">
   <button class="main cont" id="ct" hidden></button>
   <button class="main" id="go">Spiel starten</button>
@@ -312,6 +414,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
   <div id="top"><i></i><div id="ch"></div></div>
   <div id="mid"><div id="rh"></div><div id="g"></div></div>
+  <div id="dz" hidden></div>
   <div id="vt" aria-label="Varianten"></div>
   <div id="fl"></div>
   <div id="pal">
@@ -348,7 +451,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-17.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-18.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -370,7 +473,9 @@ let Z=10;
 
 // ==== PUZZLE ENGINE ====
 // Which piece belongs on cell i, given f(j) tells where ship cells are? 0 = invalid shape
-function shape(i,f,z){z=z||Z;const r=i/z|0,c=i%z,e=(a,b)=>r+a>=0&&r+a<z&&c+b>=0&&c+b<z&&f(i+a*z+b),N=e(-1,0),E=e(0,1),So=e(1,0),W=e(0,-1),k=N+E+So+W;
+// WRAPX: Ringwelt, the edges meet (also used by comps and the board)
+let WRAPX=false;
+function shape(i,f,z){z=z||Z;const r=i/z|0,c=i%z,e=WRAPX?(a,b)=>!!f(((r+a+z)%z)*z+(c+b+z)%z):(a,b)=>r+a>=0&&r+a<z&&c+b>=0&&c+b<z&&f(i+a*z+b),N=e(-1,0),E=e(0,1),So=e(1,0),W=e(0,-1),k=N+E+So+W;
   if(k===0)return 2;if(k===2&&((N&&So)||(E&&W)))return 3;if(k===1)return N?6:E?7:So?4:5;return 0}
 // Tetris-Schiffe use the same pieces: no neighbor = single, one neighbor = end piece, two or more (also around a bend) = middle piece
 const shapeT=(i,f,z)=>shape(i,f,z)||3;
@@ -441,7 +546,10 @@ function solve(z,R,C,need,gv,limit,budget,rf){
   return{sols,ab}}
 // Generate a puzzle: random solution, then add givens until only one solution remains
 function makePuzzle(z,fl,diff,md){
-  if(md==="tetris")return makeTetris(z,fl,diff);
+  if(md==="tetris")return makeGen(z,fl,diff,{shape:"tetris"});
+  if(md==="hidden")return makeGen(z,fl,diff,{shape:"line",hidden:true});
+  if(md==="sonar")return makeGen(z,fl,diff,{shape:"line",sonar:true});
+  if(md==="ring")return makeGen(z,fl,diff,{shape:"line",wrap:true});
   const need=Array(7).fill(0);fl.forEach(L=>need[L]++);
   const deadline=Date.now()+2500;let best=null;
   for(let att=0;att<60&&Date.now()<deadline;att++){
@@ -496,80 +604,114 @@ const isLine=p=>p.every(q=>q[0]===p[0][0])||p.every(q=>q[1]===p[0][1]);
 // Ship shapes for a fleet: from length 3 on always bent, different shapes per length as far as possible
 function pickShapes(fl){const used={};return fl.map(L=>{const all=POLY[L].filter(p=>L<3||!isLine(p));used[L]=used[L]||[];
   let c=all.filter(p=>!used[L].includes(pKey(p)));if(!c.length)c=all;const p=c[rnd(c.length)];used[L].push(pKey(p));return p})}
-// Counts solutions (up to a limit): cells are decided in reading order. The first open cell is either water
-// or the first cell of a new ship (any remaining shape in any orientation); ships get a ring of water around them.
-function solveT(z,R,C,kinds,on,off,limit,budget,gt){
-  const N=z*z,st=new Int8Array(N),rn=Int16Array.from(R),cn=Int16Array.from(C),ru=new Int16Array(z).fill(z),cu=new Int16Array(z).fill(z);
-  for(let i=0;i<N;i++)if(off[i]){st[i]=2;ru[i/z|0]--;cu[i%z]--}
-  for(let r=0;r<z;r++)if(rn[r]>ru[r]||cn[r]>cu[r])return{sols:[],ab:false};
-  // Each orientation relative to its first cell in reading order, with its ring of neighbor cells and the cells per row and column
-  const KO=kinds.map(k=>k.o.map(o=>{const f=o[0],cs=o.map(([r,c])=>[r-f[0],c-f[1]]),key=new Set(cs.map(q=>q[0]*64+q[1])),h=[];
-    for(const [a,b] of cs)for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){const q=(a+x)*64+b+y;if(!key.has(q)&&!h.some(e=>e[0]===a+x&&e[1]===b+y))h.push([a+x,b+y])}
-    const rc={},cc={};cs.forEach(([a,b])=>{rc[a]=(rc[a]||0)+1;cc[b]=(cc[b]||0)+1});
+// Generic solver for all newer game types. Cells are decided in reading order: the first open cell is either water or the
+// first cell (lowest index) of a new ship in any remaining shape and orientation; every ship gets a ring of water.
+// op.hr / op.hc: hidden row / column counts (no limit). op.son: sonar values per cell (-1 = none; the cell itself is water,
+// the value is the number of ship cells among its 8 neighbors). op.wrap: Ringwelt, left/right and top/bottom edges meet.
+// gt: given piece per cell (checked against the piece the placed ship has there).
+function solveT(z,R,C,kinds,on,off,limit,budget,gt,op){op=op||{};
+  const W=!!op.wrap,N=z*z,BIG=10000,hr=op.hr||[],hc=op.hc||[],st=new Int8Array(N);
+  const rn=Int16Array.from(R,(v,i)=>hr[i]?BIG:v),cn=Int16Array.from(C,(v,i)=>hc[i]?BIG:v),ru=Int16Array.from(R,(v,i)=>hr[i]?BIG+z:z),cu=Int16Array.from(C,(v,i)=>hc[i]?BIG+z:z);
+  const nb=(j,a,b)=>{let y=(j/z|0)+a,x=j%z+b;if(W){y=(y+z)%z;x=(x+z)%z}else if(y<0||y>=z||x<0||x>=z)return -1;return y*z+x};
+  // Sonar bookkeeping: per sonar cell the ship cells counted so far (sc) and the neighbors still open (su)
+  const son=op.son,sv=new Int8Array(N).fill(-1),sc=new Int8Array(N),su=new Int8Array(N),sn=son?Array.from({length:N},()=>[]):null;
+  if(son)for(let s=0;s<N;s++)if(son[s]>=0){sv[s]=son[s];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const j=nb(s,a,b);if(j>=0&&!sn[j].includes(s))sn[j].push(s)}}
+  const lg=new Int32Array(N);let lp=0,okS=true;
+  function setC(j,v){st[j]=v;const y=j/z|0,x=j%z;ru[y]--;cu[x]--;if(v===1){rn[y]--;cn[x]--}
+    if(sn)for(const s of sn[j]){su[s]--;if(v===1)sc[s]++;if(sc[s]>sv[s]||sc[s]+su[s]<sv[s])okS=false}lg[lp++]=j}
+  function undoTo(p){while(lp>p){const j=lg[--lp],v=st[j],y=j/z|0,x=j%z;ru[y]++;cu[x]++;if(v===1){rn[y]++;cn[x]++}if(sn)for(const s of sn[j]){su[s]++;if(v===1)sc[s]--}st[j]=0}}
+  for(let i=0;i<N;i++)if(off[i])setC(i,2);
+  if(sn){for(let s=0;s<N;s++)if(sv[s]>=0){const seen=new Set();su[s]=0;sc[s]=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const j=nb(s,a,b);if(j>=0&&!seen.has(j)){seen.add(j);if(!st[j])su[s]++}}if(su[s]<sv[s])return{sols:[],ab:false}}}
+  lp=0;okS=true;
+  const capOK=()=>{for(let y=0;y<z;y++)if(ru[y]<rn[y]||cu[y]<cn[y])return false;return true};
+  if(!capOK())return{sols:[],ab:false};
+  // Orientations: cells relative to their first cell, piece type per cell (2 single, 3 middle, 4..7 ends)
+  const KO=kinds.map(k=>k.o.map(o=>{const f=o[0],cs=o.map(([r,c])=>[r-f[0],c-f[1]]),key=new Set(cs.map(q=>q[0]*64+q[1]));
     const ty=cs.map(([a,b])=>{const n=(key.has((a-1)*64+b)?1:0)+(key.has(a*64+b+1)?2:0)+(key.has((a+1)*64+b)?4:0)+(key.has(a*64+b-1)?8:0);return n===0?2:n===1?6:n===2?7:n===4?4:n===8?5:3});
-    const bs=cs.map(q=>q[1]);return{cs,ty,h,rc:Object.entries(rc).map(([a,n])=>[+a,n]),cc:Object.entries(cc).map(([b,n])=>[+b,n]),mxA:Math.max(...cs.map(q=>q[0])),mnB:Math.min(...bs),mxB:Math.max(...bs)}}));
-  const left=kinds.map(k=>k.n),sols=[],hs=new Int32Array(N*2);let hp=0,work=0,ab=false;
+    const rc={},cc={};cs.forEach(([a,b])=>{rc[a]=(rc[a]||0)+1;cc[b]=(cc[b]||0)+1});
+    return{cs,ty,rc:Object.entries(rc).map(([a,n])=>[+a,n]),cc:Object.entries(cc).map(([b,n])=>[+b,n])}}));
+  const left=kinds.map(k=>k.n),sols=[],js=new Int32Array(16),hs=new Int32Array(N),mark=new Int32Array(N);let stamp=0,work=0,ab=false;
   function dfs(pos){if(sols.length>=limit||ab)return;
     while(pos<N&&st[pos])pos++;
-    if(pos===N){for(let r=0;r<z;r++)if(rn[r]||cn[r])return;sols.push(Array.from(st,v=>v===1?1:0));return}
+    if(pos===N){for(let y=0;y<z;y++)if((!hr[y]&&rn[y])||(!hc[y]&&cn[y]))return;sols.push(Array.from(st,v=>v===1?1:0));return}
     if(++work>budget){ab=true;return}
     const r=pos/z|0,c=pos%z;
-    if(!on[pos]&&ru[r]>rn[r]&&cu[c]>cn[c]){st[pos]=2;ru[r]--;cu[c]--;dfs(pos+1);st[pos]=0;ru[r]++;cu[c]++;if(sols.length>=limit||ab)return}
+    if(!on[pos]){const p0=lp;okS=true;setC(pos,2);if(okS&&ru[r]>=rn[r]&&cu[c]>=cn[c])dfs(pos+1);undoTo(p0);if(sols.length>=limit||ab)return}
     if(!rn[r]||!cn[c])return;
     for(let k=0;k<kinds.length;k++){if(!left[k])continue;
-      for(const o of KO[k]){if(r+o.mxA>=z||c+o.mnB<0||c+o.mxB>=z)continue;let ok=true;
-        for(const [a,n] of o.rc)if(rn[r+a]<n){ok=false;break}if(!ok)continue;
-        for(const [b,n] of o.cc)if(cn[c+b]<n){ok=false;break}if(!ok)continue;
-        for(let q=0;q<o.cs.length;q++){const j=(r+o.cs[q][0])*z+c+o.cs[q][1];if(st[j]||(gt&&gt[j]&&gt[j]!==o.ty[q])){ok=false;break}}if(!ok)continue;
-        const h0=hp;
-        for(const [a,b] of o.h){const y=r+a,x=c+b;if(y<0||y>=z||x<0||x>=z)continue;const j=y*z+x,v=st[j];if(v===1||on[j]){ok=false;break}if(v===0)hs[hp++]=j}
-        if(ok){for(const [a,b] of o.cs){const y=r+a,x=c+b;st[y*z+x]=1;rn[y]--;cn[x]--;ru[y]--;cu[x]--}
-          for(let q=h0;q<hp;q++){const j=hs[q];st[j]=2;ru[j/z|0]--;cu[j%z]--}
-          for(let y=Math.max(0,r-1);y<=Math.min(z-1,r+o.mxA+1)&&ok;y++)if(ru[y]<rn[y])ok=false;
-          for(let x=Math.max(0,c+o.mnB-1);x<=Math.min(z-1,c+o.mxB+1)&&ok;x++)if(cu[x]<cn[x])ok=false;
-          if(ok){left[k]--;dfs(pos+1);left[k]++}
-          for(let q=h0;q<hp;q++){const j=hs[q];st[j]=0;ru[j/z|0]++;cu[j%z]++}
-          for(const [a,b] of o.cs){const y=r+a,x=c+b;st[y*z+x]=0;rn[y]++;cn[x]++;ru[y]++;cu[x]++}}
-        hp=h0;
-        if(sols.length>=limit||ab)return}}}
+      for(const o of KO[k]){const L=o.cs.length;
+        for(let q=0;q<(W?L:1);q++){let ok=true,mn=N;const qa=o.cs[q][0],qb=o.cs[q][1];
+          // Quick test of the row and column counts before looking at single cells
+          for(const [a,n] of o.rc){let y=r+a-qa;if(W)y=(y+z)%z;else if(y<0||y>=z){ok=false;break}if(rn[y]<n){ok=false;break}}if(!ok)continue;
+          for(const [b,n] of o.cc){let x=c+b-qb;if(W)x=(x+z)%z;else if(x<0||x>=z){ok=false;break}if(cn[x]<n){ok=false;break}}if(!ok)continue;
+          for(let t=0;t<L;t++){let y=r+o.cs[t][0]-qa,x=c+o.cs[t][1]-qb;
+            if(W){y=(y+z)%z;x=(x+z)%z}else if(y<0||y>=z||x<0||x>=z){ok=false;break}
+            const j=y*z+x;if(st[j]||(gt&&gt[j]&&gt[j]!==o.ty[t])){ok=false;break}js[t]=j;if(j<mn)mn=j}
+          if(!ok||mn!==pos)continue;
+          stamp++;for(let t=0;t<L;t++){if(mark[js[t]]===stamp){ok=false;break}mark[js[t]]=stamp}if(!ok)continue;
+          let hn=0;
+          for(let t=0;t<L&&ok;t++)for(let a=-1;a<=1&&ok;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const j=nb(js[t],a,b);if(j<0||mark[j]===stamp)continue;
+            if(st[j]===1||on[j]){ok=false;break}mark[j]=stamp;if(!st[j])hs[hn++]=j}
+          if(!ok)continue;
+          const p0=lp;okS=true;
+          for(let t=0;t<L;t++)setC(js[t],1);
+          for(let t=0;t<hn;t++)setC(hs[t],2);
+          if(okS){for(let t=0;t<L+hn&&okS;t++){const j=t<L?js[t]:hs[t-L],y=j/z|0,x=j%z;if(ru[y]<rn[y]||cu[x]<cn[x])okS=false}}
+          if(okS){left[k]--;dfs(pos+1);left[k]++}
+          undoTo(p0);
+          if(sols.length>=limit||ab)return}}}}
   dfs(0);return{sols,ab}}
 // Neighbor mask of a ship cell: 1 = up, 2 = right, 4 = down, 8 = left
 function nMask(i,f,z){const r=i/z|0,c=i%z;return(r>0&&f(i-z)?1:0)|(c<z-1&&f(i+1)?2:0)|(r<z-1&&f(i+z)?4:0)|(c>0&&f(i-1)?8:0)}
-// Generate a Tetris puzzle. Given ship cells show their connections, so their neighbors are known too.
-function makeTetris(z,fl,diff){const deadline=Date.now()+3000;let best=null;
+// Generator for the newer game types: o.shape "tetris" (bent ships) or "line" (straight ships), o.wrap (Ringwelt),
+// o.sonar (sonar cells), o.hidden (some counts hidden). Given pieces are added until the solver finds only one solution.
+function makeGen(z,fl,diff,o){const deadline=Date.now()+3000;let best=null;
+  const nbz=(j,a,b)=>{let y=(j/z|0)+a,x=j%z+b;if(o.wrap){y=(y+z)%z;x=(x+z)%z}else if(y<0||y>=z||x<0||x>=z)return -1;return y*z+x};
+  const freeW=(S,i)=>{if(S[i])return false;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const j=nbz(i,a,b);if(j>=0&&S[j])return false}return true};
   for(let att=0;att<40&&Date.now()<deadline;att++){
-    const shp=pickShapes(fl),S=Array(z*z).fill(0),sid=Array(z*z).fill(-1);let ok=true;
+    const shp=o.shape==="tetris"?pickShapes(fl):fl.map(L=>Array.from({length:L},(_,k)=>[0,k])),S=Array(z*z).fill(0),sid=Array(z*z).fill(-1);let ok=true;
     shp.map((p,k)=>[p,k]).sort((a,b)=>b[0].length-a[0].length).forEach(([p,k])=>{if(!ok)return;const os=pOrients(p);let pl=false;
-      for(let t=0;t<300&&!pl;t++){const o=os[rnd(os.length)],h=Math.max(...o.map(q=>q[0]))+1,w=Math.max(...o.map(q=>q[1]))+1;if(h>z||w>z)continue;
-        const r0=rnd(z-h+1),c0=rnd(z-w+1),cs=o.map(([a,b])=>(r0+a)*z+c0+b);
-        if(cs.every(i=>free(S,i,z))){cs.forEach(i=>{S[i]=1;sid[i]=k});pl=true}}
+      for(let t=0;t<300&&!pl;t++){const q=os[rnd(os.length)],h=Math.max(...q.map(v=>v[0]))+1,w=Math.max(...q.map(v=>v[1]))+1;if(h>z||w>z)continue;
+        const r0=o.wrap?rnd(z):rnd(z-h+1),c0=o.wrap?rnd(z):rnd(z-w+1),cs=q.map(([a,b])=>((r0+a)%z)*z+(c0+b)%z);
+        if(new Set(cs).size===cs.length&&cs.every(i=>freeW(S,i))){cs.forEach(i=>{S[i]=1;sid[i]=k});pl=true}}
       if(!pl)ok=false});
     if(!ok)continue;
     const R=Array(z).fill(0),C=Array(z).fill(0);S.forEach((v,i)=>{if(v){R[i/z|0]++;C[i%z]++}});
-    const T=S.map((v,i)=>v?shapeT(i,j=>S[j],z):0);
+    WRAPX=!!o.wrap;const T=S.map((v,i)=>v?shapeT(i,j=>S[j],z):0);WRAPX=false;
     const m=new Map();shp.forEach(p=>{const k=pKey(p);if(!m.has(k))m.set(k,{o:pOrients(p),n:0});m.get(k).n++});const kinds=[...m.values()].sort((a,b)=>b.o[0].length-a.o[0].length);
+    // Sonar cells on water, with the number of ship cells around them
+    const son=new Int8Array(z*z).fill(-1),SON=new Map();
+    if(o.sonar){const wat=S.map((v,i)=>v?-1:i).filter(i=>i>=0).sort(()=>Math.random()-.5),n=Math.max(3,Math.round(z*z*.07));
+      for(const i of wat.slice(0,n)){let c=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const j=nbz(i,a,b);if(j>=0&&S[j])c++}son[i]=c;SON.set(i,c)}}
+    // Hidden counts: about a third of all rows and columns
+    const hr=Array(z).fill(false),hc=Array(z).fill(false);
+    if(o.hidden){const ids=[...Array(2*z).keys()].sort(()=>Math.random()-.5).slice(0,Math.round(2*z*.33));ids.forEach(k=>{if(k<z)hr[k]=true;else hc[k-z]=true})}
     const ln=shp.map(p=>p.length),have=ln.map(()=>0),giv=new Set();
     const cells=S.map((v,i)=>v?i:-1).filter(i=>i>=0).sort(()=>Math.random()-.5);
     const can=i=>S[i]&&!giv.has(i)&&ln[sid[i]]>1&&have[sid[i]]<ln[sid[i]]-1;
     const addG=i=>{giv.add(i);have[sid[i]]++};
-    const base=Math.round(GV[diff]*cells.length*.8);
+    const base=Math.round(GV[diff]*cells.length*(o.shape==="tetris"?.8:1));
     for(const i of cells){if(giv.size>=base)break;if(can(i))addG(i)}
     let uniq=false;
     for(let it=0;it<cells.length+1;it++){
-      // A given end piece fixes all four neighbors, a middle piece only says: at least two of them belong to the ship
-      const on=new Uint8Array(z*z),off=new Uint8Array(z*z),gt=new Int8Array(z*z);
-      for(const i of giv){on[i]=1;gt[i]=T[i];if(T[i]===3)continue;const r=i/z|0,c=i%z,dir={2:0,6:1,7:2,4:4,5:8}[T[i]];
-        [[-1,0,1],[0,1,2],[1,0,4],[0,-1,8]].forEach(([a,b,bit])=>{const y=r+a,x=c+b;if(y<0||y>=z||x<0||x>=z)return;if(dir&bit)on[y*z+x]=1;else off[y*z+x]=1})}
-      const res=solveT(z,R,C,kinds,on,off,2,150000,gt);
-      if(res.ab){if(Date.now()>deadline)break;const op=cells.filter(can);if(!op.length)break;
-        for(let q=0;q<Math.max(1,Math.round(cells.length*.05))&&op.length;q++){const i=op.splice(rnd(op.length),1)[0];if(can(i))addG(i)}continue}
+      // A given end piece or single fixes all four neighbors, a middle piece only says: at least two of them belong to the ship
+      const on=new Uint8Array(z*z),off=new Uint8Array(z*z),gt=new Int8Array(z*z);SON.forEach((v,i)=>{off[i]=1});
+      for(const i of giv){on[i]=1;gt[i]=T[i];if(T[i]===3)continue;const dir={2:0,6:1,7:2,4:4,5:8}[T[i]];
+        [[-1,0,1],[0,1,2],[1,0,4],[0,-1,8]].forEach(([a,b,bit])=>{const j=nbz(i,a,b);if(j<0)return;if(dir&bit)on[j]=1;else off[j]=1})}
+      const res=solveT(z,R,C,kinds,on,off,2,150000,gt,{hr,hc,son:o.sonar?son:null,wrap:o.wrap});
+      if(res.ab){if(Date.now()>deadline)break;let op=cells.filter(can);if(!op.length)op=cells.filter(i=>!giv.has(i));if(!op.length)break;
+        for(let q=0;q<Math.max(1,Math.round(cells.length*.05))&&op.length;q++){const i=op.splice(rnd(op.length),1)[0];if(!giv.has(i))addG(i)}continue}
       if(!res.sols.length)break;
       if(res.sols.length===1){uniq=true;break}
       const alt=res.sols.find(s=>s.some((v,i)=>v!==S[i]))||res.sols[1];
-      let opts=cells.filter(i=>can(i)&&!alt[i]);if(!opts.length)opts=cells.filter(i=>can(i)&&alt.some((v,j)=>v!==S[j]&&Math.abs((j/z|0)-(i/z|0))<=1&&Math.abs(j%z-i%z)<=1));
-      if(!opts.length)opts=cells.filter(can);if(!opts.length)break;
+      let opts=cells.filter(i=>can(i)&&!alt[i]);
+      if(!opts.length)opts=cells.filter(i=>can(i)&&alt.some((v,j)=>v!==S[j]&&Math.abs((j/z|0)-(i/z|0))<=1&&Math.abs(j%z-i%z)<=1));
+      if(!opts.length)opts=cells.filter(can);
+      if(!opts.length)opts=cells.filter(i=>!giv.has(i)&&!alt[i]);
+      if(!opts.length)opts=cells.filter(i=>!giv.has(i));
+      if(!opts.length)break;
       addG(opts[rnd(opts.length)])}
-    const pz={S,T,R,C,giv,uniq,shp,rf:new Set()};
+    const pz={S,T,R,C,giv,uniq,shp:o.shape==="tetris"?shp:null,rf:new Set(),son:SON,hr,hc,wrap:!!o.wrap};
     if(uniq)return pz;if(!best)best=pz}
   return best}
 // ==== END ENGINE ====
@@ -593,9 +735,11 @@ setTimeout(fitStart,0);if(document.fonts&&document.fonts.ready)document.fonts.re
 // ---- Game types (Spielarten) ----
 // Klassisch: straight ships. Riffe: rock cells, fixed from the start, are never part of a ship (ships may touch them).
 // Tetris-Schiffe: the ships are bent shapes (rotated or mirrored freely); the legend shows the shapes.
-const MD={classic:{n:"Klassisch",d:"Gerade Schiffe, Zahlen am Rand"},riff:{n:"Riffe",d:"Felsen blockieren Felder"},tetris:{n:"Tetris-Schiffe",d:"Schiffe dürfen abknicken"}},MDK=Object.keys(MD);
+const MD={classic:{n:"Klassisch",d:"Gerade Schiffe, Zahlen am Rand"},riff:{n:"Riffe",d:"Felsen blockieren Felder"},tetris:{n:"Tetris-Schiffe",s:"Tetris",d:"Schiffe dürfen abknicken"},
+  hidden:{n:"Verdeckte Zahlen",s:"Verdeckt",d:"Manche Zahlen am Rand fehlen"},sonar:{n:"Sonar",d:"Zahlen zählen die Schiffsfelder ringsum"},ring:{n:"Ringwelt",d:"Die Ränder hängen zusammen"},
+  daily:{n:"Tagesrätsel",d:"Jeden Tag ein neues Rätsel"},duel:{n:"Duell",d:"Gegen den Computer"}},MDK=Object.keys(MD);
 // Highscore key: the classic lists keep their old keys (sv-hs-klein ...), the other types get their own lists
-const hk=(m,z)=>m&&m!=="classic"?m+"-"+z:z;
+const hk=(m,z)=>m==="daily"?"daily":m&&m!=="classic"?m+"-"+z:z;
 const ROCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 16.8L5.6 9.6L10.9 5.2L17.3 7.4L20.8 13.6L17.6 19.2L7.4 19.9Z" fill="#4a463e" stroke="#7d7769" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.6 9.6L10.6 11.2L17.3 7.4M10.6 11.2L11.6 19.6" fill="none" stroke="#3a3731" stroke-width=".9"/><path d="M8.3 9.2L12.6 7.6" stroke="#aaa391" stroke-width="1.2" stroke-linecap="round"/></svg>';
 // Joined ship cell: sides with a ship neighbor reach the cell edge, free corners are round, inner corners of a bend are cut back.
 // m: 1 up, 2 right, 4 down, 8 left, diagonals 16 up-right, 32 down-right, 64 down-left, 128 up-left
@@ -622,31 +766,72 @@ function piecePath(x,y,u,t,pad){const o=u*(pad||.08),L=x+o,T=y+o,R=x+u-o,B=y+u-o
   return"M"+P(L+(tl?r:0),T)+"L"+P(R-(tr?r:0),T)+(tr?A(R,T+r):"")+"L"+P(R,B-(br?r:0))+(br?A(R-r,B):"")+"L"+P(L+(bl?r:0),B)+(bl?A(L,B-r):"")+"L"+P(L,T+(tl?r:0))+(tl?A(L+r,T):"")+"Z"}
 const pType=k=>{const n=(k&1)+(k>>1&1)+(k>>2&1)+(k>>3&1);return!n?2:n>=2?3:k&1?6:k&2?7:k&4?4:5};
 // Solved examples for the game type list (# ship, R rock)
-const EXB={classic:["##.#..","......","#.###.","#.....","#..#.#","...#.."],riff:["##.#.R","..R...","#.###.","#....R","#R.#.#","...#.."],tetris:["##..#.","#..###","#.....","...##.","##..#.",".#..#."]};
-function exSVG(m,cls){const b=EXB[m],h=b.length,w=b[0].length,u=10,W=w*u,H=h*u,sh=(r,c)=>r>=0&&r<h&&c>=0&&c<w&&b[r][c]==="#";let s='<rect width="'+W+'" height="'+H+'" rx="4" fill="#26272a"/>';
-  for(let k=1;k<w;k++)s+='<line x1="'+k*u+'" y1="0" x2="'+k*u+'" y2="'+H+'" stroke="#34353a" stroke-width=".6"/>';
-  for(let k=1;k<h;k++)s+='<line x1="0" y1="'+k*u+'" x2="'+W+'" y2="'+k*u+'" stroke="#34353a" stroke-width=".6"/>';
-  for(let r=0;r<h;r++)for(let c=0;c<w;c++){const q=b[r][c];
-    if(q==="R")s+='<g transform="translate('+(c*u+.6)+","+(r*u+.6)+') scale('+(u*.95/24).toFixed(3)+')">'+ROCK.replace(/<\/?svg[^>]*>/g,"")+"</g>";
-    else if(q==="#")s+='<path d="'+piecePath(c*u,r*u,u,pType(m8(sh)(r,c)),.1)+'" fill="#cdbf9c"/>'}
+const EXB={classic:["##.#..","......","#.###.","#.....","#..#.#","...#.."],riff:["##.#.R","..R...","#.###.","#....R","#R.#.#","...#.."],tetris:["##..#.","#..###","#.....","...##.","##..#.",".#..#."],
+  hidden:["##.#..","......","#.###.","#.....","#..#.#","...#.."],sonar:["##.#..",".4..3.","#.###.","#.....","#..#.#",".1.#.1"],ring:["#..##.","......","..#...","..#..#","......","##...#"],
+  daily:["#..##.","......",".#..#.",".#..#.",".#....","...###"],duel:["##....","....#.",".X..#.",".X..X.","......","o..###"]};
+// Small solved example per game type: # ship, R rock, digit sonar cell, X hit, o miss. Verdeckte Zahlen shows counts with gaps,
+// Ringwelt the opposite edges in a strip, Tagesrätsel a calendar sheet, Duell two boards.
+function exSVG(m,cls){const b=EXB[m],h=b.length,w=b[0].length,u=10,ring=m==="ring",sh=(r,c)=>{if(ring){r=(r+h)%h;c=(c+w)%w}return r>=0&&r<h&&c>=0&&c<w&&b[r][c]==="#"};
+  const pz=ring?4.5:0,top=m==="hidden"?8:0,lf=m==="hidden"?8:0,W=w*u+2*pz+lf,H=h*u+2*pz+top;let s="";
+  const cell=(r,c,x,y)=>{const q=b[(r+h)%h][(c+w)%w];
+    if(q==="R")return'<g transform="translate('+(x+.6)+","+(y+.6)+') scale('+(u*.95/24).toFixed(3)+')">'+ROCK.replace(/<\/?svg[^>]*>/g,"")+"</g>";
+    if(q==="#")return'<path d="'+piecePath(x,y,u,pType(m8(sh)(r,c)),.1)+'" fill="#cdbf9c"/>';
+    if(/\d/.test(q))return'<circle cx="'+(x+5)+'" cy="'+(y+5)+'" r="4.1" fill="#1f4a55"/><text x="'+(x+5)+'" y="'+(y+7.1)+'" font-size="6.2" font-weight="600" text-anchor="middle" fill="#9FE1CB" font-family="Geist Mono,monospace">'+q+"</text>";
+    if(q==="X")return'<rect x="'+(x+.8)+'" y="'+(y+.8)+'" width="8.4" height="8.4" rx="1.5" fill="#7a3434"/><path d="M'+(x+3)+" "+(y+3)+"l4 4m0-4l-4 4\" stroke=\"#F7C1C1\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>";
+    if(q==="o")return'<circle cx="'+(x+5)+'" cy="'+(y+5)+'" r="1.4" fill="#85B7EB"/>';return""};
+  s+='<rect x="'+lf+'" y="'+top+'" width="'+(W-lf)+'" height="'+(H-top)+'" rx="4" fill="#26272a"/>';
+  const X0=lf+pz,Y0=top+pz;
+  if(ring){s+='<clipPath id="rcx"><rect x="'+lf+'" y="'+top+'" width="'+(W-lf)+'" height="'+(H-top)+'" rx="4"/></clipPath><g clip-path="url(#rcx)" opacity=".45">';
+    for(let r=-1;r<=h;r++)for(let c=-1;c<=w;c++)if(r<0||r>=h||c<0||c>=w)s+=cell(r,c,X0+c*u,Y0+r*u);s+="</g>"}
+  for(let k=0;k<=w;k++)s+='<line x1="'+(X0+k*u)+'" y1="'+Y0+'" x2="'+(X0+k*u)+'" y2="'+(Y0+h*u)+'" stroke="#3a3b40" stroke-width=".6"/>';
+  for(let k=0;k<=h;k++)s+='<line x1="'+X0+'" y1="'+(Y0+k*u)+'" x2="'+(X0+w*u)+'" y2="'+(Y0+k*u)+'" stroke="#3a3b40" stroke-width=".6"/>';
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++)s+=cell(r,c,X0+c*u,Y0+r*u);
+  if(m==="hidden"){const rc=b.map(x=>[...x].filter(q=>q==="#").length),cc=[...b[0]].map((_,c)=>b.filter(x=>x[c]==="#").length),hr=[0,3],hc=[1,4];
+    const t=(x,y,v,q)=>'<text x="'+x+'" y="'+y+'" font-size="6.5" font-weight="600" text-anchor="middle" fill="'+(q?"#EF9F27":"#8a8a8a")+'" font-family="Geist Mono,monospace">'+v+"</text>";
+    rc.forEach((v,r)=>s+=t(lf/2,Y0+r*u+7.3,hr.includes(r)?"?":v,hr.includes(r)));cc.forEach((v,c)=>s+=t(X0+c*u+5,6.3,hc.includes(c)?"?":v,hc.includes(c)))}
+  if(m==="daily")s+='<g transform="translate('+(W-21)+' 3)"><rect width="18" height="19" rx="3" fill="#efe8d6"/><rect width="18" height="6" rx="3" fill="#c9b17a"/><rect y="3" width="18" height="3" fill="#c9b17a"/><text x="9" y="16.3" font-size="9" font-weight="700" text-anchor="middle" fill="#3a3326" font-family="Geist,sans-serif">'+new Date().getDate()+"</text></g>";
   return'<svg'+(cls?' class="'+cls+'"':"")+' viewBox="-1 -1 '+(W+2)+" "+(H+2)+'" aria-hidden="true">'+s+"</svg>"}
 // ---- Start screen example: a tiny 7x4 puzzle of the chosen game type that solves itself in a loop ----
 const DEMO={classic:{sh:[0,1,2,5,12,14,16,17,27],rf:[],ord:[4,11,18,25,0,1,2,5,12,16,17,14,27]},
   riff:{sh:[0,1,2,5,12,14,16,17,27],rf:[10,20,22],ord:[4,11,18,25,0,1,2,5,12,16,17,14,27]},
-  tetris:{sh:[0,1,4,5,6,7,12,16,23,24,26,27],rf:[],ord:[2,3,9,10,0,1,7,4,5,6,12,16,23,24,26,27]}};
+  tetris:{sh:[0,1,4,5,6,7,12,16,23,24,26,27],rf:[],ord:[2,3,9,10,0,1,7,4,5,6,12,16,23,24,26,27]},
+  hidden:{sh:[0,1,2,5,12,14,16,17,27],rf:[],hr:[2],hc:[1,4],ord:[4,11,18,25,0,1,2,5,12,16,17,14,27]},
+  sonar:{sh:[0,1,2,5,12,14,16,17,27],rf:[],son:{9:4,20:2},ord:[4,11,18,25,0,1,2,5,12,16,17,14,27]},
+  ring:{sh:[5,6,0,16,17,18],rf:[],wrap:true,ord:[7,8,9,10,11,12,13,21,22,23,24,25,26,27,5,6,0,16,17,18]}};
 let demoTok=0;
-function demoInit(m){const D=$("demo");if(!D)return;const tok=++demoTok,W=7,H=4,X=DEMO[m]||DEMO.classic,tet=m==="tetris";D.classList.remove("out");
-  const SH=new Set(X.sh),RF=new Set(X.rf);
+// Duell example: shots land on the enemy board one after the other: water, hits, and a sunk ship gets its water ring
+function demoDuel(){const D=$("demo"),tok=++demoTok,W=7,H=4,SH=new Set([0,1,2,5,12,14,16,17,27]),seq=[9,2,1,0,24,5,12,20,16,17,27];D.classList.remove("out");
+  D.innerHTML='<div class="dw du"><div class="dlb">Gegner</div><div class="dg">'+[...Array(W*H)].map(()=>"<i></i>").join("")+"</div></div>";
+  const cells=[...D.querySelectorAll(".dg i")],st=Array(W*H).fill(0),nb=i=>{const r=i/W|0,c=i%W,o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,x=c+b;if((a||b)&&y>=0&&y<H&&x>=0&&x<W)o.push(y*W+x)}return o};
+  const ship=i=>{const out=[i],q=[i];while(q.length){const j=q.pop();nb(j).forEach(k=>{if(SH.has(k)&&!out.includes(k)&&(Math.abs(k-j)===1||Math.abs(k-j)===W)){out.push(k);q.push(k)}})}return out};
+  const typ=i=>{const r=i/W|0,c=i%W,h=(y,x)=>y>=0&&y<H&&x>=0&&x<W&&SH.has(y*W+x),N=h(r-1,c),E=h(r,c+1),S=h(r+1,c),Wt=h(r,c-1),n=N+E+S+Wt;return!n?2:n>=2?3:N?6:E?7:S?4:5};
+  const draw=()=>cells.forEach((e,i)=>{const v=st[i];e.className=v===2?"ht":v===4?"sk":"";e.innerHTML=v===1?"<s></s>":v===3?'<s class="f"></s>':v===2?'<em>✕</em>':v===4?'<u style="border-radius:'+RAD[typ(i)]+'"></u>':""});
+  const shoot=i=>{if(!SH.has(i)){st[i]=1;return}st[i]=2;const sp=ship(i);if(sp.every(j=>st[j]===2)){sp.forEach(j=>{st[j]=4;nb(j).forEach(k=>{if(!st[k])st[k]=3})})}};
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){seq.forEach(shoot);draw();return}
+  let k=0;
+  function step(){if(tok!==demoTok)return;if($("start").hidden){setTimeout(step,800);return}
+    if(k<seq.length){const i=seq[k];cells[i].classList.add("aim");setTimeout(()=>{if(tok!==demoTok)return;shoot(i);draw();k++;setTimeout(step,SH.has(i)?380:620)},260)}
+    else if(k===seq.length){k++;setTimeout(step,2200)}
+    else if(k===seq.length+1){D.classList.add("out");k++;setTimeout(step,600)}
+    else{D.classList.remove("out");st.fill(0);draw();k=0;setTimeout(step,600)}}
+  draw();setTimeout(step,700)}
+function demoInit(m){const D=$("demo");if(!D)return;if(m==="daily")m=dType(dKey());if(m==="duel")return demoDuel();const tok=++demoTok,W=7,H=4,X=DEMO[m]||DEMO.classic,wr=!!X.wrap;D.classList.remove("out");
+  const SO=X.son||{},SH=new Set(X.sh),RF=new Set(X.rf.concat(Object.keys(SO).map(Number))),HRd=X.hr||[],HCd=X.hc||[];
   const RC=[...Array(H)].map((_,r)=>[...Array(W)].filter((_,c)=>SH.has(r*W+c)).length),CC=[...Array(W)].map((_,c)=>[...Array(H)].filter((_,r)=>SH.has(r*W+c)).length);
-  const isS=(r,c)=>r>=0&&r<H&&c>=0&&c<W&&SH.has(r*W+c);
+  const isS=(r,c)=>{if(wr){r=(r+H)%H;c=(c+W)%W}return r>=0&&r<H&&c>=0&&c<W&&SH.has(r*W+c)};
   const msk=i=>m8(isS)(i/W|0,i%W);
   const typ=i=>{const k=msk(i),n=(k&1)+(k>>1&1)+(k>>2&1)+(k>>3&1);if(!n)return 2;if(n>=2)return 3;return k&1?6:k&2?7:k&4?4:5};
-  D.innerHTML='<div class="dw"><div></div><div class="dch">'+CC.map(n=>"<b>"+n+"</b>").join("")+'</div><div class="drh">'+RC.map(n=>"<b>"+n+"</b>").join("")+'</div><div class="dg">'+[...Array(W*H)].map((_,i)=>RF.has(i)?'<i class="rf">'+ROCK+"</i>":"<i></i>").join("")+"</div></div>";
-  const cells=[...D.querySelectorAll(".dg i")],ch=[...D.querySelectorAll(".dch b")],rh=[...D.querySelectorAll(".drh b")];
-  const put=i=>{if(RF.has(i))return;cells[i].innerHTML=SH.has(i)?'<u style="border-radius:'+RAD[typ(i)]+'"></u>':"<s></s>"};
+  // Ringwelt: a narrow strip around the example shows the opposite edges, like on the board
+  const e0=wr?"<b></b>":"",inner=i=>SO[i]!==undefined?'<b>'+SO[i]+"</b>":RF.has(i)?ROCK:"",cl=i=>SO[i]!==undefined?"so":RF.has(i)?"rf":"";let gh="";
+  if(!wr)gh=[...Array(W*H)].map((_,i)=>'<i class="'+cl(i)+'">'+inner(i)+"</i>").join("");
+  else for(let r=-1;r<=H;r++)for(let c=-1;c<=W;c++){const j=((r+H)%H)*W+(c+W)%W;if(r>=0&&r<H&&c>=0&&c<W)gh+='<i class="'+cl(j)+'" data-i="'+j+'">'+inner(j)+"</i>";
+    else gh+='<i class="gh'+(c<0?" gx gl":c>=W?" gx":"")+(r<0?" gy gt":r>=H?" gy":"")+'" data-g="'+j+'"><span class="gi"></span></i>'}
+  D.innerHTML='<div class="dw'+(wr?" wr":"")+'"><div></div><div class="dch">'+e0+CC.map((n,c)=>HCd.includes(c)?'<b class="q">?</b>':"<b>"+n+"</b>").join("")+e0+'</div><div class="drh">'+e0+RC.map((n,r)=>HRd.includes(r)?'<b class="q">?</b>':"<b>"+n+"</b>").join("")+e0+'</div><div class="dg">'+gh+"</div></div>";
+  const cells=wr?[...Array(W*H)].map((_,i)=>D.querySelector('.dg i[data-i="'+i+'"]')):[...D.querySelectorAll(".dg i")],ghs=[...D.querySelectorAll(".dg i.gh")],ch=[...D.querySelectorAll(".dch b")].filter(b=>b.textContent),rh=[...D.querySelectorAll(".drh b")].filter(b=>b.textContent);
+  const put=i=>{if(RF.has(i))return;const x=SH.has(i)?'<u style="border-radius:'+RAD[typ(i)]+'"></u>':"<s></s>";cells[i].innerHTML=x;ghs.forEach(g=>{if(+g.dataset.g===i)g.firstChild.innerHTML=x})};
   const has=i=>SH.has(i)&&cells[i].firstChild;
-  const counts=()=>{rh.forEach((e,r)=>e.classList.toggle("full",[...Array(W)].filter((_,c)=>has(r*W+c)).length===RC[r]));ch.forEach((e,c)=>e.classList.toggle("full",[...Array(H)].filter((_,r)=>has(r*W+c)).length===CC[c]))};
-  const reset=()=>{cells.forEach((e,i)=>{if(!RF.has(i))e.innerHTML=""});counts()};
+  const counts=()=>{rh.forEach((e,r)=>!HRd.includes(r)&&e.classList.toggle("full",[...Array(W)].filter((_,c)=>has(r*W+c)).length===RC[r]));ch.forEach((e,c)=>!HCd.includes(c)&&e.classList.toggle("full",[...Array(H)].filter((_,r)=>has(r*W+c)).length===CC[c]))};
+  const reset=()=>{cells.forEach((e,i)=>{if(!RF.has(i))e.innerHTML=""});ghs.forEach(g=>g.firstChild.innerHTML="");counts()};
   // Water first where it is obvious, then the ships piece by piece, then the remaining water
   const ord=X.ord,rest=[...Array(W*H).keys()].filter(i=>!ord.includes(i)&&!RF.has(i)),all=[...ord,...rest];
   const fin=()=>{all.forEach(put);counts()};
@@ -663,12 +848,12 @@ function demoInit(m){const D=$("demo");if(!D)return;const tok=++demoTok,W=7,H=4,
 // ---- Settings ----
 // Game sizes (Klein, Mittel, Groß, Mega): each one has its own default fleet (field size is always automatic when a size is chosen) and its own highscore list
 const SZ={klein:{n:"Klein",cnt:{6:0,5:0,4:1,3:1,2:2,1:2}},mittel:{n:"Mittel",cnt:{6:0,5:1,4:1,3:2,2:2,1:2}},gross:{n:"Groß",cnt:{6:1,5:2,4:2,3:2,2:1,1:0}},mega:{n:"Mega",cnt:{6:2,5:3,4:3,3:3,2:3,1:0}}},SZK=["klein","mittel","gross","mega"];
-const DEF={md:"classic",sz:"mittel",cnt:Object.assign({},SZ.mittel.cnt),size:8,auto:true,diff:"Mittel"};
+const DEF={md:"classic",sz:"mittel",cnt:Object.assign({},SZ.mittel.cnt),size:8,auto:true,diff:"Mittel",ai:"Mittel"};
 function loadCfg(){try{const c=JSON.parse(ls.get("sv-cfg"));
   if(c&&c.cnt&&c.size>=5&&c.size<=14&&GV[c.diff]!==undefined&&SIZES.every(L=>Number.isInteger(c.cnt[L])&&c.cnt[L]>=0&&c.cnt[L]<=4)&&SIZES.some(L=>c.cnt[L]>0)){
     // Settings saved before game sizes existed: pick the size whose default fleet matches, otherwise "Groß"
     if(!SZ[c.sz])c.sz=SZK.find(k=>k!=="gross"&&SIZES.every(L=>SZ[k].cnt[L]===c.cnt[L]))||"gross";
-    if(!MD[c.md])c.md="classic";
+    if(!MD[c.md])c.md="classic";if(!["Leicht","Mittel","Schwer"].includes(c.ai))c.ai="Mittel";
     return c}}catch(e){}
   return JSON.parse(JSON.stringify(DEF))}
 let cfg=loadCfg();
@@ -687,11 +872,14 @@ function cfgUI(){
   $("aut").classList.toggle("on",cfg.auto);$("aut").setAttribute("aria-checked",cfg.auto?"true":"false");
   let z="";for(let n=5;n<=14;n++)z+='<option value="'+n+'"'+(n===cfg.size?" selected":"")+(n<mx?" disabled":"")+">"+n+"×"+n+"</option>";
   $("zsel").innerHTML=z;$("zsel").disabled=cfg.auto;
-  $("dfb").innerHTML=VO.map(d=>'<button class="len'+(d===cfg.diff?" on":"")+'" data-f="'+d+'">'+vl(d)+"</button>").join("");
+  const dly=cfg.md==="daily",duel=cfg.md==="duel";
+  $("dly").hidden=!dly;$("secSz").hidden=dly;$("secDf").hidden=dly;if(dly)dlyUI();
+  $("dfl").textContent=duel?"Gegner":"Vorgaben";
+  $("dfb").innerHTML=duel?AIS.map(a=>'<button class="len'+(a===cfg.ai?" on":"")+'" data-ai="'+a+'">'+a+"</button>").join(""):VO.map(d=>'<button class="len'+(d===cfg.diff?" on":"")+'" data-f="'+d+'">'+vl(d)+"</button>").join("");
   const cus=!cfg.auto||SIZES.some(L=>cfg.cnt[L]!==SZ[cfg.sz].cnt[L]);
   $("flt").textContent=tot+(tot===1?" Schiff":" Schiffe")+" · "+cells+" Felder";$("fld").textContent="Flotte und Feld · "+cfg.size+"×"+cfg.size+(cfg.auto?" automatisch":" fest");$("flc").hidden=!cus;
-  const sv=loadGame();$("ct").hidden=!sv;$("go").textContent=sv?"Neues Spiel":"Spiel starten";
-  if(sv)$("ct").innerHTML="Spiel fortsetzen<small>"+(sv.md!=="classic"?MD[sv.md].n+" · ":"")+SZ[sv.sz].n+" · "+sv.z+"×"+sv.z+" · "+fmt(sv.el)+"</small>";
+  const sv=loadGame();$("ct").hidden=!sv;$("go").textContent=dly?"Tagesrätsel starten":duel?(sv?"Neues Duell":"Duell starten"):sv?"Neues Spiel":"Spiel starten";
+  if(sv)$("ct").innerHTML=(sv.duel?"Duell fortsetzen":"Spiel fortsetzen")+"<small>"+(sv.duel?"Gegner "+sv.D.ai+" · "+sv.z+"×"+sv.z+" · "+sv.D.shots+" Schüsse":(sv.daily?"Tagesrätsel · "+MD[sv.md].n:(sv.md!=="classic"?MD[sv.md].n+" · ":"")+SZ[sv.sz].n)+" · "+sv.z+"×"+sv.z+" · "+fmt(sv.el))+"</small>";
   requestAnimationFrame(fitStart);
   $("mdn").textContent=MD[cfg.md].n;$("mdd").textContent=MD[cfg.md].d;
   if($("md").dataset.m!==cfg.md){$("md").dataset.m=cfg.md;$("mdi").innerHTML=exSVG(cfg.md,"ic");demoInit(cfg.md)}}
@@ -711,7 +899,8 @@ function cfgClick(e){const b=e.target.closest("button");if(!b||b.disabled)return
   if(b.id==="flb"){$("fz").hidden=false;return}
   if(b.id==="fzx"||b.id==="fzok"){$("fz").hidden=true;return}
   if(b.id==="ct"){resume();return}
-  if(b.dataset.l)cfg.cnt[+b.dataset.l]+=+b.dataset.d;
+  if(b.dataset.ai)cfg.ai=b.dataset.ai;
+  else if(b.dataset.l)cfg.cnt[+b.dataset.l]+=+b.dataset.d;
   else if(b.dataset.s){cfg.sz=b.dataset.s;cfg.cnt=Object.assign({},SZ[cfg.sz].cnt);cfg.auto=true}
   else if(b.id==="aut")cfg.auto=!cfg.auto;
   else if(b.dataset.f)cfg.diff=b.dataset.f;
@@ -724,31 +913,38 @@ function showStart(){clearTimeout(finT);save();$("app").hidden=true;$("start").h
 // ---- Running game: saved after every change, continued with "Spiel fortsetzen" (also after a reload).
 // The clock pauses while the start screen is shown or the app is closed.
 const SAVE_K="sv-game";
-function save(){if(!g||won||!S||$("app").hidden)return;
-  ls.set(SAVE_K,JSON.stringify({v:1,md:gameMd,sz:gameSz,diff:gameDiff,z:Z,S:S.join(""),T,R,C,giv:[...giv],rf:[...RF],shp:SHP,fl:FL,uniq:true,g,hist:hist.slice(-150),VAR,el:Date.now()-t0}))}
-function loadGame(){try{const o=JSON.parse(ls.get(SAVE_K));if(o&&o.v===1&&MD[o.md]&&SZ[o.sz]&&o.z>=5&&o.S.length===o.z*o.z&&Array.isArray(o.g))return o}catch(e){}return null}
+function save(){if(DU){duSave();return}if(!g||won||!S||$("app").hidden)return;
+  ls.set(SAVE_K,JSON.stringify({v:1,daily:gameDaily,md:gameMd,sz:gameSz,diff:gameDiff,z:Z,S:S.join(""),T,R,C,giv:[...giv],rf:[...RF],son:[...SON],hr:HR,hc:HC,wrap:WRAPX,shp:SHP,fl:FL,uniq:true,g,hist:hist.slice(-150),VAR,el:Date.now()-t0}))}
+function loadGame(){try{const o=JSON.parse(ls.get(SAVE_K));if(o&&o.v===1&&o.duel&&o.D&&SZ[o.sz]&&Array.isArray(o.D.me))return o;if(o&&o.v===1&&!o.duel&&MD[o.md]&&SZ[o.sz]&&o.z>=5&&o.S.length===o.z*o.z&&Array.isArray(o.g))return o}catch(e){}return null}
 function resume(){const o=loadGame();if(!o)return newGame();closeM();
-  Z=o.z;S=o.S.split("").map(Number);T=o.T;R=o.R;C=o.C;giv=new Set(o.giv);RF=new Set(o.rf||[]);FL=o.fl;FLs=FL.join();gameSz=o.sz;gameMd=o.md;gameDiff=VO.includes(o.diff)?o.diff:"Mittel";TET=gameMd==="tetris";
+  if(o.duel){duResume(o);return}
+  DU=null;clearTimeout(duT);$("app").classList.remove("duel");$("dz").hidden=true;gameDaily=o.daily||"";
+  Z=o.z;S=o.S.split("").map(Number);T=o.T;R=o.R;C=o.C;giv=new Set(o.giv);RF=new Set(o.rf||[]);SON=new Map(o.son||[]);HR=o.hr||Array(Z).fill(false);HC=o.hc||Array(Z).fill(false);WRAPX=!!o.wrap;$("app").classList.toggle("ring",WRAPX);FL=o.fl;FLs=FL.join();gameSz=o.sz;gameMd=o.md;gameDiff=VO.includes(o.diff)?o.diff:"Mittel";TET=gameMd==="tetris";
   SHP=TET?o.shp:[];SHK=SHP.map(pKey);$("app").classList.toggle("tet",TET);gid++;clearTimeout(finT);NEED={};SIZES.forEach(L=>NEED[L]=FL.filter(x=>x===L).length);document.querySelector('#pal [data-t="2"]').disabled=!NEED[1];
   g=o.g;hist=o.hist||[];VAR=o.VAR||[];lastCyc=-1;errs=new Set();t0=Date.now()-o.el;tEnd=0;won=false;tool=1;
   $("start").hidden=true;$("app").hidden=false;tl();render();tickT()}
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else if(g&&!won&&!$("app").hidden){const o=loadGame();if(o)t0=Date.now()-o.el}});
 
 // ---- Game ----
-let S,T,R,C,g,giv,NEED,FL,FLs,RF=new Set(),MK=[],SHP=[],SHK=[],gameMd="classic",TET=false,gameSz="mittel",gameDiff="Mittel",finT=0,gid=0,tool=1,hist=[],t0,tEnd,won,errs=new Set(),drag=null,last=-1,snap,moved;
+let gameDaily="",S,T,R,C,g,giv,NEED,FL,FLs,RF=new Set(),SON=new Map(),HR=[],HC=[],MK=[],SHP=[],SHK=[],gameMd="classic",TET=false,gameSz="mittel",gameDiff="Mittel",finT=0,gid=0,tool=1,hist=[],t0,tEnd,won,errs=new Set(),drag=null,last=-1,snap,moved;
 const isS=i=>giv.has(i)||g[i]>=2;
+// Fixed cells: rocks (Riffe) and sonar cells, never edited
+const fx=i=>RF.has(i)||SON.has(i);
 const dt=i=>giv.has(i)?T[i]:g[i];
 const fmt=ms=>{const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
 let tt;function toast(m,c){const t=$("toast");t.textContent=m;t.classList.toggle("vt",!!c);t.style.setProperty("--tc",c||"");t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
-function newGame(){closeM();toast("Rätsel wird erzeugt …");setTimeout(build,40)}
+function newGame(){closeM();if(cfg.md!=="duel")toast("Rätsel wird erzeugt …");setTimeout(build,40)}
 function build(){
-  const fl=fleetOf(cfg.cnt);let z=cfg.size,p=makePuzzle(z,fl,cfg.diff,cfg.md);
-  if(!p&&cfg.auto)for(z=cfg.size+1;z<=14&&!p;z++)p=makePuzzle(z,fl,cfg.diff,cfg.md);
+  if(cfg.md==="duel"){duStart();return}
+  DU=null;clearTimeout(duT);$("app").classList.remove("duel");$("dz").hidden=true;
+  // Tagesrätsel: today's game type, size Mittel, givens Mittel, same seed for everyone
+  const dk=cfg.md==="daily"?dKey():"",md=dk?dType(dk):cfg.md,fl=fleetOf(dk?SZ.mittel.cnt:cfg.cnt);let z=cfg.size,p=dk?makeDaily(dk):makePuzzle(z,fl,cfg.diff,md);
+  if(!p&&cfg.auto&&!dk)for(z=cfg.size+1;z<=14&&!p;z++)p=makePuzzle(z,fl,cfg.diff,md);
   if(!p){toast("Die Flotte passt nicht aufs Feld. Bitte Feld vergrößern oder Schiffe reduzieren.");return}
-  Z=p.S.length**.5|0;S=p.S;T=p.T;R=p.R;C=p.C;giv=p.giv;FL=fl;FLs=fl.join();gameSz=cfg.sz;gameMd=cfg.md;TET=gameMd==="tetris";RF=p.rf||new Set();
+  Z=p.S.length**.5|0;S=p.S;T=p.T;R=p.R;C=p.C;giv=p.giv;FL=fl;FLs=fl.join();gameSz=dk?"mittel":cfg.sz;gameMd=md;gameDaily=dk;TET=gameMd==="tetris";RF=p.rf||new Set();SON=p.son||new Map();HR=p.hr||Array(Z).fill(false);HC=p.hc||Array(Z).fill(false);WRAPX=!!p.wrap;$("app").classList.toggle("ring",WRAPX);
   // Tetris: the fleet's shapes, largest first, each in its flattest orientation for the legend
   SHP=TET?p.shp.map(q=>pOrients(q).sort((a,b)=>(Math.max(...a.map(v=>v[0]))-Math.max(...b.map(v=>v[0])))||(Math.max(...a.map(v=>v[1]))-Math.max(...b.map(v=>v[1]))))[0]).sort((a,b)=>b.length-a.length||pKey(a).localeCompare(pKey(b))):[];SHK=SHP.map(pKey);
-  $("app").classList.toggle("tet",TET);gameDiff=cfg.diff;gid++;clearTimeout(finT);NEED={};SIZES.forEach(L=>NEED[L]=fl.filter(x=>x===L).length);document.querySelector('#pal [data-t="2"]').disabled=!NEED[1];
+  $("app").classList.toggle("tet",TET);gameDiff=dk?"Mittel":cfg.diff;gid++;clearTimeout(finT);NEED={};SIZES.forEach(L=>NEED[L]=fl.filter(x=>x===L).length);document.querySelector('#pal [data-t="2"]').disabled=!NEED[1];
   g=Array(Z*Z).fill(0);hist=[];VAR=[];lastCyc=-1;errs=new Set();t0=Date.now();tEnd=0;won=false;tool=1;
   $("start").hidden=true;$("app").hidden=false;tl();render();tickT();
   toast(p.uniq?"Rätsel bereit":"Hinweis: Eindeutigkeit konnte nicht garantiert werden")}
@@ -757,32 +953,39 @@ function comps(d){const seen=new Set(),out=[];
   for(let i=0;i<Z*Z;i++){if(seen.has(i)||!isS(i))continue;
     const q=[i],cs=[];seen.add(i);
     while(q.length){const j=q.pop();cs.push(j);const r=j/Z|0,c=j%Z;
-      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if((!a&&!b)||(!d&&a&&b))continue;const y=r+a,x=c+b,k=y*Z+x;
+      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if((!a&&!b)||(!d&&a&&b))continue;let y=r+a,x=c+b;if(WRAPX){y=(y+Z)%Z;x=(x+Z)%Z}const k=y*Z+x;
         if(y<0||x<0||y>=Z||x>=Z||seen.has(k)||!isS(k))continue;seen.add(k);q.push(k)}}
-    const sp=a=>Math.max(...a)-Math.min(...a),ro=cs.map(x=>x/Z|0),co=cs.map(x=>x%Z),n=cs.length;
-    out.push({n,cs,ok:n===1||(sp(ro)===0&&sp(co)===n-1)||(sp(co)===0&&sp(ro)===n-1)})}
+    // Straight: all cells in one row or one column (the group is connected, so it is one unbroken line, also across the edge)
+    const ro=new Set(cs.map(x=>x/Z|0)),co=new Set(cs.map(x=>x%Z)),n=cs.length;
+    out.push({n,cs,ok:n===1||(ro.size===1&&co.size===n)||(co.size===1&&ro.size===n)})}
   return out}
-function solved(){for(let i=0;i<Z;i++){let a=0,b=0;for(let j=0;j<Z;j++){if(isS(i*Z+j))a++;if(isS(j*Z+i))b++}if(a!==R[i]||b!==C[i])return false}
+function solved(){for(let i=0;i<Z;i++){let a=0,b=0;for(let j=0;j<Z;j++){if(isS(i*Z+j))a++;if(isS(j*Z+i))b++}if((!HR[i]&&a!==R[i])||(!HC[i]&&b!==C[i]))return false}
   if(TET){for(let i=0;i<Z*Z;i++)if(isS(i)&&!giv.has(i)&&g[i]!==shapeT(i,isS))return false;
     const a=comps(true).map(k=>pKey(k.cs.map(j=>[j/Z|0,j%Z]))).sort(),b=SHK.slice().sort();return a.join("|")===b.join("|")}
   for(let i=0;i<Z*Z;i++)if(isS(i)&&!giv.has(i)&&g[i]!==shape(i,isS))return false;
   const k=comps(true);return k.every(x=>x.ok)&&k.map(x=>x.n).sort((a,b)=>b-a).join()===FLs}
-function render(){renderB();save()}
+function render(){if(DU||!g){save();return}renderB();save()}
 function renderB(){
   const cr=Array(Z).fill(0),cc=Array(Z).fill(0);
   for(let i=0;i<Z*Z;i++)if(isS(i)){cr[i/Z|0]++;cc[i%Z]++}
-  const cl=(a,n)=>"h "+(a>n?"over":a===n?"full":"");
-  $("ch").style.gridTemplateColumns=$("g").style.gridTemplateColumns="repeat("+Z+",1fr)";$("rh").style.gridTemplateRows="repeat("+Z+",1fr)";
-  $("ch").innerHTML=C.map((n,c)=>'<b class="'+cl(cc[c],n)+'">'+n+"</b>").join("");
-  $("rh").innerHTML=R.map((n,r)=>'<b class="'+cl(cr[r],n)+'">'+n+"</b>").join("");
-  let h="";const VL=vLvl();$("g").className=VAR.length?"vl"+VAR.length:"";vUI();
-  for(let i=0;i<Z*Z;i++){const t=dt(i);let x="";
-    if(RF.has(i)){h+='<div class="c rf" data-i="'+i+'">'+ROCK+"</div>";continue}
-    if(t===8)x='<u class="an"></u>';
-    else if(t>=2)x='<u style="border-radius:'+RAD[t]+'"></u>';
-    else if(t===1)x="<s></s>";
-    h+='<div class="c'+(giv.has(i)?" gv":"")+(VL&&VL[i]?" v"+VL[i]:"")+(errs.has(i)?" err":"")+'" data-i="'+i+'">'+x+"</div>"}
-  $("g").innerHTML=h;$("g").style.setProperty("--cs",(($("g").clientWidth-(Z-1))/Z).toFixed(2)+"px");
+  // Verdeckte Zahlen: hidden counts show "?" and never turn green or red
+  const cl=(a,n,hid)=>"h "+(hid?"q":a>n?"over":a===n?"full":"");
+  // Ringwelt: a strip around the board shows the opposite edge (cells there are the real cells and can be set too)
+  const tr=WRAPX?".45fr repeat("+Z+",1fr) .45fr":"repeat("+Z+",1fr)",e0=WRAPX?"<b></b>":"";
+  $("ch").style.gridTemplateColumns=$("g").style.gridTemplateColumns=tr;$("rh").style.gridTemplateRows=tr;$("g").style.gridTemplateRows=WRAPX?tr:"";
+  $("ch").innerHTML=e0+C.map((n,c)=>'<b class="'+cl(cc[c],n,HC[c])+'">'+(HC[c]?"?":n)+"</b>").join("")+e0;
+  $("rh").innerHTML=e0+R.map((n,r)=>'<b class="'+cl(cr[r],n,HR[r])+'">'+(HR[r]?"?":n)+"</b>").join("")+e0;
+  let h="";const VL=vLvl();$("g").className=(VAR.length?"vl"+VAR.length:"")+(WRAPX?" ring":"");vUI();
+  const cellH=(i,cls,wrap)=>{const t=dt(i);let x="";
+    if(RF.has(i))return'<div class="c rf'+cls+'" data-i="'+i+'">'+wrap(ROCK)+"</div>";
+    if(SON.has(i))return'<div class="c so'+cls+'" data-i="'+i+'">'+wrap("<b>"+SON.get(i)+"</b>")+"</div>";
+    if(t===8)x='<u class="an"></u>';else if(t>=2)x='<u style="border-radius:'+RAD[t]+'"></u>';else if(t===1)x="<s></s>";
+    return'<div class="c'+(giv.has(i)?" gv":"")+(VL&&VL[i]?" v"+VL[i]:"")+(errs.has(i)?" err":"")+cls+'" data-i="'+i+'">'+wrap(x)+"</div>"};
+  if(!WRAPX)for(let i=0;i<Z*Z;i++)h+=cellH(i,"",x=>x);
+  else for(let r=-1;r<=Z;r++)for(let c=-1;c<=Z;c++){const j=((r+Z)%Z)*Z+(c+Z)%Z;
+    if(r>=0&&r<Z&&c>=0&&c<Z){h+=cellH(j,"",x=>x);continue}
+    const k=" gh"+(c<0?" gx gl":c>=Z?" gx":"")+(r<0?" gy gt":r>=Z?" gy":"");h+=cellH(j,k,x=>'<span class="gi">'+x+"</span>")}
+  $("g").innerHTML=h;$("g").style.setProperty("--cs",(($("g").clientWidth-(Z-1))/(Z+(WRAPX?.9:0))).toFixed(2)+"px");
   // Legend: a ship counts as entered when its group is straight and every cell shows the matching piece
   if(TET){legendT();return}
   const cnt={};comps(false).forEach(k=>{if(k.ok&&k.cs.every(j=>dt(j)===shape(j,isS)))cnt[k.n]=(cnt[k.n]||0)+1});
@@ -808,7 +1011,7 @@ function legendT(){const found={};comps(true).forEach(k=>{if(!k.cs.every(j=>dt(j
     return'<svg class="'+(f?"f":"")+'" width="'+ww*u+'" height="'+hh*u+'" viewBox="0 0 '+ww*u+" "+hh*u+'"><path d="'+q.map(([a,b])=>piecePath(b*u,a*u,u,pType((has(a-1,b)?1:0)|(has(a,b+1)?2:0)|(has(a+1,b)?4:0)|(has(a,b-1)?8:0)),.07)).join("")+'"/></svg>'}).join("")+"</div></div>").join("")+"</div>"}
 function tl(){document.querySelectorAll("#pal [data-t]").forEach(b=>b.classList.toggle("on",+b.dataset.t===tool))}
 function cellAt(x,y){const e=document.elementFromPoint(x,y),c=e&&e.closest?e.closest(".c"):null;return c?+c.dataset.i:-1}
-function paint(i){if(i<0||i===last||giv.has(i)||RF.has(i)||won)return;last=i;
+function paint(i){if(i<0||i===last||giv.has(i)||fx(i)||won)return;last=i;
   if(g[i]!==drag){if(!moved){hist.push(snap);moved=true}g[i]=drag;errs.clear();render()}}
 // Tap cycle follows the palette order from left to right and then wraps around:
 // water, any shape, single ship, middle, end up, right, down, left, empty, water ...
@@ -818,7 +1021,7 @@ function cycle(i){const o=order(),k=o.indexOf(g[i]),v=o[(k+1)%o.length];hist.pus
 // lastCyc: the cell the current tap sequence is working on. A tap on it moves on to the next piece in the cycle.
 // A tap on any other cell first places exactly the selected piece (or moves on, if it already shows that piece).
 let cyc=-1,lastCyc=-1;
-$("g").addEventListener("pointerdown",e=>{const i=cellAt(e.clientX,e.clientY);if(i<0||giv.has(i)||RF.has(i)||won)return;
+$("g").addEventListener("pointerdown",e=>{const i=cellAt(e.clientX,e.clientY);if(i<0||giv.has(i)||fx(i)||won)return;
   snap=g.join();moved=false;last=-1;
   if(i===lastCyc||g[i]===tool){cyc=i;return}
   lastCyc=i;drag=tool;paint(i)});
@@ -828,7 +1031,7 @@ const up=e=>{if(cyc>=0){const i=cyc,ok=e&&e.type==="pointerup"&&cellAt(e.clientX
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
 document.querySelectorAll("#pal [data-t]").forEach(b=>b.onclick=()=>{tool=+b.dataset.t;lastCyc=-1;tl()});
 $("un").onclick=()=>{if(won||!hist.length)return;if(VAR.length&&hist.length<=VAR[VAR.length-1].h)return toast("Anfang von Variante "+VAR.length+" erreicht. Zum Verwerfen auf „Ebene "+VAR.length+"“ tippen.");lastCyc=-1;g=hist.pop().split(",").map(Number);errs.clear();render()};
-$("hi").onclick=()=>{if(won)return;const c=[];for(let i=0;i<Z*Z;i++)if(!giv.has(i)&&!RF.has(i)&&g[i]!==(S[i]?T[i]:1))c.push(i);
+$("hi").onclick=()=>{if(won)return;const c=[];for(let i=0;i<Z*Z;i++)if(!giv.has(i)&&!fx(i)&&g[i]!==(S[i]?T[i]:1))c.push(i);
   if(!c.length)return toast("Nichts mehr zu tun");hist.push(g.join());const i=c[rnd(c.length)];g[i]=S[i]?T[i]:1;errs.clear();lastCyc=-1;t0-=30000;penFx();tickT();render();fin()};
 // Hint penalty: +30 s on the clock with a small animated label
 function penFx(){const p=$("pen"),t=$("tm");[p,t].forEach(e=>e.classList.remove("on","bump"));void p.offsetWidth;p.classList.add("on");t.classList.add("bump");clearTimeout(penFx.k);penFx.k=setTimeout(()=>{p.classList.remove("on");t.classList.remove("bump")},1800)}
@@ -836,12 +1039,178 @@ $("ck").onclick=()=>{if(won)return;errs=new Set();for(let i=0;i<Z*Z;i++)if(!giv.
   toast(errs.size?errs.size+" Fehler markiert":"Bisher alles korrekt")};
 function fin(){if(!won&&solved()){won=true;ls.del(SAVE_K);if(VAR.length){VAR=[];render()}tEnd=Date.now();const ms=tEnd-t0,k="sv-n-"+gameDiff,b="sv-b-"+gameDiff;
   ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
-  const hkey=hk(gameMd,gameSz),rank=hsAdd({f:FLs,z:Z,t:ms,d:Date.now(),m:gameMd,g:Array.from({length:Z*Z},(_,i)=>RF.has(i)?9:dt(i)).join("")},hkey);hsCur=gameSz;hsMd=gameMd;
-  const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Schiffe gefunden ('+(gameMd!=="classic"?MD[gameMd].n+', ':'')+'Spielgröße '+SZ[gameSz].n+', Vorgaben '+VG[gameDiff]+', '+Z+'×'+Z+') in '+fm1(ms)+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName(gameMd,gameSz)+'</div>'+hsTable(hkey,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button>';
+  const dr=gameDaily?dSolve(gameDaily,ms):null;
+  const hkey=gameDaily?"daily":hk(gameMd,gameSz),rank=dr&&!dr.first?0:hsAdd({day:gameDaily||undefined,f:FLs,z:Z,t:ms,d:Date.now(),m:gameMd,g:Array.from({length:Z*Z},(_,i)=>RF.has(i)?9:dt(i)).join("")},hkey);hsCur=gameSz;hsMd=gameDaily?"daily":gameMd;
+  const html=gameDaily?'<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Tagesrätsel vom '+dTxt(gameDaily)+' ('+MD[gameMd].n+') gelöst in '+fm1(ms)+'.'+(dr.first?' Serie: '+dStreak(dr.o)+(dStreak(dr.o)===1?' Tag':' Tage')+' in Folge.':' Gewertet wird nur die erste Lösung des Tages.')+'</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · Bestenliste Tagesrätsel</div>'+hsTable("daily",rank-1,true):'')+'<button class="main" id="cf">Zur Startseite</button>':'<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Schiffe gefunden ('+(gameMd!=="classic"?MD[gameMd].n+', ':'')+'Spielgröße '+SZ[gameSz].n+', Vorgaben '+VG[gameDiff]+', '+Z+'×'+Z+') in '+fm1(ms)+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName(gameMd,gameSz)+'</div>'+hsTable(hkey,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button>';
   // First the fireworks over the finished board, then a short pause, then the result dialog
   const my=gid;clearTimeout(finT);
   fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;showM(html);
     if(rank){const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst");p.scrollTop=Math.max(0,h.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-p.clientHeight/2+17)}}},350)})}}
+// ---- Tagesrätsel: one puzzle per day (same seed for everyone), the game type changes every day ----
+const DTYPES=["classic","riff","tetris","hidden","sonar","ring"];
+const dKey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dNum=k=>Math.round(new Date(k+"T12:00:00").getTime()/864e5);
+const dType=k=>DTYPES[((dNum(k)%DTYPES.length)+DTYPES.length)%DTYPES.length];
+const dTxt=k=>new Date(k+"T12:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"long"});
+function dLoad(){try{const o=JSON.parse(ls.get("sv-daily"));if(o&&typeof o==="object"&&o.d)return o}catch(e){}return{d:{},streak:0,last:""}}
+// Current streak: days in a row up to today or yesterday
+function dStreak(o){o=o||dLoad();const t=dKey(),y=dKey(new Date(Date.now()-864e5));return o.last===t||o.last===y?o.streak:0}
+function dDone(o,k){o=o||dLoad();const e=o.d[k||dKey()];return e?e.t:0}
+// Seeded random numbers (mulberry32) while the day's puzzle is generated
+function seeded(k,fn){let h=1779033703;for(const ch of "sv-daily-"+k)h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;let a=h>>>0;
+  const mr=Math.random;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  try{return fn()}finally{Math.random=mr}}
+function makeDaily(k){const fl=fleetOf(SZ.mittel.cnt),md=dType(k);
+  return seeded(k,()=>{let p=null;for(let z=8;z<=11&&!p;z++)p=makePuzzle(z,fl,"Mittel",md);return p})}
+function dlyUI(){const k=dKey(),o=dLoad(),t=dDone(o,k),st=dStreak(o),md=dType(k);
+  $("dly").innerHTML='<div class="dc">'+exSVG(md,"dx")+'<div class="dt"><b>Heute, '+dTxt(k)+'</b><span>'+MD[md].n+' · Mittel</span><span class="'+(t?"ok":"")+'">'+(t?"Gelöst in "+fm1(t):"Noch nicht gelöst")+'</span></div></div><div class="ds"><span><i>'+st+'</i> '+(st===1?"Tag":"Tage")+' in Folge</span><span>'+Object.keys(o.d).length+' gelöst</span></div>'}
+// Record a solved daily puzzle: time of the first solution counts, the streak grows by one per day in a row
+function dSolve(k,ms){const o=dLoad();if(o.d[k])return{first:false,o};o.d[k]={t:ms};
+  const prev=dKey(new Date(new Date(k+"T12:00:00").getTime()-864e5));o.streak=o.last===prev?o.streak+1:o.last===k?o.streak:1;o.last=k;ls.set("sv-daily",JSON.stringify(o));return{first:true,o}}
+// ---- Duell gegen den Computer ----
+// Both fleets are placed at random (shuffle as often as you like). Then you shoot by tapping the enemy board.
+// A hit lets the same side shoot again; a sunk ship is shown and the cells around it are marked as water.
+// Computer: Leicht shoots at random, Mittel hunts on a checkerboard and then follows the ship,
+// Schwer counts every possible position of the remaining ships and shoots where most of them overlap.
+const AIS=["Leicht","Mittel","Schwer"];let DU=null,duT=0;
+function duShips(S,z){const seen=new Set(),out=[];for(let i=0;i<z*z;i++){if(!S[i]||seen.has(i))continue;const cs=[],q=[i];seen.add(i);
+  while(q.length){const j=q.pop();cs.push(j);const r=j/z|0,c=j%z;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const y=r+a,x=c+b,k=y*z+x;if(y>=0&&y<z&&x>=0&&x<z&&S[k]&&!seen.has(k)){seen.add(k);q.push(k)}})}
+  out.push(cs.sort((a,b)=>a-b))}return out}
+function duPlace(z,fl){let S=null;for(let t=0;t<40&&!S;t++)S=place(z,fl);return S}
+// Own fleet editor: swipe over cells in a straight line to draw a ship, tap a ship to remove it (or use the eraser).
+// A ship is only accepted if its length is still missing from the fleet and it touches no other ship.
+function duNeed(){const D=DU,need={};D.fl.forEach(L=>need[L]=(need[L]||0)+1);duShips(D.me,D.z).forEach(cs=>need[cs.length]=(need[cs.length]||0)-1);return need}
+function duCheck(cells){const D=DU,z=D.z,L=cells.length,need=duNeed();
+  if(cells.some(i=>D.me[i]))return"Dort steht schon ein Schiff";
+  if(!D.fl.includes(L))return L>Math.max(...D.fl)?"So lange Schiffe hat die Flotte nicht":"Die Flotte hat kein Schiff mit "+L+" Feld"+(L>1?"ern":"");
+  if(!(need[L]>0))return"Alle "+L+"er stehen schon";
+  for(const i of cells){const r=i/z|0,c=i%z;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,x=c+b;if(y>=0&&y<z&&x>=0&&x<z&&D.me[y*z+x])return"Schiffe dürfen sich nicht berühren"}}
+  return""}
+function duDel(i){const D=DU,cs=duShips(D.me,D.z).find(q=>q.includes(i));if(cs){cs.forEach(j=>D.me[j]=0);return true}return false}
+let duDr=null;
+function duLine(a,b){const z=DU.z,ra=a/z|0,ca=a%z,rb=b/z|0,cb=b%z,out=[];
+  if(Math.abs(cb-ca)>=Math.abs(rb-ra)){const s=Math.sign(cb-ca)||1;for(let c=ca;c!==cb+s;c+=s)out.push(ra*z+c)}else{const s=Math.sign(rb-ra);for(let r=ra;r!==rb+s;r+=s)out.push(r*z+ca)}
+  return out.sort((x,y)=>x-y)}
+function duPrev(){document.querySelectorAll("#dmb .dc.pv").forEach(e=>e.classList.remove("pv","bad"));if(!duDr||!duDr.cells)return;const bad=!!duCheck(duDr.cells);
+  duDr.cells.forEach(i=>{const e=document.querySelector('#dmb .dc[data-i="'+i+'"]');if(e){e.classList.add("pv");if(bad)e.classList.add("bad")}})}
+const duCell=(x,y)=>{const e=document.elementFromPoint(x,y),c=e&&e.closest?e.closest("#dmb .dc"):null;return c?+c.dataset.i:-1};
+$("dz").addEventListener("pointerdown",e=>{const D=DU;if(!D||D.phase!=="setup")return;const i=duCell(e.clientX,e.clientY);if(i<0)return;e.preventDefault();
+  if(D.tool==="erase"){if(duDel(i)){duRender();duSave()}duDr={erase:true};return}
+  duDr=D.me[i]?{del:i}:{s:i,cells:[i]};duPrev()});
+$("dz").addEventListener("pointermove",e=>{if(!duDr||!DU||DU.phase!=="setup")return;const i=duCell(e.clientX,e.clientY);if(i<0)return;
+  if(duDr.erase){if(duDel(i)){duRender();duSave()}return}
+  if(duDr.del!==undefined){if(i!==duDr.del&&!DU.me[i])duDr={s:i,cells:[i]};else return}
+  const c=duLine(duDr.s,i);if(c.join()!==duDr.cells.join()){duDr.cells=c;duPrev()}});
+const duUp=()=>{const D=DU,d=duDr;duDr=null;if(!D||!d||D.phase!=="setup")return;
+  if(d.del!==undefined){duDel(d.del);duRender();duSave();return}
+  if(d.cells){const m=duCheck(d.cells);if(m){toast(m);duPrev();return}d.cells.forEach(i=>D.me[i]=1);duRender();duSave()}};
+addEventListener("pointerup",duUp);addEventListener("pointercancel",()=>{duDr=null;duPrev()});
+function duStart(){const fl=fleetOf(cfg.cnt);let z=cfg.size,a=duPlace(z,fl),b=a&&duPlace(z,fl);
+  while((!a||!b)&&z<14){z++;a=duPlace(z,fl);b=a&&duPlace(z,fl)}
+  if(!a||!b){toast("Die Flotte passt nicht aufs Feld. Bitte Feld vergrößern oder Schiffe reduzieren.");return}
+  DU={z,fl,sz:cfg.sz,ai:AIS.includes(cfg.ai)?cfg.ai:"Mittel",me:Array(z*z).fill(0),tool:"draw",focus:"me",op:b,ms:Array(z*z).fill(0),os:Array(z*z).fill(0),turn:"me",phase:"setup",shots:0,hits:0,last:-1,lastOp:-1,msg:""};
+  gameMd="duel";gameSz=cfg.sz;g=null;won=false;VAR=[];t0=0;tEnd=0;gid++;clearTimeout(finT);clearTimeout(duT);
+  $("start").hidden=true;$("app").hidden=false;$("app").classList.add("duel");$("app").classList.remove("tet","ring");duRender();duSave()}
+const duSunk=(S,shots,z)=>duShips(S,z).filter(cs=>cs.every(i=>shots[i]===2));
+function duMarkSunk(S,shots,z){duSunk(S,shots,z).forEach(cs=>cs.forEach(i=>{const r=i/z|0,c=i%z;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,x=c+b,k=y*z+x;if(y>=0&&y<z&&x>=0&&x<z&&!shots[k])shots[k]=3}}))}
+const duAll=(S,shots)=>S.every((v,i)=>!v||shots[i]===2);
+function duShoot(i){const D=DU;if(!D||D.phase!=="play"||D.turn!=="me"||D.ms[i])return;
+  D.shots++;D.last=i;
+  if(D.op[i]){D.ms[i]=2;D.hits++;const before=duSunk(D.op,D.ms,D.z).length;duMarkSunk(D.op,D.ms,D.z);const sunk=duSunk(D.op,D.ms,D.z).length>before;
+    if(duAll(D.op,D.ms)){duEnd(true);return}D.msg=sunk?"Versenkt! Du darfst nochmal.":"Treffer! Du darfst nochmal."}
+  else{D.ms[i]=1;D.turn="op";D.msg="Wasser.";
+    // Calm change of turns: show the miss, then move the focus to your fleet, then the computer shoots
+    duT=setTimeout(()=>{if(DU!==D||D.phase!=="play")return;D.focus="op";D.msg="Der Computer ist dran …";duRender();duT=setTimeout(duOp,950)},900)}
+  duRender();duSave()}
+// Computer's choice of target
+function duPick(){const D=DU,z=D.z,os=D.os,N=z*z,un=[];for(let i=0;i<N;i++)if(!os[i])un.push(i);
+  const any=()=>un[rnd(un.length)];if(D.ai==="Leicht"&&Math.random()<.5)return any();
+  const sunk=new Set(duSunk(D.me,os,z).flat()),hits=[];for(let i=0;i<N;i++)if(os[i]===2&&!sunk.has(i))hits.push(i);
+  const nb=(i,a,b)=>{const y=(i/z|0)+a,x=i%z+b;return y>=0&&y<z&&x>=0&&x<z?y*z+x:-1};
+  // A cell diagonal to a hit can never hold a ship (ships never touch)
+  const bad=new Set();if(D.ai!=="Leicht")hits.forEach(h=>[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const k=nb(h,a,b);if(k>=0)bad.add(k)}));
+  const ok=i=>i>=0&&!os[i]&&!bad.has(i);
+  if(D.ai==="Schwer"){const left=duShips(D.me,z).filter(cs=>!cs.every(i=>os[i]===2)).map(cs=>cs.length),w=new Float64Array(N);
+    for(const L of left)for(let r=0;r<z;r++)for(let c=0;c<z;c++)for(const h of [0,1]){if(h?c+L>z:r+L>z)continue;let fit=true,hc=0;const cs=[];
+      for(let k=0;k<L;k++){const j=(r+(h?0:k))*z+c+(h?k:0);cs.push(j);if(os[j]===2&&!sunk.has(j))hc++;else if(os[j]){fit=false;break}else if(bad.has(j)){fit=false;break}}
+      if(!fit||(hits.length&&!hc))continue;const wt=hits.length?Math.pow(20,hc):1;cs.forEach(j=>{if(!os[j])w[j]+=wt})}
+    let best=-1,bw=0;for(const i of un)if(w[i]>bw||(w[i]===bw&&bw>0&&Math.random()<.3)){bw=w[i];best=i}if(best>=0)return best}
+  if(hits.length){let cand=[];
+    if(hits.length>1){const sr=hits.every(h=>(h/z|0)===(hits[0]/z|0));const s=hits.slice().sort((a,b)=>a-b);
+      cand=sr?[nb(s[0],0,-1),nb(s[s.length-1],0,1)]:[nb(s[0],-1,0),nb(s[s.length-1],1,0)]}
+    else cand=[[-1,0],[1,0],[0,-1],[0,1]].map(([a,b])=>nb(hits[0],a,b));
+    cand=cand.filter(ok);if(cand.length)return cand[rnd(cand.length)]}
+  if(D.ai==="Mittel"){const par=un.filter(i=>ok(i)&&((i/z|0)+i%z)%2===0);if(par.length)return par[rnd(par.length)]}
+  const fr=un.filter(ok);return fr.length?fr[rnd(fr.length)]:any()}
+function duOp(){const D=DU;if(!D||D.phase!=="play"||D.turn!=="op"||$("app").hidden)return;const i=duPick();D.lastOp=i;
+  if(D.me[i]){D.os[i]=2;const before=duSunk(D.me,D.os,D.z).length;duMarkSunk(D.me,D.os,D.z);const sunk=duSunk(D.me,D.os,D.z).length>before;
+    if(duAll(D.me,D.os)){duEnd(false);return}D.msg=sunk?"Der Computer hat ein Schiff versenkt …":"Treffer. Der Computer schießt nochmal …";duRender();duSave();duT=setTimeout(duOp,1150)}
+  else{D.os[i]=1;D.msg="Daneben.";duRender();duSave();duT=setTimeout(()=>{if(DU!==D||D.phase!=="play")return;D.turn="me";D.focus="me";D.msg="Du bist dran.";duRender();duSave()},1000)}}
+function duEnd(win){const D=DU;D.phase="end";D.win=win;tEnd=Date.now();ls.del(SAVE_K);duRender();
+  const k="sv-duel-"+D.ai,st=(()=>{try{return JSON.parse(ls.get(k))||{w:0,l:0}}catch(e){return{w:0,l:0}}})();if(win)st.w++;else st.l++;ls.set(k,JSON.stringify(st));
+  const ms=tEnd-t0,q=D.shots?Math.round(D.hits/D.shots*100):0;let rank=0,hkey=hk("duel",D.sz);
+  if(win)rank=hsAdd({f:D.fl.join(),z:D.z,t:ms,s:D.shots,d:Date.now(),ai:D.ai},hkey);hsCur=D.sz;hsMd="duel";
+  const html='<div class="hh"><h2>'+(win?"Gewonnen!":"Verloren")+'</h2><button class="hx">✕</button></div><p>'+(win?"Alle gegnerischen Schiffe versenkt":"Der Computer hat deine Flotte versenkt")+' (Gegner '+D.ai+', '+D.z+'×'+D.z+'). '+D.shots+' Schüsse, '+q+' % Treffer, '+fm1(ms)+'. Bilanz gegen „'+D.ai+'“: '+st.w+' gewonnen, '+st.l+' verloren.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName("duel",D.sz)+'</div>'+hsTable(hkey,rank-1,true):"")+'<button class="main" id="nwd">Neues Duell</button>';
+  const my=gid;clearTimeout(finT);const go=()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;showM(html)},win?350:900)};if(win)fireworks(go);else go()}
+function duPiece(S,i,z){return shape(i,j=>S[j],z)}
+function duRender(){const D=DU,z=D.z,dz=$("dz");dz.hidden=false;const N=z*z,end=D.phase==="end";
+  const cell=(own,i)=>{const S=own?D.me:D.op,sh=own?D.os:D.ms,v=sh[i],sk=S[i]&&duSunk(S,sh,z).some(cs=>cs.includes(i));let c="dc",x="";
+    if(own||sk||(end&&S[i])){if(S[i]){x='<u style="border-radius:'+RAD[duPiece(S,i,z)]+'"></u>';c+=sk?" sk":v===2?" ht":(own?"":" rv")}}
+    if(v===2&&!sk)x+='<i class="hx2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></i>';
+    if(v===2&&!S[i])x="";if(v===1)x+="<s></s>";if(v===3&&!S[i])x+='<s class="f"></s>';
+    if((own?D.lastOp:D.last)===i)c+=" ls";if(!own&&!v&&D.phase==="play"&&D.turn==="me")c+=" tg";
+    return'<div class="'+c+'" data-i="'+i+'">'+x+"</div>"};
+  // Fleet column beside a board: one row per ship, largest first.
+  // Enemy: grey until sunk, then red. Own: every hit cell red, a sunk ship completely red and faded.
+  const fleetCol=(S,sh,own)=>duShips(S,z).sort((a,b)=>b.length-a.length).map(cs=>{const sk=cs.every(i=>sh[i]===2);
+    return'<div class="fs2'+(sk?" x":"")+(own?" own":"")+'">'+cs.map(i=>'<span class="'+(own&&sh[i]===2?"h":"")+'"></span>').join("")+"</div>"}).join("");
+  const left=(S,sh)=>duShips(S,z).filter(cs=>!cs.every(i=>sh[i]===2)).length;
+  const tools='<div class="dtools"><button class="len'+(D.tool!=="erase"?" on":"")+'" id="dtd"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/></svg>Zeichnen</button><button class="len'+(D.tool==="erase"?" on":"")+'" id="dte"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12M5.5 14.5l7-7a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H8z"/></svg>Radierer</button><button class="len" id="dshf">Zufällig</button><button class="len" id="dclr">Leeren</button></div>';
+  if(D.phase==="setup"){const need=duNeed(),miss=Object.keys(need).filter(L=>need[L]>0).sort((a,b)=>b-a),done=!miss.length,have={};duShips(D.me,z).forEach(cs=>have[cs.length]=(have[cs.length]||0)+1);
+    const col=D.fl.slice().sort((a,b)=>b-a).map(L=>{const f=have[L]>0;if(f)have[L]--;return'<div class="fs2 own'+(f?" on":" off")+'">'+"<span></span>".repeat(L)+"</div>"}).join("");
+    if(dz.dataset.ph!=="setup"){dz.dataset.ph="setup";dz.innerHTML='<div class="dst">Stell deine Flotte auf</div><div class="dsub" id="dsb"></div><div class="dpan act"><div class="drow"><div class="dbd big ed" id="dmb"></div><div class="dfl" id="dlm"></div></div></div><div class="dmiss" id="dms"></div><div id="dtl"></div><div class="dbtn"><button class="main" id="dgo">Los geht’s</button></div>'}
+    $("dsb").textContent=D.tool==="erase"?"Schiffe antippen oder darüberwischen, um sie zu entfernen.":"Über die Felder wischen zeichnet ein Schiff, Antippen entfernt es.";
+    $("dmb").style.gridTemplateColumns="repeat("+z+",1fr)";$("dmb").innerHTML=[...Array(N).keys()].map(i=>cell(true,i)).join("");$("dlm").innerHTML=col;
+    $("dms").className="dmiss"+(done?" ok":"");$("dms").textContent=done?"Alle Schiffe stehen · Gegner "+D.ai:"Fehlt noch: "+miss.map(L=>(need[L]>1?need[L]+"× ":"")+L+"er").join(", ");
+    $("dtl").innerHTML=tools;$("dgo").className="main"+(done?"":" off");duFit();return}
+  // Both boards the same size, one above the other, each with its fleet on the right; the side whose turn it is has the focus,
+  // the other steps back. The frame is built once, so the focus change can glide.
+  if(dz.dataset.ph!=="play"){dz.dataset.ph="play";dz.innerHTML='<div class="dst" id="dst"></div><div class="dpan" id="dpo"><div class="dhd"><b>Gegner</b><span id="dno"></span></div><div class="drow"><div class="dbd" id="deb"></div><div class="dfl" id="dlo"></div></div></div><div class="dpan op" id="dpm"><div class="dhd"><b>Deine Flotte</b><span id="dnm"></span></div><div class="drow"><div class="dbd" id="dmb"></div><div class="dfl" id="dlm"></div></div></div><div class="dsx" id="dsx"></div>'}
+  const st=$("dst");st.className="dst"+(D.focus==="op"&&!end?" op":"");st.textContent=end?(D.win?"Gewonnen!":"Verloren"):D.msg||"Du bist dran";
+  $("dpo").className="dpan"+(end||D.focus!=="op"?" act":"");$("dpm").className="dpan op"+(end||D.focus==="op"?" act":"");
+  $("dlo").innerHTML=fleetCol(D.op,D.ms,false);$("dlm").innerHTML=fleetCol(D.me,D.os,true);$("dno").textContent="noch "+left(D.op,D.ms)+" Schiffe";$("dnm").textContent="noch "+left(D.me,D.os)+" Schiffe";
+  ["deb","dmb"].forEach(id=>$(id).style.gridTemplateColumns="repeat("+z+",1fr)");
+  $("deb").innerHTML=[...Array(N).keys()].map(i=>cell(false,i)).join("");$("dmb").innerHTML=[...Array(N).keys()].map(i=>cell(true,i)).join("");
+  $("dsx").innerHTML='<span><i>'+D.shots+'</i> Schüsse</span><span><i>'+(D.shots?Math.round(D.hits/D.shots*100):0)+' %</i> Treffer</span><span>Gegner <i>'+D.ai+"</i></span>";
+  duFit()}
+// Board sizes: the fleet column takes what the longest ship needs, the boards get the rest (both boards the same size).
+// The segment size of the fleet shrinks until all ships fit next to the board.
+function duFit(){const dz=$("dz"),W=dz.clientWidth,rows=[...dz.querySelectorAll(".drow")];if(!rows.length)return;
+  const D=DU,n=D.fl.length,mL=Math.max(...D.fl),two=rows.length>1,bs=rows.map(r=>r.querySelector(".dbd")),fs=rows.map(r=>r.querySelector(".dfl"));
+  let cw=0;const setB=v=>{bs.forEach(b=>{b.style.width=b.style.height=v+"px"});rows.forEach(r=>{r.parentElement.style.width=cw?(v+12+cw)+"px":""})};fs.forEach(f=>{f.style.height="40px"});setB(40);
+  const kids=[...dz.children],used=kids.reduce((t,k)=>t+k.offsetHeight,0)+8*(kids.length-1)+12,rest=dz.clientHeight-(used-40*rows.length)-4;
+  let seg=15,s=0;
+  // The fleet column gets about a fifth of the width, so the boards stay large
+  seg=Math.max(7,Math.min(14,Math.floor((W*.21-(mL-1)*2)/mL)));
+  for(;seg>=5;seg--){cw=mL*seg+(mL-1)*2;s=Math.min(W-cw-14,two?(rest)/2:rest);if(n*(seg+4)-4<=s)break}
+  s=Math.max(110,Math.floor(s));fs.forEach(f=>{f.style.setProperty("--sg",seg+"px");f.style.width=cw+"px";f.style.height=s+"px"});setB(s);
+  while(s>110&&dz.scrollHeight>dz.clientHeight+1){s-=4;setB(s);fs.forEach(f=>f.style.height=s+"px")}}
+addEventListener("resize",()=>{if(DU&&!$("app").hidden)duFit()});
+$("dz").addEventListener("click",e=>{const D=DU;if(!D)return;
+  if(D.phase==="setup"){
+    if(e.target.closest("#dshf")){D.me=duPlace(D.z,D.fl)||D.me;duRender();duSave();return}
+    if(e.target.closest("#dclr")){D.me=Array(D.z*D.z).fill(0);D.tool="draw";duRender();duSave();return}
+    if(e.target.closest("#dtd")){D.tool="draw";duRender();return}
+    if(e.target.closest("#dte")){D.tool="erase";duRender();return}
+    if(e.target.closest("#dgo")){const n=duNeed();if(Object.values(n).some(v=>v>0))return toast("Erst alle Schiffe aufstellen");D.phase="play";t0=Date.now();D.msg="";duRender();duSave();tickT();return}
+    return}
+  const c=e.target.closest("#deb .dc");if(c)duShoot(+c.dataset.i)});
+function duSave(){const D=DU;if(!D||D.phase==="end")return;ls.set(SAVE_K,JSON.stringify({v:1,duel:1,md:"duel",sz:D.sz,z:D.z,D:Object.assign({},D,{t:D.phase==="play"?Date.now()-t0:0}),el:D.phase==="play"?Date.now()-t0:0}))}
+function duResume(o){DU=Object.assign({},o.D);delete DU.t;gameMd="duel";gameSz=DU.sz;g=null;won=false;VAR=[];gid++;clearTimeout(finT);clearTimeout(duT);t0=DU.phase==="play"?Date.now()-o.el:0;tEnd=0;
+  $("start").hidden=true;$("app").hidden=false;$("app").classList.add("duel");$("app").classList.remove("tet","ring");
+  if(DU.turn==="op"&&DU.phase==="play"){DU.focus="op";duT=setTimeout(duOp,1000)}else DU.focus="me";duRender();tickT()}
+function duMenu(){const st=a=>{try{const o=JSON.parse(ls.get("sv-duel-"+a))||{};return a+": "+(o.w||0)+" gewonnen, "+(o.l||0)+" verloren"}catch(e){return a}};
+  showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Gegner (gilt ab dem nächsten Duell)</div><div class="df">'+AIS.map(a=>'<button class="len'+(a===(cfg.ai||"Mittel")?" on":"")+'" data-ai="'+a+'">'+a+"</button>").join("")+"</div><p>"+AIS.map(st).join("<br>")+'</p><button class="main" id="nwd">Neues Duell</button>'+(DU&&DU.phase==="play"?'<button class="main ghost" id="dgv" style="margin-top:10px">Aufgeben</button>':""))}
 // ---- Variants ----
 // A variant saves the current board as a starting point. Everything entered afterwards is shown in the variant color.
 // Discard returns to the saved board, adopt keeps the moves. Up to three nested levels, each with its own color.
@@ -885,7 +1254,7 @@ function showM(h){$("mb").className="hbox";$("mb").innerHTML=h;$("mo").hidden=fa
 function closeM(){$("mo").hidden=true}
 // Highscores (stored locally in the browser): one independent list of 20 places per game size, ranked by time
 const HS_N=20;let hsRs=false,hsCur="mittel",hsMd="classic";
-const hsName=(m,z)=>"Bestenliste "+(m!=="classic"?MD[m].n+" ":"")+SZ[z].n;
+const hsName=(m,z)=>m==="daily"?"Bestenliste Tagesrätsel":"Bestenliste "+(m!=="classic"?MD[m].n+" ":"")+SZ[z].n;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function hsLoad(k){try{const a=JSON.parse(ls.get("sv-hs-"+k)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 // One-time migration of the former single list: all old entries move to the "Groß" list (the old default size).
@@ -893,7 +1262,7 @@ function hsLoad(k){try{const a=JSON.parse(ls.get("sv-hs-"+k)||"[]");return Array
 (function(){try{if(ls.get("sv-hs-m"))return;const o=JSON.parse(ls.get("sv-hs")||"[]");
   if(Array.isArray(o)&&o.length){const a=o.concat(hsLoad("gross")).filter(e=>e&&+e.t>0).sort((x,y)=>x.t-y.t).slice(0,HS_N);ls.set("sv-hs-gross",JSON.stringify(a))}
   ls.set("sv-hs-m","1")}catch(e){}})();
-function hsAdd(e,k){const a=hsLoad(k);let i=a.findIndex(x=>e.t<x.t);if(i<0)i=a.length;if(i>=HS_N)return 0;a.splice(i,0,e);a.length=Math.min(a.length,HS_N);ls.set("sv-hs-"+k,JSON.stringify(a));return i+1}
+function hsAdd(e,k){const a=hsLoad(k),du=/^duel/.test(k);let i=a.findIndex(x=>du?(e.s<x.s||(e.s===x.s&&e.t<x.t)):e.t<x.t);if(i<0)i=a.length;if(i>=HS_N)return 0;a.splice(i,0,e);a.length=Math.min(a.length,HS_N);ls.set("sv-hs-"+k,JSON.stringify(a));return i+1}
 function fm1(ms){const q=Math.floor(Math.max(0,+ms||0)/100),t=Math.floor(q/10);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")+"."+q%10}
 function fd(d){const x=new Date(+d);return isNaN(x)?"–":x.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})}
 // Compact fleet text: ship length, superscript = number of ships of that length (e.g. 6 5² 4² 3² 2)
@@ -901,14 +1270,15 @@ function fleetTxt(f){const c={};String(f||"").split(",").forEach(x=>{x=+x;if(x>0
 function hsTable(k,hl,sm){const a=hsLoad(k).slice(0,HS_N);
   if(!a.length)return'<div class="hse">Noch keine Einträge</div>';
   const mx=Math.max(...a.map(e=>fleetTxt(e.f).replace(/<[^>]*>/g,"").length)),fs=mx>16?10:mx>13?11:12;
-  return'<div class="hst'+(sm?" sm":"")+'"><table class="hs" style="font-size:'+fs+'px"><thead><tr><th>Platz</th><th>Schiffe</th><th>Feld</th><th>Zeit</th><th>Datum</th></tr></thead><tbody>'+a.map((e,i)=>'<tr class="'+(i===hl?"hl ":"")+(i<3?"tp":"")+'"><td>'+(i+1)+'</td><td>'+fleetTxt(e.f)+'</td>'+(typeof e.g==="string"&&e.g.length===e.z*e.z?'<td class="fz" data-i="'+i+'">'+e.z+'×'+e.z+'</td>':'<td>'+e.z+'×'+e.z+'</td>')+'<td>'+fm1(e.t)+'</td><td>'+fd(e.d)+'</td></tr>').join("")+'</tbody></table></div>'}
+  return'<div class="hst'+(sm?" sm":"")+'"><table class="hs" style="font-size:'+fs+'px"><thead><tr><th>Platz</th><th>Schiffe</th><th>Feld</th><th>'+(/^duel/.test(k)?"Schüsse":"Zeit")+'</th><th>Datum</th></tr></thead><tbody>'+a.map((e,i)=>'<tr class="'+(i===hl?"hl ":"")+(i<3?"tp":"")+'"><td>'+(i+1)+'</td><td>'+fleetTxt(e.f)+'</td>'+(typeof e.g==="string"&&e.g.length===e.z*e.z?'<td class="fz" data-i="'+i+'">'+e.z+'×'+e.z+'</td>':'<td>'+e.z+'×'+e.z+'</td>')+'<td>'+(/^duel/.test(k)?e.s:fm1(e.t))+'</td><td>'+fd(e.d)+'</td></tr>').join("")+'</tbody></table></div>'}
 function hsFoot(k,ask){if(!hsRs||!hsLoad(k).length)return"";
   if(!ask)return'<div class="hsf"><button class="hsx0" id="hsrst">Liste zurücksetzen</button></div>';
   return'<div class="hsf hsq"><p>Die Liste „'+hsName(hsMd,hsCur)+'“ wirklich komplett löschen? Das lässt sich nicht rückgängig machen. Die anderen Listen bleiben erhalten.</p><div class="hsb2"><button class="main ghost" id="hsno">Abbrechen</button><button class="main dng" id="hsyes">Ja, zurücksetzen</button></div></div>'}
 function openHs(z,rs,m){if(rs!==undefined)hsRs=!!rs;if(m&&MD[m])hsMd=m;hsCur=z;const k=hk(hsMd,z);
   $("hst").textContent="Bestenliste";
-  $("hsn").innerHTML='<div class="hsm">'+MDK.map(q=>'<button class="len'+(q===hsMd?" on":"")+'" data-hm="'+q+'">'+MD[q].n+"</button>").join("")+'</div><div class="hsz">'+SZK.map(q=>'<button class="len'+(q===z?" on":"")+'" data-n="'+q+'">'+SZ[q].n+"</button>").join("")+"</div>";
-  $("hsbody").innerHTML=hsTable(k,-1,false)+(hsLoad(k).length?'<div class="hint">Schiffe: Länge, hochgestellt die Anzahl (5² = zwei 5er)<br>Feldgröße antippen: Lösung ansehen</div>':'')+hsFoot(k,false);$("hs").hidden=false}
+  $("hsn").innerHTML='<div class="hsm">'+MDK.map(q=>'<button class="len'+(q===hsMd?" on":"")+'" data-hm="'+q+'">'+MD[q].n+"</button>").join("")+'</div><div class="hsz"'+(hsMd==="daily"?" hidden":"")+'>'+SZK.map(q=>'<button class="len'+(q===z?" on":"")+'" data-n="'+q+'">'+SZ[q].n+"</button>").join("")+"</div>";
+  $("hsbody").innerHTML=hsTable(k,-1,false)+(hsLoad(k).length?'<div class="hint">Schiffe: Länge, hochgestellt die Anzahl (5² = zwei 5er)<br>'+(hsMd==="duel"?"Sortiert nach Schüssen, dann Zeit":"Feldgröße antippen: Lösung ansehen")+'</div>':'')+hsFoot(k,false);$("hs").hidden=false;
+  const on=$("hsn").querySelector(".hsm .on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"})}
 $("hsn").onclick=e=>{const b=e.target.closest("[data-n],[data-hm]");if(!b)return;if(b.dataset.hm)openHs(hsCur,undefined,b.dataset.hm);else openHs(b.dataset.n)};
 // Show the solved board of a highscore entry in small
 function showSol(i){const e=hsLoad(hk(hsMd,hsCur))[i];if(!e||typeof e.g!=="string")return;const z=e.z;let h="";const sh=k=>{const t=+e.g[k];return t>=2&&t<9};
@@ -916,7 +1286,7 @@ function showSol(i){const e=hsLoad(hk(hsMd,hsCur))[i];if(!e||typeof e.g!=="strin
   $("spb").innerHTML='<div class="spt">Lösung · '+z+'×'+z+' · '+fm1(e.t)+'</div><div class="mg" style="grid-template-columns:repeat('+z+',1fr);--cs:calc((min(320px,76vw) - '+(z+1)+'px)/'+z+')">'+h+'</div><div class="hint">Antippen zum Schließen</div>';$("sp").hidden=false}
 $("sp").onclick=()=>{$("sp").hidden=true};
 document.addEventListener("click",e=>{const c=e.target.closest&&e.target.closest("td.fz");if(c)showSol(+c.dataset.i)});
-$("hsb").onclick=()=>openHs(gameSz,false,gameMd);
+$("hsb").onclick=()=>openHs(gameSz,false,gameDaily?"daily":gameMd);
 $("hs0").onclick=()=>openHs(cfg.sz,true,cfg.md);
 $("hsbody").onclick=e=>{const id=e.target.id;
   if(id==="hsrst")$("hsbody").querySelector(".hsf").outerHTML=hsFoot(hk(hsMd,hsCur),true);
@@ -940,20 +1310,73 @@ function fireworks(done){
 
 function menu(){const st=d=>{const n=ls.get("sv-n-"+d)||0,b=+ls.get("sv-b-"+d);return VG[d]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
   showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Vorgaben (gelten ab dem nächsten Rätsel)</div><div class="df">'+VO.map(d=>'<button class="len'+(d===cfg.diff?" on":"")+'" data-d="'+d+'">'+vl(d)+"</button>").join("")+"</div><p>"+VO.map(st).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main" id="cf" style="background:var(--tile);color:var(--tx);border:1px solid var(--line)">Flotte und Feld ändern</button>')}
-$("mn").onclick=menu;$("bk").onclick=showStart;
-$("hp").onclick=()=>showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div><p>Finde die versteckte Flotte. Spielgröße (Klein, Mittel, Groß, Mega), Anzahl und Größe der Schiffe sowie die Feldgröße (5×5 bis 14×14, automatisch oder von Hand) stellst du vor dem Start ein. Jede Spielgröße hat ihre eigene Bestenliste. Das Rätsel wird so gebaut, dass es genau eine Lösung gibt. Gelingt das nicht, weist die App darauf hin.</p><p>Die Zahlen am Rand zeigen, wie viele Schiffsteile in der Zeile oder Spalte liegen. Sie werden grün, wenn die Zahl stimmt, und rot, wenn es zu viele sind.</p><p>Schiffe berühren sich nie, auch nicht diagonal. Einige Teile sind vorgegeben, von jedem Schiff aber nie alle. Wie viele, bestimmst du mit „Vorgaben“: Minimal (nur so viele, wie für ein eindeutiges Rätsel nötig sind), Mittel (etwa 15 % der Schiffsfelder) oder Viel (etwa 30 %).</p><p>Wähle unten das Stück: Wasser, „Schiff“ (ein Schiffsteil, dessen Form du noch nicht festlegst, als Quadrat mit Rahmen), „1er“ (Kreis), Mittelstück (Quadrat) oder ein Endstück. Beim Endstück zeigt die runde Seite nach außen, die gerade Seite dorthin, wo das Schiff weitergeht. Zu Beginn ist Wasser gewählt. Der erste Tipp auf ein Feld setzt genau das gewählte Stück, mit Wischen füllst du mehrere Felder. Jeder weitere Tipp auf dasselbe Feld wechselt zum nächsten Stück in der Reihenfolge der Leiste nach rechts: Wasser, Schiff, Mitte, Ende (oben, rechts, unten, links), Löschen und danach wieder Wasser. Zeigt ein Feld schon das gewählte Stück, geht der Tipp direkt zum nächsten. Der Kreis „1er“ ist das Einzelschiff. Er steht in der Leiste rechts neben „Schiff“ und ist ausgegraut, wenn die Flotte keine 1er-Schiffe enthält. Dann kommt er auch beim Durchschalten nicht vor. Mit dem Löschen-Werkzeug kannst du über mehrere Felder wischen und sie leeren.</p><p>„Prüfen“ meldet ein „Schiff“-Teil nicht als Fehler, wenn dort wirklich ein Schiff liegt. Gelöst ist das Rätsel aber erst, wenn jedes Schiffsteil seine endgültige Form hat.</p><p>Unter dem Raster färbt sich ein Schiff gold, sobald es mit den passenden Stücken komplett eingetragen ist.</p><p>Ein Tipp kostet 30 Sekunden auf der Uhr.</p><p><b>Spielarten</b> wählst du auf der Startseite, jede hat eigene Bestenlisten. <b>Riffe:</b> Felsen stehen von Anfang an fest. Auf ihnen liegt nie ein Schiff, Schiffe dürfen aber direkt an sie grenzen. <b>Tetris-Schiffe:</b> Ab drei Feldern sind die Schiffe abgeknickt, so wie unter dem Raster gezeigt, gedreht oder gespiegelt. Gesetzt wird mit denselben Teilen: Ein Feld ohne Nachbarn ist ein 1er, eines mit genau einem Nachbarn ein Ende, und jedes Feld mit zwei oder mehr Nachbarn das quadratische Mittelstück, auch dort, wo das Schiff abbiegt. Auch hier berühren sich Schiffe nie, nicht einmal diagonal.</p><p>„Variante“ speichert den aktuellen Stand, damit du eine Annahme ausprobieren kannst. Alles, was du danach einträgst, erscheint farbig, und das Raster bekommt einen farbigen Rahmen. Ein Tipp auf „Ebene 1“ bietet an: Verwerfen (zurück zum gespeicherten Stand), Übernehmen (die Felder werden normal) oder eine weitere Variante von dort aus. Es gibt bis zu drei Ebenen, jede mit eigener Farbe (violett, blau, rosa). „Zurück“ geht innerhalb einer Variante nur bis zu ihrem Start. Löst du das Rätsel in einer Variante, zählt es als gelöst.</p>');
+$("mn").onclick=()=>DU?duMenu():menu();$("bk").onclick=showStart;
+// ---- Anleitung: game types first (each with its small example), then rules, pieces and tools with icons ----
+const HV={classic:["Alle Schiffe sind gerade, waagerecht oder senkrecht.","Die Zahlen am Rand zählen die Schiffsfelder jeder Zeile und Spalte."],
+  riff:["Felsen stehen von Anfang an fest und lassen sich nicht ändern.","Auf einem Felsen liegt nie ein Schiff, direkt daneben aber schon.","Felsen zählen nicht zu den Zahlen am Rand."],
+  tetris:["Ab drei Feldern knicken die Schiffe ab, gedreht oder gespiegelt.","Welche Formen es gibt, zeigt die Legende unter dem Raster.","Ein Feld mit zwei oder mehr Nachbarn ist ein Mittelstück, auch am Knick."],
+  hidden:["Einige Zahlen am Rand zeigen nur „?“ und verraten nichts.","Dafür gibt es mehr vorgegebene Teile im Feld."],
+  sonar:["Ein Feld mit Zahl im Kreis ist Wasser.","Die Zahl sagt, wie viele Schiffsfelder in den acht Nachbarfeldern liegen, auch diagonal."],
+  ring:["Alle Ränder hängen zusammen: Ein Schiff darf über den Rand laufen und kommt gegenüber wieder herein.","Der Streifen ums Brett zeigt die Gegenseite, auch dort kannst du setzen.","Auch über den Rand hinweg berühren sich Schiffe nie."],
+  daily:["Jeden Tag ein neues Rätsel in Größe Mittel, die Spielart wechselt täglich.","Es zählt die erste Lösung des Tages.","Jeder Tag in Folge verlängert deine Serie."],
+  duel:["Du spielst gegen den Computer, jeder hat dieselbe Flotte.","Deine Flotte zeichnest du selbst: Mit dem Finger in einer Linie über die Felder wischen setzt ein Schiff, Antippen entfernt es.","Unter dem Feld steht, welche Schiffe noch fehlen. „Zufällig“ stellt alles auf einmal auf, „Leeren“ räumt das Feld."]};
+const HI={classic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="20" height="6" rx="3" fill="#cdbf9c"/></svg>',
+  riff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 16.8L5.6 9.6L10.9 5.2L17.3 7.4L20.8 13.6L17.6 19.2L7.4 19.9Z" fill="#4a463e" stroke="#7d7769" stroke-width="1.1"/></svg>',
+  tetris:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="#cdbf9c"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="#cdbf9c"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="#cdbf9c"/></svg>',
+  hidden:'<b class="num" style="color:#c9a04a">?</b>',sonar:'<b class="son">3</b>',
+  ring:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>',
+  daily:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" fill="#efe8d6"/><rect x="3" y="4" width="18" height="6" rx="3" fill="#c9b17a"/><rect x="3" y="7" width="18" height="3" fill="#c9b17a"/></svg>',
+  duel:'<svg viewBox="0 0 24 24" fill="none" stroke="#e06a5c" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>'};
+function helpH(){const cur=DU?"duel":gameDaily?"daily":gameMd,ic=sel=>{const e=document.querySelector(sel+" b");return e?e.innerHTML:""};
+  const row=(i,t)=>'<div class="hi"><span class="ic">'+i+"</span><p>"+t+"</p></div>";
+  const pc=(st,l)=>'<span><i class="pc"'+(st?' style="'+st+'"':"")+"></i>"+l+"</span>";
+  // The selected game type on top: large example and its rules
+  const hero=k=>'<div class="hero">'+exSVG(k)+'<div><small>Spielart</small><b>'+MD[k].n+"</b><span>"+MD[k].d+"</span></div></div>"+HV[k].map(t=>row(HI[k],t)).join("");
+  let h='<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div>'+hero(cur);
+  if(cur==="daily")h+='<div class="hsub">Heute: '+MD[gameMd].n+"</div>"+(gameMd==="classic"?"":HV[gameMd].map(t=>row(HI[gameMd],t)).join(""));
+  if(cur==="duel")return h+'<div class="hsec">So geht’s</div>'+
+    row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.5-1.7L9 16"/></svg>',"Oben das Feld des Gegners, unten deine Flotte, beide gleich groß. Wer dran ist, dessen Feld ist hell und umrandet. Tippe aufs Gegnerfeld, um zu schießen.")+
+    row('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#ff9a8a" stroke-width="3" stroke-linecap="round"/></svg>',"Treffer: Du darfst nochmal schießen. Das gilt auch für den Computer.")+
+    row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="3" fill="#c0645c"/><circle cx="3" cy="4" r="1.3" fill="#6b7c8f"/><circle cx="12" cy="4" r="1.3" fill="#6b7c8f"/><circle cx="21" cy="4" r="1.3" fill="#6b7c8f"/><circle cx="3" cy="20" r="1.3" fill="#6b7c8f"/><circle cx="12" cy="20" r="1.3" fill="#6b7c8f"/><circle cx="21" cy="20" r="1.3" fill="#6b7c8f"/></svg>',"Versenkt: Das Schiff wird aufgedeckt, die Felder drumherum werden als Wasser markiert, weil sich Schiffe nie berühren.")+
+    row('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="#6b7c8f"/></svg>',"Wasser: Der Computer ist dran. Wer zuerst alle gegnerischen Schiffe versenkt, gewinnt.")+
+    '<div class="hsec">Gegner</div><div class="hlv"><div><b>Leicht</b><span>schießt meist zufällig</span></div><div><b>Mittel</b><span>sucht im Schachbrettmuster und verfolgt Treffer</span></div><div><b>Schwer</b><span>rechnet aus, wo die restlichen Schiffe am wahrscheinlichsten liegen</span></div></div>'+
+    '<div class="hsec">Bestenliste</div>'+row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',"Bei einem Sieg zählen die wenigsten Schüsse, danach die Zeit. Ein laufendes Duell setzt du auf der Startseite fort.")+
+    '<button class="main" id="hpok" style="margin-top:14px">Los geht’s</button>';
+  return h+
+  '<div class="hsec">So geht’s</div>'+
+  row('<b class="num">3</b>',"Die Zahlen am Rand zeigen, wie viele Schiffsfelder in der Zeile oder Spalte liegen. <span class=\"gn\">Grün</span>: stimmt, <span class=\"rd\">rot</span>: zu viele.")+
+  row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="#cdbf9c"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#cdbf9c"/><path d="M15 4l5 5M20 4l-5 5" stroke="#e06a5c" stroke-width="2" stroke-linecap="round"/></svg>',"Schiffe berühren sich nie, auch nicht diagonal.")+
+  row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="20" height="6" rx="3" fill="#efe8d6"/></svg>',"Hellere Teile sind vorgegeben, von keinem Schiff alle. Jedes Rätsel hat genau eine Lösung.")+
+  row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="5" rx="2.5" fill="#c9b17a"/><rect x="2" y="14" width="9" height="5" rx="2.5" fill="#4b4c51"/><rect x="13" y="14" width="9" height="5" rx="2.5" fill="#4b4c51"/></svg>',"Unter dem Raster steht die Flotte. Ein Schiff wird golden, sobald es komplett eingetragen ist.")+
+  '<div class="hsec">Teile setzen</div><div class="hpcs">'+'<span><i class="wv">'+ic('#pal [data-t="1"]')+"</i>Wasser</span>"+pc("background:transparent;border:2px solid #cdbf9c;border-radius:6px;box-sizing:border-box","Schiff")+pc("border-radius:50%","1er")+pc("","Mitte")+pc("border-radius:50% 50% 0 0","Ende")+pc("border-radius:0 50% 50% 0","Ende")+pc("border-radius:0 0 50% 50%","Ende")+pc("border-radius:50% 0 0 50%","Ende")+"</div>"+
+  row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.5-1.7L9 16"/></svg>',"Stück unten wählen, dann Feld antippen oder über mehrere Felder wischen. Nochmal tippen schaltet zum nächsten Stück.")+
+  row('<i class="pc" style="border-radius:0 50% 50% 0;width:18px;height:18px"></i>',"Beim Ende zeigt die runde Seite nach außen, die gerade dorthin, wo das Schiff weitergeht.")+
+  row('<i class="pc" style="background:transparent;border:2px solid #cdbf9c;border-radius:5px;box-sizing:border-box;width:18px;height:18px"></i>',"„Schiff“ setzt ein Schiffsteil, dessen Form noch offen ist. Gelöst ist das Rätsel erst, wenn jedes Teil seine Form hat.")+
+  '<div class="hsec">Werkzeuge</div>'+
+  row(ic("#un"),"<b>Zurück</b> nimmt den letzten Schritt zurück.")+
+  row(ic("#hi"),"<b>Tipp</b> setzt ein richtiges Feld und kostet 30 Sekunden.")+
+  row(ic("#va"),"<b>Variante</b> merkt sich den Stand, damit du eine Annahme farbig ausprobieren kannst. Danach verwerfen oder übernehmen, bis zu drei Ebenen.")+
+  row(ic("#ck"),"<b>Prüfen</b> markiert falsche Felder rot.")+
+  '<div class="hsec">Startseite</div>'+
+  row('<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="7" width="20" height="4.4" rx="2.2" fill="#cdbf9c"/><rect x="5" y="13" width="14" height="4.4" rx="2.2" fill="#cdbf9c"/><rect x="5" y="19" width="8" height="4.4" rx="2.2" fill="#cdbf9c"/></svg>',"Spielgröße, Flotte und Feld (5×5 bis 14×14) wählst du vor dem Start. <b>Vorgaben</b>: Minimal (nur so viele wie nötig), Mittel (15 %) oder Viel (30 %).")+
+  row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',"Jede Spielart und Größe hat eine eigene Bestenliste. Ein laufendes Spiel setzt du mit „Spiel fortsetzen“ fort, die Uhr pausiert solange.")+
+  '<button class="main" id="hpok" style="margin-top:14px">Los geht’s</button>'}
+$("hp").onclick=()=>showM(helpH());
 $("mo").onclick=e=>{const t=e.target;
-  if(t.id==="mo"||t.closest(".hx"))closeM();
+  if(t.id==="mo"||t.closest(".hx")||t.id==="hpok")closeM();
   else if(t.dataset.d){cfg.diff=t.dataset.d;saveCfg();menu()}
   else if(t.closest("#vdis"))vDiscard();
   else if(t.closest("#vadp"))vAdopt();
   else if(t.closest("#vnew"))vOpen();
   else if(t.id==="nw")newGame()
+  else if(t.id==="nwd"){closeM();cfg.md="duel";saveCfg();duStart()}
+  else if(t.id==="dgv"){closeM();duEnd(false)}
+  else if(t.dataset.ai){cfg.ai=t.dataset.ai;saveCfg();duMenu()}
   else if(t.id==="cf")showStart()};
 // Clock: tap toggles between the running time and a clock symbol (the timer keeps running)
 let clkHide=ls.get("sv-clk")==="1";
 const CLK_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
-function tickT(){const c=$("tm");if(clkHide){if(c.dataset.ic!=="1"){c.innerHTML=CLK_SVG;c.dataset.ic="1"}return}c.dataset.ic="";c.textContent=fmt((tEnd||Date.now())-t0)}
+function tickT(){const c=$("tm");if(!t0&&!clkHide){c.dataset.ic="";c.textContent="00:00";return}if(clkHide){if(c.dataset.ic!=="1"){c.innerHTML=CLK_SVG;c.dataset.ic="1"}return}c.dataset.ic="";c.textContent=fmt((tEnd||Date.now())-t0)}
 $("tm").onclick=()=>{clkHide=!clkHide;ls.set("sv-clk",clkHide?"1":"0");$("tm").dataset.ic="";tickT()};
 setInterval(()=>{if(t0&&!$("app").hidden)tickT()},500);
 addEventListener("resize",()=>{if(!$("app").hidden)render()});
