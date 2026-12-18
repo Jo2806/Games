@@ -173,6 +173,36 @@ function generateV(mode,w,h,level,maxAttempts){
       if(!done)break}}
   throw new Error("Kein eindeutiges Rätsel gefunden ("+mode+", "+w+"×"+h+", "+level+")")}
 
+// ---------------------------------------------------------------- Schwierigkeit „Schwer“
+// Maß: Wie oft bleibt man nach den einfachen Regeln (Stufe 2) stecken und muss vorausdenken (Runden), und wie viele
+// Vorausdenk-Schlüsse gibt es dann jeweils zur Auswahl (Breite, wenige = schwer zu finden). Siehe HashiCore.hardRounds.
+function hardV(p){const m=buildV(p),c=ctxV(p,m);m.need=p.islands.map(q=>q[2]);
+  const s3=solveV(p,m,3);if(!s3.ok||!s3.solved)return null;
+  const s2=solveV(p,m,2);if(!s2.ok||s2.solved)return null;
+  const r=HashiCore.hardRounds(m,s2.lo,s2.hi,(l,h)=>propV(m,l,h,2,c));if(!r.ok||!r.rounds)return null;
+  return{rounds:r.rounds,width:r.width,score:r.rounds-.05*Math.min(r.width,16)}}
+// Kleine Änderungen an der geplanten Lösung ausprobieren und behalten, wenn das Rätsel eindeutig bleibt und nicht
+// leichter wird. Brücken, die die Spielart ausmachen (über den Rand, schräg, kreuzend), werden nicht entfernt.
+function climbV(p,cur,until){const m=buildV(p),sv=p.sv.slice(),mx=m.mx,mode=p.mode||"classic",col=p.col||[];
+  const feat=e=>mode==="ring"?m.wr[e]:mode==="diag"?m.dir[e][0]&&m.dir[e][1]:mode==="kreuz"?m.xo[e].some(f=>sv[f]>0):false;
+  const okNet=()=>{const c=compsOf(m.n,m,sv,-1),rt=[-1,-1];for(let i=0;i<m.n;i++){const k=col[i]|0;if(rt[k]<0)rt[k]=c[i];else if(rt[k]!==c[i])return false}
+    if(mode==="baum"){let u=0;for(let e=0;e<m.E;e++)if(sv[e])u++;if(u!==m.n-1)return false}return true};
+  while(Date.now()<until){const e=Math.floor(Math.random()*m.E),o=sv[e];if(o&&feat(e))continue;
+    const vals=[];for(let v=0;v<=mx;v++)if(v!==o)vals.push(v);const v=vals[Math.floor(Math.random()*vals.length)];
+    if(v>0&&m.cross[e].some(f=>sv[f]>0))continue;
+    sv[e]=v;if(!okNet()){sv[e]=o;continue}
+    recount(p,m,sv);if(p.islands.some(q=>!q[2])){sv[e]=o;recount(p,m,sv);continue}
+    const s=hardV(p);if(s&&s.score>=cur.score){cur=s;continue}
+    sv[e]=o;recount(p,m,sv)}
+  p.sv=Array.from(sv);return cur}
+// „Schwer“: innerhalb der Zeit mehrere Rätsel erzeugen, jedes etwas verschärfen und das schwerste nehmen.
+function pickHard(make,ms){const t0=Date.now(),end=t0+(ms||1300);let best=null,bs=null;
+  do{let p;try{p=make()}catch(e){continue}const s=hardV(p);if(!s)continue;
+    const s2=climbV(p,s,Math.min(end,Date.now()+Math.max(150,(end-t0)/4)));
+    if(!bs||s2.score>bs.score){best=p;bs=s2}
+    if(bs.rounds>=3&&bs.width<=6)break}while(Date.now()<end);
+  if(best)best.hard=bs;return best}
+
 // Kleine handgebaute Beispiele für Startseite und Auswahlliste
 const EXV={
   classic:null,
@@ -197,4 +227,4 @@ function solvedV(p,m,st,deg){const hid=new Set(p.hid||[]);
   for(let i=0;i<m.n;i++){const k=col[i]|0;if(!roots.has(k))roots.set(k,c[i]);else if(roots.get(k)!==c[i])return false}
   if(p.mode==="baum"){let u=0;for(let e=0;e<m.E;e++)if(st[e])u++;if(u!==m.n-1)return false}
   return true}
-if(typeof module!=="undefined"&&module.exports)module.exports={MD,MDK,buildV,svOf,solveV,generateV,solvedV,exP,compsOf,ctxV,initV,propV};
+if(typeof module!=="undefined"&&module.exports)module.exports={hardV,climbV,pickHard,MD,MDK,buildV,svOf,solveV,generateV,solvedV,exP,compsOf,ctxV,initV,propV};

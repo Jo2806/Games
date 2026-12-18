@@ -370,6 +370,29 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     return true;
   }
 
+  // Runden-Maß für die Schwierigkeit: Wie oft bleibt man mit den einfachen Regeln stecken und muss
+  // vorausdenken? Je Runde werden alle Vorausdenk-Schlüsse gesammelt, die im aktuellen Stand möglich sind
+  // (breite = wie viele es gab, wenige = schwer zu finden), danach wird normal weitergeschlossen.
+  function hardRounds(m, lo, hi, prop) {
+    let rounds = 0, width = 0;
+    for (;;) {
+      const D = [];
+      for (let e = 0; e < m.E; e++) {
+        if (lo[e] === hi[e]) continue;
+        for (const v of [lo[e], hi[e]]) {
+          const l2 = lo.slice(), h2 = hi.slice();
+          l2[e] = h2[e] = v;
+          if (!prop(l2, h2)) D.push([e, v === lo[e]]);
+        }
+      }
+      if (!D.length) break;
+      for (const [e, low] of D) { if (low) lo[e]++; else hi[e]--; }
+      if (!prop(lo, hi)) return { ok: false, rounds, width };
+      rounds++; width += D.length;
+    }
+    return { ok: true, rounds, width: rounds ? width / rounds : 0 };
+  }
+
   function initDomains(m) {
     const lo = new Int8Array(m.E), hi = new Int8Array(m.E);
     for (let e = 0; e < m.E; e++) hi[e] = Math.min(2, m.need[m.ea[e]], m.need[m.eb[e]]);
@@ -488,7 +511,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
   // Erzeugt ein eindeutiges Rätsel. Mehrdeutige Stellen werden repariert, indem die
   // geplante Lösung an einer unentschiedenen Brücke geändert wird.
-  function generate(w, h, level, seed, maxAttempts = 400) {
+  // opts.minRounds: für „schwer“ mindestens so viele Vorausdenk-Runden (siehe hardRounds), opts.maxWidth: höchstens
+  // so viele gleichzeitig mögliche Vorausdenk-Schlüsse je Runde im Schnitt. Ohne opts unverändert (PDF-Generator).
+  function generate(w, h, level, seed, maxAttempts = 400, opts) {
     const cfg = LEVELS[level];
     const rng = mulberry32(seed);
     const target = Math.max(4, Math.floor(w * h * DENSITY));
@@ -530,11 +555,16 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
             const low = logicSolve(m, cfg.tier - 1);
             let open = 0; for (let e = 0; e < m.E; e++) if (low.lo[e] !== low.hi[e]) open++;
             if (low.solved || open < cfg.open * m.E) break;
+            if (cfg.tier === 3 && opts && opts.minRounds) {
+              const hr = hardRounds(m, low.lo, low.hi, (l, h) => propagate(m, l, h));
+              if (!hr.ok || hr.rounds < opts.minRounds || (opts.maxWidth && hr.width > opts.maxWidth)) break;
+              res.rounds = hr.rounds; res.width = hr.width;
+            }
           }
           const islands = P.map((p, i) => [p[0], p[1], need[i]]);
           const solution = [];
           for (let e = 0; e < m.E; e++) if (sol[e] > 0) solution.push([m.ea[e], m.eb[e], sol[e]]);
-          return { w, h, level, islands, solution, steps: res.steps, attempts: attempt + 1 };
+          return { w, h, level, islands, solution, steps: res.steps, rounds: res.rounds, width: res.width, attempts: attempt + 1 };
         }
         // Reparatur an einer unentschiedenen Brücke
         const und = [];
@@ -566,14 +596,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     return true;
   }
 
-  const api = { generateLayout, generate, buildModel, countSolutions, logicSolve, checkSolution, mulberry32, LEVELS };
+  const api = { hardRounds, propagate, generateLayout, generate, buildModel, countSolutions, logicSolve, checkSolution, mulberry32, LEVELS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HashiCore = api;
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
 <script>
-const APP_VER="2026-12-18.4";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-18.5";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -772,6 +802,36 @@ function generateV(mode,w,h,level,maxAttempts){
       if(!done)break}}
   throw new Error("Kein eindeutiges Rätsel gefunden ("+mode+", "+w+"×"+h+", "+level+")")}
 
+// ---------------------------------------------------------------- Schwierigkeit „Schwer“
+// Maß: Wie oft bleibt man nach den einfachen Regeln (Stufe 2) stecken und muss vorausdenken (Runden), und wie viele
+// Vorausdenk-Schlüsse gibt es dann jeweils zur Auswahl (Breite, wenige = schwer zu finden). Siehe HashiCore.hardRounds.
+function hardV(p){const m=buildV(p),c=ctxV(p,m);m.need=p.islands.map(q=>q[2]);
+  const s3=solveV(p,m,3);if(!s3.ok||!s3.solved)return null;
+  const s2=solveV(p,m,2);if(!s2.ok||s2.solved)return null;
+  const r=HashiCore.hardRounds(m,s2.lo,s2.hi,(l,h)=>propV(m,l,h,2,c));if(!r.ok||!r.rounds)return null;
+  return{rounds:r.rounds,width:r.width,score:r.rounds-.05*Math.min(r.width,16)}}
+// Kleine Änderungen an der geplanten Lösung ausprobieren und behalten, wenn das Rätsel eindeutig bleibt und nicht
+// leichter wird. Brücken, die die Spielart ausmachen (über den Rand, schräg, kreuzend), werden nicht entfernt.
+function climbV(p,cur,until){const m=buildV(p),sv=p.sv.slice(),mx=m.mx,mode=p.mode||"classic",col=p.col||[];
+  const feat=e=>mode==="ring"?m.wr[e]:mode==="diag"?m.dir[e][0]&&m.dir[e][1]:mode==="kreuz"?m.xo[e].some(f=>sv[f]>0):false;
+  const okNet=()=>{const c=compsOf(m.n,m,sv,-1),rt=[-1,-1];for(let i=0;i<m.n;i++){const k=col[i]|0;if(rt[k]<0)rt[k]=c[i];else if(rt[k]!==c[i])return false}
+    if(mode==="baum"){let u=0;for(let e=0;e<m.E;e++)if(sv[e])u++;if(u!==m.n-1)return false}return true};
+  while(Date.now()<until){const e=Math.floor(Math.random()*m.E),o=sv[e];if(o&&feat(e))continue;
+    const vals=[];for(let v=0;v<=mx;v++)if(v!==o)vals.push(v);const v=vals[Math.floor(Math.random()*vals.length)];
+    if(v>0&&m.cross[e].some(f=>sv[f]>0))continue;
+    sv[e]=v;if(!okNet()){sv[e]=o;continue}
+    recount(p,m,sv);if(p.islands.some(q=>!q[2])){sv[e]=o;recount(p,m,sv);continue}
+    const s=hardV(p);if(s&&s.score>=cur.score){cur=s;continue}
+    sv[e]=o;recount(p,m,sv)}
+  p.sv=Array.from(sv);return cur}
+// „Schwer“: innerhalb der Zeit mehrere Rätsel erzeugen, jedes etwas verschärfen und das schwerste nehmen.
+function pickHard(make,ms){const t0=Date.now(),end=t0+(ms||1300);let best=null,bs=null;
+  do{let p;try{p=make()}catch(e){continue}const s=hardV(p);if(!s)continue;
+    const s2=climbV(p,s,Math.min(end,Date.now()+Math.max(150,(end-t0)/4)));
+    if(!bs||s2.score>bs.score){best=p;bs=s2}
+    if(bs.rounds>=3&&bs.width<=6)break}while(Date.now()<end);
+  if(best)best.hard=bs;return best}
+
 // Kleine handgebaute Beispiele für Startseite und Auswahlliste
 const EXV={
   classic:null,
@@ -796,7 +856,7 @@ function solvedV(p,m,st,deg){const hid=new Set(p.hid||[]);
   for(let i=0;i<m.n;i++){const k=col[i]|0;if(!roots.has(k))roots.set(k,c[i]);else if(roots.get(k)!==c[i])return false}
   if(p.mode==="baum"){let u=0;for(let e=0;e<m.E;e++)if(st[e])u++;if(u!==m.n-1)return false}
   return true}
-if(typeof module!=="undefined"&&module.exports)module.exports={MD,MDK,buildV,svOf,solveV,generateV,solvedV,exP,compsOf,ctxV,initV,propV};
+if(typeof module!=="undefined"&&module.exports)module.exports={hardV,climbV,pickHard,MD,MDK,buildV,svOf,solveV,generateV,solvedV,exP,compsOf,ctxV,initV,propV};
 
 let cfg={md:"classic",sz:"mittel",lv:"mittel"};try{const c=JSON.parse(ls.get("hb-cfg"));if(c&&SZ[c.sz]&&LV[c.lv])cfg=Object.assign(cfg,c)}catch(e){}if(!MD[cfg.md])cfg.md="classic";
 const saveCfg=()=>ls.set("hb-cfg",JSON.stringify(cfg));
@@ -884,10 +944,13 @@ showDemo();
 let P,M,SOL,st,hist=[],errs=new Set(),blk=new Set(),hin=new Set(),gSz="mittel",gLv="mittel",gMd="classic",t0=0,tEnd=0,won=false,finT=0,gid=0,hints=0,NB,POS;
 const fmt=ms=>{const t=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
-function newGame(){closeM();toast("Rätsel wird erzeugt …");setTimeout(()=>{
+function newGame(){closeM();toast(cfg.lv==="schwer"?"Schweres Rätsel wird gesucht …":"Rätsel wird erzeugt …");setTimeout(()=>{
   const s=SZ[cfg.sz];let p=null;
   // Klassisch aus dem gemeinsamen Generator, die anderen Spielarten aus generateV (beide nur eindeutige Rätsel)
-  for(let k=0;k<6&&!p;k++){try{p=cfg.md==="classic"?fromCore(HashiCore.generate(s.w,s.h,cfg.lv,(Math.random()*4294967296)>>>0)):generateV(cfg.md,s.w,s.h,cfg.lv)}catch(e){}}
+  const make=()=>cfg.md==="classic"?fromCore(HashiCore.generate(s.w,s.h,cfg.lv,(Math.random()*4294967296)>>>0)):generateV(cfg.md,s.w,s.h,cfg.lv);
+  // Schwer: in gut einer Sekunde mehrere Kandidaten verschärfen und den schwersten nehmen (mehrmals vorausdenken)
+  if(cfg.lv==="schwer")try{p=pickHard(make,1300)}catch(e){}
+  for(let k=0;k<6&&!p;k++){try{p=make()}catch(e){}}
   if(!p){toast("Kein Rätsel gefunden, bitte nochmal versuchen");return}
   setup(p,cfg.sz,cfg.lv,null,0,0);toast("Rätsel bereit")},40)}
 function setup(p,sz,lv,state,el,hn){
@@ -1003,7 +1066,7 @@ function help(){const m=MD[gMd]&&gMd!=="classic"?gMd:"";
   '<h3 class="sc">Schwierigkeit</h3>'+
   hRow(dia("leicht",20),"<b>Leicht:</b> Du kommst mit Abzählen ans Ziel.")+
   hRow(dia("mittel",20),"<b>Mittel:</b> Zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird.")+
-  hRow(dia("schwer",20),"<b>Schwer:</b> Zusätzlich einen Schritt vorausdenken.")+
+  hRow(dia("schwer",20),"<b>Schwer:</b> Du bleibst mehrmals stecken und musst jeweils einen Schritt vorausdenken.")+
   '<p style="margin-top:16px">Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt, in jeder Spielart. Weitere Spielarten wählst du auf der Startseite.</p><button class="main" id="hpok">Los geht’s</button>');
   $("mb").classList.add("hlp");$("mb").scrollTop=0}
 $("hp").onclick=help;

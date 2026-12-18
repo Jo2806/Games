@@ -328,10 +328,13 @@ showDemo();
 let P,M,SOL,st,hist=[],errs=new Set(),blk=new Set(),hin=new Set(),gSz="mittel",gLv="mittel",gMd="classic",t0=0,tEnd=0,won=false,finT=0,gid=0,hints=0,NB,POS;
 const fmt=ms=>{const t=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
-function newGame(){closeM();toast("Rätsel wird erzeugt …");setTimeout(()=>{
+function newGame(){closeM();toast(cfg.lv==="schwer"?"Schweres Rätsel wird gesucht …":"Rätsel wird erzeugt …");setTimeout(()=>{
   const s=SZ[cfg.sz];let p=null;
   // Klassisch aus dem gemeinsamen Generator, die anderen Spielarten aus generateV (beide nur eindeutige Rätsel)
-  for(let k=0;k<6&&!p;k++){try{p=cfg.md==="classic"?fromCore(HashiCore.generate(s.w,s.h,cfg.lv,(Math.random()*4294967296)>>>0)):generateV(cfg.md,s.w,s.h,cfg.lv)}catch(e){}}
+  const make=()=>cfg.md==="classic"?fromCore(HashiCore.generate(s.w,s.h,cfg.lv,(Math.random()*4294967296)>>>0)):generateV(cfg.md,s.w,s.h,cfg.lv);
+  // Schwer: in gut einer Sekunde mehrere Kandidaten verschärfen und den schwersten nehmen (mehrmals vorausdenken)
+  if(cfg.lv==="schwer")try{p=pickHard(make,1300)}catch(e){}
+  for(let k=0;k<6&&!p;k++){try{p=make()}catch(e){}}
   if(!p){toast("Kein Rätsel gefunden, bitte nochmal versuchen");return}
   setup(p,cfg.sz,cfg.lv,null,0,0);toast("Rätsel bereit")},40)}
 function setup(p,sz,lv,state,el,hn){
@@ -447,7 +450,7 @@ function help(){const m=MD[gMd]&&gMd!=="classic"?gMd:"";
   '<h3 class="sc">Schwierigkeit</h3>'+
   hRow(dia("leicht",20),"<b>Leicht:</b> Du kommst mit Abzählen ans Ziel.")+
   hRow(dia("mittel",20),"<b>Mittel:</b> Zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird.")+
-  hRow(dia("schwer",20),"<b>Schwer:</b> Zusätzlich einen Schritt vorausdenken.")+
+  hRow(dia("schwer",20),"<b>Schwer:</b> Du bleibst mehrmals stecken und musst jeweils einen Schritt vorausdenken.")+
   '<p style="margin-top:16px">Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt, in jeder Spielart. Weitere Spielarten wählst du auf der Startseite.</p><button class="main" id="hpok">Los geht’s</button>');
   $("mb").classList.add("hlp");$("mb").scrollTop=0}
 $("hp").onclick=help;

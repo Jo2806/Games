@@ -154,6 +154,29 @@
     return true;
   }
 
+  // Runden-Maß für die Schwierigkeit: Wie oft bleibt man mit den einfachen Regeln stecken und muss
+  // vorausdenken? Je Runde werden alle Vorausdenk-Schlüsse gesammelt, die im aktuellen Stand möglich sind
+  // (breite = wie viele es gab, wenige = schwer zu finden), danach wird normal weitergeschlossen.
+  function hardRounds(m, lo, hi, prop) {
+    let rounds = 0, width = 0;
+    for (;;) {
+      const D = [];
+      for (let e = 0; e < m.E; e++) {
+        if (lo[e] === hi[e]) continue;
+        for (const v of [lo[e], hi[e]]) {
+          const l2 = lo.slice(), h2 = hi.slice();
+          l2[e] = h2[e] = v;
+          if (!prop(l2, h2)) D.push([e, v === lo[e]]);
+        }
+      }
+      if (!D.length) break;
+      for (const [e, low] of D) { if (low) lo[e]++; else hi[e]--; }
+      if (!prop(lo, hi)) return { ok: false, rounds, width };
+      rounds++; width += D.length;
+    }
+    return { ok: true, rounds, width: rounds ? width / rounds : 0 };
+  }
+
   function initDomains(m) {
     const lo = new Int8Array(m.E), hi = new Int8Array(m.E);
     for (let e = 0; e < m.E; e++) hi[e] = Math.min(2, m.need[m.ea[e]], m.need[m.eb[e]]);
@@ -272,7 +295,9 @@
 
   // Erzeugt ein eindeutiges Rätsel. Mehrdeutige Stellen werden repariert, indem die
   // geplante Lösung an einer unentschiedenen Brücke geändert wird.
-  function generate(w, h, level, seed, maxAttempts = 400) {
+  // opts.minRounds: für „schwer“ mindestens so viele Vorausdenk-Runden (siehe hardRounds), opts.maxWidth: höchstens
+  // so viele gleichzeitig mögliche Vorausdenk-Schlüsse je Runde im Schnitt. Ohne opts unverändert (PDF-Generator).
+  function generate(w, h, level, seed, maxAttempts = 400, opts) {
     const cfg = LEVELS[level];
     const rng = mulberry32(seed);
     const target = Math.max(4, Math.floor(w * h * DENSITY));
@@ -314,11 +339,16 @@
             const low = logicSolve(m, cfg.tier - 1);
             let open = 0; for (let e = 0; e < m.E; e++) if (low.lo[e] !== low.hi[e]) open++;
             if (low.solved || open < cfg.open * m.E) break;
+            if (cfg.tier === 3 && opts && opts.minRounds) {
+              const hr = hardRounds(m, low.lo, low.hi, (l, h) => propagate(m, l, h));
+              if (!hr.ok || hr.rounds < opts.minRounds || (opts.maxWidth && hr.width > opts.maxWidth)) break;
+              res.rounds = hr.rounds; res.width = hr.width;
+            }
           }
           const islands = P.map((p, i) => [p[0], p[1], need[i]]);
           const solution = [];
           for (let e = 0; e < m.E; e++) if (sol[e] > 0) solution.push([m.ea[e], m.eb[e], sol[e]]);
-          return { w, h, level, islands, solution, steps: res.steps, attempts: attempt + 1 };
+          return { w, h, level, islands, solution, steps: res.steps, rounds: res.rounds, width: res.width, attempts: attempt + 1 };
         }
         // Reparatur an einer unentschiedenen Brücke
         const und = [];
@@ -350,7 +380,7 @@
     return true;
   }
 
-  const api = { generateLayout, generate, buildModel, countSolutions, logicSolve, checkSolution, mulberry32, LEVELS };
+  const api = { hardRounds, propagate, generateLayout, generate, buildModel, countSolutions, logicSolve, checkSolution, mulberry32, LEVELS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HashiCore = api;
 })(typeof self !== 'undefined' ? self : this);
