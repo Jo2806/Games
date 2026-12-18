@@ -29,14 +29,21 @@ Guess a German noun.
 
 Battleship Solitaire: find the hidden fleet from the ship counts at the row and column ends.
 
-- **Start screen**: a tiny animated example (a 7x4 puzzle that solves itself) under the title. The start screen steps down in size in up to four small steps until it fits the screen without scrolling.
+- **Start screen**: title, an animated example (a 7x4 puzzle of the chosen game type that solves itself), game type, game size, a summary row for fleet and field, givens, start and highscores. The example grows into the free height (cells 12 to 23 px, kept small so the screen stays airy); the rest of the free height is spread evenly as extra space between the sections; on short screens the spacing steps down in up to three steps first, so the example keeps cells of at least about 15 px and nothing scrolls.
+- **Fleet and field** are set in their own dialog, opened from the summary row ("8 Schiffe · 21 Felder", with a tag "angepasst" when the fleet or field differs from the game size preset). The dialog holds the ship counters, the field size (automatic or fixed) and "Fertig".
+- **Continue a game:** the running game (board, undo history, variants, elapsed time) is saved in `localStorage` (`sv-game`) after every change. The start screen then shows "Spiel fortsetzen" with game type, size, field and time above "Neues Spiel". The clock pauses while the start screen is shown or the app is closed; a solved game removes the save.
 
+- **Game types (Spielart):** chosen on the start screen in a field that opens a list with a small solved preview per type, as in Brücken and Sudoku. The start screen example shows the selected type.
+  - Klassisch: straight ships, as before.
+  - Riffe: about 7.5 % of the cells are rocks, fixed from the start. A rock is never part of a ship; ships may touch rocks. Rocks cannot be edited.
+  - Tetris-Schiffe: ships are polyominoes; from length 3 on they are always bent (random shapes, different shapes per length where possible, rotated or mirrored freely). The palette is the same as in the other types: a cell without a ship neighbor is a single, one with exactly one neighbor an end piece, and every cell with two or more neighbors (also at a bend) the square middle piece. The legend under the board shows the exact shapes in pieces, in one or two columns (whichever shows them larger), and turns a shape gold as soon as it stands on the board on its own with the right pieces. Puzzles come from their own solver (`solveT`, cells decided in reading order: water or the first cell of a new ship; given pieces are checked against each placed ship) and are uniquely solvable; if the search budget runs out, extra givens are added.
+  - Highscores are kept per game type and size. The classic lists keep their old storage keys (`sv-hs-klein` ...), the other types use `sv-hs-riff-<size>` and `sv-hs-tetris-<size>`. The highscore dialog has a row of game types above the sizes.
 - **Game size** (top of the start screen): Small, Medium (default), Large and Mega. Each is a fleet preset and always uses the automatic field size.
   - Small: 1x4, 1x3, 2x2, 2x1 (7x7)
   - Medium: 1x5, 1x4, 2x3, 2x2, 2x1 (8x8)
   - Large: 1x6, 2x5, 2x4, 2x3, 1x2 (10x10)
   - Mega: 2x6, 3x5, 3x4, 3x3, 3x2 (13x13)
-- The fleet can be adjusted afterwards (ships of length 1 to 6, 0 to 4 each). The field size is automatic by default (a switch) or fixed from 5x5 to 14x14 in a select.
+- The fleet can be adjusted afterwards in the fleet dialog (ships of length 1 to 6, 0 to 4 each). The field size is automatic by default (a switch) or fixed from 5x5 to 14x14 in a select.
 - **Givens** ("Vorgaben"): Minimal (only as many given pieces as needed for a unique puzzle), Medium (about 15 % of the ship cells) or Many (about 30 %). At least one cell of every ship stays open and single ships are never given.
 - Puzzles are generated with a solution counter so that they are uniquely solvable; if the solver budget runs out, a few extra givens are added.
 - **Pieces:** water, "any ship" (shape still undecided), single ship (circle, only available if the fleet contains 1-ships), middle piece, four end pieces and erase. Tapping a filled cell cycles from the selected piece to the right through all pieces; the first tap always sets the selected piece. Drag paints the selected piece.
