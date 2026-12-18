@@ -373,10 +373,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #dz .dmiss{font-size:13px;color:var(--dim);text-align:center}#dz .dmiss.ok{color:#7fae88}
 #dz .dtools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}#dz .dtools .len{height:40px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
 #dz .dtray .sp{padding:4px 6px}#dz .dtray .sp span{background:#4b4c51;width:11px;height:11px}#dz .dtray .sp.on span{background:var(--gold)}
-#dz .dpan{display:flex;flex-direction:column;gap:4px;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.3,1),filter .6s ease;transform-origin:50% 50%}
+#dz .dpan{display:flex;flex-direction:column;gap:4px;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.3,1),filter .6s ease;transform-origin:50% 50%;will-change:transform,opacity}
 #dz .dpan:not(.act){opacity:.42;transform:scale(.93);filter:saturate(.5)}
-#dz .dpan .dbd{transition:box-shadow .6s ease}
-#dz .dpan.act .dbd{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(201,177,122,.25)}#dz .dpan.op.act .dbd{box-shadow:0 0 0 2px #e08a6a,0 0 18px rgba(224,138,106,.25)}
+#dz .dpan .dbd{position:relative}
+#dz .dpan .dbd::after{content:"";position:absolute;inset:-1px;pointer-events:none;box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(201,177,122,.25);opacity:0;transition:opacity .6s ease;will-change:opacity}
+#dz .dpan.op .dbd::after{box-shadow:0 0 0 2px #e08a6a,0 0 18px rgba(224,138,106,.25)}
+#dz .dpan.act .dbd::after{opacity:1}
 #dz .dhd{gap:8px;align-items:center}#dz .dhd .dl{flex:1;display:flex;flex-wrap:wrap;gap:3px 6px;justify-content:flex-end}#dz .dhd .dl .sp{display:flex;gap:1.5px}#dz .dhd .dl .sp span{width:6px;height:6px;border-radius:1.5px;background:#4b4c51}#dz .dhd .dl .sp.x span{background:#c0645c}
 #dz .dhd>span:last-child{font-size:12px;white-space:nowrap}
 #dz .dsx{display:flex;gap:16px;justify-content:center;font-size:12.5px;color:var(--dim)}#dz .dsx i{font-style:normal;font-weight:600;color:var(--tx);font-family:"Geist Mono",monospace}
@@ -453,7 +455,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-18.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-18.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
