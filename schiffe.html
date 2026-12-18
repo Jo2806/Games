@@ -388,6 +388,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #dz .fs2.own.off span{background:transparent;box-shadow:inset 0 0 0 1.5px #5a5b60}#dz .fs2.own.on span{background:var(--gold)}
 #dz .fs2 span:first-child{border-radius:calc(var(--sg,12px)*.5) 3px 3px calc(var(--sg,12px)*.5)}#dz .fs2 span:last-child{border-radius:3px calc(var(--sg,12px)*.5) calc(var(--sg,12px)*.5) 3px}#dz .fs2 span:only-child{border-radius:50%}
 #dz .dpan .dhd{width:100%}
+#dz.su{justify-content:flex-start}#dz.su .dbtn{margin-top:auto}
+#dz.su .dtray .sp{padding:4px 7px}#dz.su .dtray .sp span{width:12px;height:12px;background:#4b4c51}#dz.su .dtray .sp.on{border-color:var(--gold);background:var(--gold-d)}#dz.su .dtray .sp.on span{background:var(--gold)}
 </style>
 </head>
 <body>
@@ -451,7 +453,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-18.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-18.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -1167,12 +1169,15 @@ function duRender(){const D=DU,z=D.z,dz=$("dz");dz.hidden=false;const N=z*z,end=
   const left=(S,sh)=>duShips(S,z).filter(cs=>!cs.every(i=>sh[i]===2)).length;
   const tools='<div class="dtools"><button class="len'+(D.tool!=="erase"?" on":"")+'" id="dtd"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/></svg>Zeichnen</button><button class="len'+(D.tool==="erase"?" on":"")+'" id="dte"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20h12M5.5 14.5l7-7a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H8z"/></svg>Radierer</button><button class="len" id="dshf">Zufällig</button><button class="len" id="dclr">Leeren</button></div>';
   if(D.phase==="setup"){const need=duNeed(),miss=Object.keys(need).filter(L=>need[L]>0).sort((a,b)=>b-a),done=!miss.length,have={};duShips(D.me,z).forEach(cs=>have[cs.length]=(have[cs.length]||0)+1);
-    const col=D.fl.slice().sort((a,b)=>b-a).map(L=>{const f=have[L]>0;if(f)have[L]--;return'<div class="fs2 own'+(f?" on":" off")+'">'+"<span></span>".repeat(L)+"</div>"}).join("");
-    if(dz.dataset.ph!=="setup"){dz.dataset.ph="setup";dz.innerHTML='<div class="dst">Stell deine Flotte auf</div><div class="dsub" id="dsb"></div><div class="dpan act"><div class="drow"><div class="dbd big ed" id="dmb"></div><div class="dfl" id="dlm"></div></div></div><div class="dmiss" id="dms"></div><div id="dtl"></div><div class="dbtn"><button class="main" id="dgo">Los geht’s</button></div>'}
+    // Editor: the board over the full width, below it the fleet as a row (missing ships dark, placed ones gold), tools, start button at the bottom
+    const chips=D.fl.slice().sort((a,b)=>b-a).map(L=>{const f=have[L]>0;if(f)have[L]--;return'<span class="sp'+(f?" on":"")+'">'+"<span></span>".repeat(L)+"</span>"}).join("");
+    if(dz.dataset.ph!=="setup"){dz.dataset.ph="setup";dz.innerHTML='<div class="dst">Stell deine Flotte auf</div><div class="dsub" id="dsb"></div><div class="dbd big ed" id="dmb"></div><div class="dtray" id="dtr"></div><div class="dmiss" id="dms"></div><div id="dtl" style="width:100%"></div><div class="dbtn"><button class="main" id="dgo">Los geht’s</button></div>'}
+    dz.classList.add("su");
     $("dsb").textContent=D.tool==="erase"?"Schiffe antippen oder darüberwischen, um sie zu entfernen.":"Über die Felder wischen zeichnet ein Schiff, Antippen entfernt es.";
-    $("dmb").style.gridTemplateColumns="repeat("+z+",1fr)";$("dmb").innerHTML=[...Array(N).keys()].map(i=>cell(true,i)).join("");$("dlm").innerHTML=col;
+    $("dmb").style.gridTemplateColumns="repeat("+z+",1fr)";$("dmb").innerHTML=[...Array(N).keys()].map(i=>cell(true,i)).join("");$("dtr").innerHTML=chips;
     $("dms").className="dmiss"+(done?" ok":"");$("dms").textContent=done?"Alle Schiffe stehen · Gegner "+D.ai:"Fehlt noch: "+miss.map(L=>(need[L]>1?need[L]+"× ":"")+L+"er").join(", ");
     $("dtl").innerHTML=tools;$("dgo").className="main"+(done?"":" off");duFit();return}
+  dz.classList.remove("su");
   // Both boards the same size, one above the other, each with its fleet on the right; the side whose turn it is has the focus,
   // the other steps back. The frame is built once, so the focus change can glide.
   if(dz.dataset.ph!=="play"){dz.dataset.ph="play";dz.innerHTML='<div class="dst" id="dst"></div><div class="dpan" id="dpo"><div class="dhd"><b>Gegner</b><span id="dno"></span></div><div class="drow"><div class="dbd" id="deb"></div><div class="dfl" id="dlo"></div></div></div><div class="dpan op" id="dpm"><div class="dhd"><b>Deine Flotte</b><span id="dnm"></span></div><div class="drow"><div class="dbd" id="dmb"></div><div class="dfl" id="dlm"></div></div></div><div class="dsx" id="dsx"></div>'}
@@ -1185,7 +1190,9 @@ function duRender(){const D=DU,z=D.z,dz=$("dz");dz.hidden=false;const N=z*z,end=
   duFit()}
 // Board sizes: the fleet column takes what the longest ship needs, the boards get the rest (both boards the same size).
 // The segment size of the fleet shrinks until all ships fit next to the board.
-function duFit(){const dz=$("dz"),W=dz.clientWidth,rows=[...dz.querySelectorAll(".drow")];if(!rows.length)return;
+function duFit(){const dz=$("dz"),W=dz.clientWidth,rows=[...dz.querySelectorAll(".drow")];
+  if(!rows.length){const m=$("dmb");if(!m)return;m.style.width=m.style.height="40px";const kids=[...dz.children],used=kids.reduce((t,k)=>t+k.offsetHeight,0)+8*(kids.length-1)+12;
+    let v=Math.max(150,Math.min(W,dz.clientHeight-(used-40)-4));m.style.width=m.style.height=v+"px";while(v>150&&dz.scrollHeight>dz.clientHeight+1){v-=4;m.style.width=m.style.height=v+"px"}return}
   const D=DU,n=D.fl.length,mL=Math.max(...D.fl),two=rows.length>1,bs=rows.map(r=>r.querySelector(".dbd")),fs=rows.map(r=>r.querySelector(".dfl"));
   let cw=0;const setB=v=>{bs.forEach(b=>{b.style.width=b.style.height=v+"px"});rows.forEach(r=>{r.parentElement.style.width=cw?(v+12+cw)+"px":""})};fs.forEach(f=>{f.style.height="40px"});setB(40);
   const kids=[...dz.children],used=kids.reduce((t,k)=>t+k.offsetHeight,0)+8*(kids.length-1)+12,rest=dz.clientHeight-(used-40*rows.length)-4;
