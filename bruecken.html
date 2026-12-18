@@ -139,6 +139,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .hi .ic.k{width:40px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--tx);margin:0 2px}
 .hi .ic svg{display:block;overflow:visible}
 .hi b{font-weight:600}
+/* Anleitung: Abstand zur Statusleiste wie bei Wördle, Kopf mit ✕ bleibt beim Scrollen stehen */
+#mo{padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px)}
+#mb.hlp .hh{position:sticky;top:-20px;z-index:1;background:var(--panel);margin:-20px -20px 12px;padding:20px 20px 10px}
+#mb.hlp .hx{width:40px;height:40px}
+#mb.hlp .main{margin:6px 0 8px}
 /* Spielart: Feld im Look eines gewählten Chips, öffnet eine Liste mit kleiner Vorschau je Spielart (wie bei Sudoku) */
 #md{width:100%;height:60px;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;margin-bottom:24px;border-radius:13px;background:var(--gold-d);border:1px solid var(--gold);text-align:left}
 #md .t{flex:1;min-width:0;line-height:1.2}#md b{display:block;font-weight:600;font-size:15px;color:var(--gold)}#md small{display:block;font-size:12px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -568,7 +573,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 </script>
 <script>
-const APP_VER="2026-12-18.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-18.4";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -999,11 +1004,11 @@ function help(){const m=MD[gMd]&&gMd!=="classic"?gMd:"";
   hRow(dia("leicht",20),"<b>Leicht:</b> Du kommst mit Abzählen ans Ziel.")+
   hRow(dia("mittel",20),"<b>Mittel:</b> Zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird.")+
   hRow(dia("schwer",20),"<b>Schwer:</b> Zusätzlich einen Schritt vorausdenken.")+
-  '<p style="margin-top:16px">Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt, in jeder Spielart. Weitere Spielarten wählst du auf der Startseite.</p>');
+  '<p style="margin-top:16px">Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt, in jeder Spielart. Weitere Spielarten wählst du auf der Startseite.</p><button class="main" id="hpok">Los geht’s</button>');
   $("mb").classList.add("hlp");$("mb").scrollTop=0}
 $("hp").onclick=help;
 $("mo").onclick=e=>{const t=e.target.closest("button")||e.target;
-  if(t.id==="mo"||t.classList.contains("hx"))closeM();
+  if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok")closeM();
   else if(t.dataset&&t.dataset.d){cfg.lv=t.dataset.d;saveCfg();menu()}
   else if(t.id==="nw")newGame();
   else if(t.id==="cf")showStart()};
