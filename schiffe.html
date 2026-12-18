@@ -5,6 +5,15 @@
 <title>Schiffe versenken</title>
 <meta name="claude:search" content="Battleship Solitaire for iPhone: configure fleet and field size, then find all ships from the row and column counts. Place water, single ships, middle and end pieces. Game types: classic, reefs (rock cells), Tetris ships (bent polyomino ships), hidden counts, sonar numbers, a wrap-around ring world, a daily puzzle with streak, and a duel against the computer. Dark anthracite design with champagne gold, three difficulty levels, installable as a home screen web app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script>
+// iPad portrait: lay the app out as on a large phone (about 820 px tall) and let the browser scale it up, so everything grows evenly
+(function(){var m=document.querySelector('meta[name="viewport"]'),cur="";window.UIK=1;
+function vp(){try{var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),port=matchMedia("(orientation: portrait)").matches,W=port?a:b,H=port?b:a,k=1,
+  c="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no";
+  if(navigator.maxTouchPoints>0&&a>=700){k=Math.min(W/480,H/820);if(k>1.12)c="width="+Math.round(W/k)+", viewport-fit=cover, user-scalable=no";else k=1}
+  window.UIK=k;if(c!==cur){cur=c;m.setAttribute("content",c)}}catch(e){}}
+vp();addEventListener("orientationchange",function(){setTimeout(vp,80)});addEventListener("resize",vp)})();
+</script>
 <meta name="theme-color" content="#1b1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -397,7 +406,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #dz .dbx{display:grid;grid-template-columns:11px auto;min-width:0;grid-template-rows:11px auto;gap:1px 2px}
 #dz .dbx .cl{display:grid;font:600 8.5px "Geist Mono",monospace;color:#8a877f;text-align:center;align-items:end}#dz .dbx .rl{display:grid;font:600 8.5px "Geist Mono",monospace;color:#8a877f;align-items:center;justify-items:end}
 #dz .dpan.sm .dbx .cl,#dz .dpan.sm .dbx .rl{visibility:hidden}#dz .dpan.sm .dfl{gap:2px}#dz .dpan.sm .fs2{gap:1px}
-#dz.v3 .dpan .dbd{transition:width .45s cubic-bezier(.2,.8,.3,1),height .45s cubic-bezier(.2,.8,.3,1)}#dz.nt .dpan .dbd{transition:none!important}
+
 #dz .dpan.sm{opacity:.6;transform:none;filter:saturate(.6)}#dz .dpan.big{transform:none}
 .dbd .dc{min-width:0;overflow:hidden}.dbd .dc.q{background:#2e2a20}.dbd .dc.q b{color:#EF9F27;font-weight:700;font-size:13px}
 .dbd .dc.aim{box-shadow:inset 0 0 0 2px var(--gold)}.dbd .dc.aim.op{box-shadow:inset 0 0 0 2px #e08a6a}.dbd .dc em{position:absolute;font-style:normal;font:700 11px Geist,sans-serif;color:var(--gold)}.dbd .dc.aim.op em{color:#e08a6a}
@@ -408,13 +417,51 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .dbd .dc.lv{box-shadow:inset 0 0 0 1.5px rgba(201,177,122,.6)}.dbd .dc.lv.op{box-shadow:inset 0 0 0 1.5px rgba(224,138,106,.7)}
 .dbd .dc.hl{box-shadow:inset 0 0 0 2.5px #85B7EB;background:#22303d}.dbd .dc.dim{opacity:.38}
 #dz .dst.lg{color:#85B7EB}
+#dz.v3 .dbx{position:relative}
+#dz .rcard{position:absolute;left:13px;right:0;top:12px;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;opacity:0;transform:scale(.86);transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1);z-index:6;
+  background:rgba(22,23,25,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:10px;border:1.5px solid rgba(201,177,122,.55)}
+#dz .rcard{overflow:hidden;visibility:hidden;transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1),visibility 0s .3s}#dz .rcard.on{transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1),visibility 0s}#dz .rcard.on{opacity:1;transform:none;visibility:visible}#dz .rcard.op{border-color:rgba(224,138,106,.6)}#dz .rcard.sunk{border-color:#e05a4a;box-shadow:0 0 0 3px rgba(224,90,74,.22)}
+#dz .rp{display:inline-flex;gap:4px;vertical-align:middle}#dz .rp i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center}#dz .rp i svg{width:13px;height:13px}
+#dz .rp i.h{background:#e05a4a;color:#fff3ec;box-shadow:0 0 8px rgba(224,90,74,.55)}#dz .rp i.w{background:#24465a;color:#9fd3ea}
+#dz .rp.bg{gap:calc(9px*var(--k,1))}#dz .rp.bg i{width:calc(46px*var(--k,1));height:calc(46px*var(--k,1))}#dz .rp.bg i svg{width:60%;height:60%}
+#dz .rcard.on .rp.bg i{animation:rpIn .42s cubic-bezier(.2,1.4,.4,1) both}#dz .rcard.on .rp.bg i:nth-child(2){animation-delay:.12s}#dz .rcard.on .rp.bg i:nth-child(3){animation-delay:.24s}
+@keyframes rpIn{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+#dz .rt{display:inline-flex;gap:8px;align-items:baseline;vertical-align:middle;margin-left:6px}#dz .rt b{color:#f0a08c}#dz .rt b.no{color:#d8d4ca}#dz .rt span{color:#9fd3ea;font-weight:600}
+#dz .rcard .rt{margin:0;font-size:calc(20px*var(--k,1));white-space:nowrap}#dz .rcard .rt span{font-size:.85em}#dz .rcard{gap:calc(8px*var(--k,1))}
+#dz .rs{display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:center;vertical-align:middle;margin-left:6px}
+#dz .rs em{font-style:normal;font-weight:700;color:#fff;background:#c2473a;border-radius:20px;padding:2px 9px 2px 6px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
+#dz .rs em i{display:inline-flex;gap:1.5px}#dz .rs em u{width:7px;height:7px;border-radius:2px;background:#ffd9cf;display:block}
+#dz .rcard .rs{margin:0}#dz .rcard .rs em{font-size:calc(16px*var(--k,1));padding:4px 12px 4px 8px;white-space:nowrap;animation:rpIn .45s .4s cubic-bezier(.2,1.4,.4,1) both}#dz .rcard .rs em u{width:10px;height:10px}
+#dz .dst .sl{display:block;font-size:12.5px;font-weight:600;color:inherit;opacity:.9;margin-bottom:3px}#dz .dst .sr{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px}
+#dz.v3 .dst{height:46px;min-height:46px;overflow:hidden;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center}#dz.v3 .dlog{height:56px;flex:none;align-items:stretch}#dz.v3 .dst .sr{flex-wrap:nowrap;white-space:nowrap}
+/* Duell 3 Schüsse: enemy board and fleet in front, own board small */
+#dz.v3{justify-content:flex-start}#dz.v3 #dpo{display:flex;flex-direction:column;align-items:center;gap:6px}#dz.v3 #dpo .dbx{margin:0 auto}
+.dbd .dc b.tn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 calc(var(--cs,30px)*.4) "Geist Mono",monospace;color:#EF9F27;pointer-events:none;letter-spacing:-.04em}
+.dbd .dc b.tn.m{font-size:calc(var(--cs,30px)*.27)}.dbd .dc.sh b.tn{color:#2a2416}.dbd .dc.sh.nt b.tn{color:#f3e9d8}.dbd .dc.wa b.tn{color:#cfe8f5;text-shadow:0 0 3px #10202a}.dbd .dc.sk b.tn{color:#fff}
+.dbd .dc b.tn.on{color:#85B7EB}.dbd .dc.sh b.tn.on{color:#1d3c5c}
+#dz .dfl3{display:flex;flex-wrap:wrap;gap:7px 12px;justify-content:center;max-width:100%}
+#dz .fs3{display:flex;gap:2px;align-items:center}#dz .fs3 small{display:none}
+#dz .fs3 span{width:var(--sg,18px);height:var(--sg,18px);border-radius:3px;background:#3b3c41;display:flex;align-items:center;justify-content:center;font:700 calc(var(--sg,18px)*.56) "Geist Mono",monospace;color:#fff;transition:background .3s}
+#dz .fs3 span:first-child{border-radius:calc(var(--sg,18px)*.5) 3px 3px calc(var(--sg,18px)*.5)}#dz .fs3 span:nth-last-child(1 of :not(.ov)){border-radius:3px calc(var(--sg,18px)*.5) calc(var(--sg,18px)*.5) 3px}
+#dz .fs3 span:first-child:nth-last-child(1 of :not(.ov)){border-radius:50%}
+#dz .fs3 span.fnum{background:#9c4f46;cursor:pointer}#dz .fs3.x span{background:#e05a4a;box-shadow:0 0 6px rgba(224,90,74,.45)}
+#dz .fs3 span.ov{background:transparent;box-shadow:inset 0 0 0 1.5px #9c4f46;border-radius:50%!important;color:#f0a08c;width:calc(var(--sg,18px)*.85);height:calc(var(--sg,18px)*.85)}
+#dz .fs3 span.on{box-shadow:inset 0 0 0 2px #85B7EB;background:#2b4a66}
+#dz.v3 .dpan.mini{margin-top:auto}#dz .dpan.mini .drow{justify-content:flex-start;align-items:flex-start;gap:10px}#dz .dpan.mini .dbx .cl,#dz .dpan.mini .dbx .rl{visibility:hidden}
+#dz .dpan.mini .dbx{grid-template-columns:2px auto;grid-template-rows:2px auto}#dz .dpan.mini .mcol{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}#dz .dpan.mini .dhd{display:flex;justify-content:space-between}
+#dz .dpan.mini .dfl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:4px 7px;--sg:7px}#dz .dpan.mini .fs2{gap:1px}
+#dz .dpan.mini .mcol{overflow:hidden}#dz .dlast{font-size:12.5px;line-height:1.5;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}#dz .dlast small{width:100%}#dz .dlast small{display:block;color:#e08a6a;font-weight:600;font-size:11.5px;margin-bottom:3px}#dz .dlast .rt{margin-left:0;display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:4px}#dz .dlast .rs{margin:4px 0 0}#dz .dlast .rs em{font-size:11px}
+#dz .rp i b{font:700 10px Geist,sans-serif;color:#fff;display:flex;align-items:baseline}#dz .rp i b small{font-size:.62em;font-weight:600;opacity:.85}
+#dz .rp.bg i b{font-size:calc(21px*var(--k,1))}
+#dz .lgi b{display:flex!important;align-items:center;gap:6px}#dz .lgi b>i{font-style:normal;font:700 13px "Geist Mono",monospace;color:var(--gold);min-width:14px}#dz .lgi .rp i{width:18px;height:18px}#dz .lgi .rp i svg{width:11px;height:11px}
+#dz .lgi .lsk{font-style:normal;font-size:11px;color:#f0a08c;font-weight:700}#dz .lgi>span{display:block;margin-top:3px}#dz .lgi .rp{display:inline-flex}
 #dz .d3t{display:flex;gap:5px;width:100%;transition:opacity .3s}#dz .d3t.off{opacity:.3;pointer-events:none}
 #dz .d3t .tb{flex:1;min-width:0;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;background:var(--tile);border:1px solid var(--line);font-size:10.5px;color:var(--dim);padding:0}
 #dz .d3t .tb b{display:flex}#dz .d3t .tb svg{width:20px;height:20px;color:var(--tx)}#dz .d3t .tb.on{border-color:var(--gold);background:var(--gold-d);color:var(--gold)}#dz .d3t .tb.on svg{color:var(--gold)}
 #dz .d3t .fire{flex:1.7;height:46px;border-radius:10px;border:0;background:#4a4232;color:#d9cfb5;font:600 14px Geist,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}#dz .d3t .fire svg{width:18px;height:18px}#dz .d3t .fire i{font-style:normal;font:500 12px "Geist Mono",monospace;opacity:.8}
 #dz .d3t .fire.rdy{background:var(--gold);color:#2a2416}
 #dz .dlog{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none;min-height:42px;flex:none}#dz .dlog::-webkit-scrollbar{display:none}
-#dz .lgi{flex:none;text-align:left;padding:5px 9px;border-radius:10px;background:var(--tile);border:1px solid var(--line);line-height:1.3}#dz .lgi b{display:block;font-size:12px;font-weight:600;color:var(--tx);white-space:nowrap}#dz .lgi span{font:500 11px "Geist Mono",monospace;color:var(--dim)}
+#dz .lgi{flex:none;text-align:left;padding:5px 9px;border-radius:10px;background:var(--tile);border:1px solid var(--line);line-height:1.3}#dz .lgi b{display:block;font-size:12px;font-weight:600;color:var(--tx);white-space:nowrap}#dz .lgi>span{font:500 11px "Geist Mono",monospace;color:var(--dim)}
 #dz .lgi.op{border-left:3px solid #e08a6a}#dz .lgi.on{border-color:#85B7EB;background:#22303d}
 #dz .lge{font-size:12px;color:var(--dim);align-self:center}
 .hi .ic.tl svg{width:21px;height:21px}
@@ -481,8 +528,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-18.4";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
-function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
+const APP_VER="2026-12-18.5";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+function fitGap(){let g=0;try{if(navigator.standalone&&window.UIK===1&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1265,6 +1312,7 @@ $("dz").addEventListener("click",e=>{const D=DU;if(!D)return;
     if(b&&b.id==="t3h"){if(!D.asst)return toast("Die Assistenz ist aus (Menü)");D.heat=!D.heat;du3Render();duSave();return}
     if(b&&/^t3[awse]$/.test(b.id)){D.tool3={t3a:"aim",t3w:"water",t3s:"ship",t3e:"erase"}[b.id];du3Render();return}
     const lg=e.target.closest(".lgi");if(lg){const k=+lg.dataset.l;D.sel=D.sel===k?-1:k;du3Render();return}
+    const fb=e.target.closest(".fnum");if(fb)return v3Move(+fb.dataset.k,+fb.dataset.j);
     const c3=e.target.closest("#deb .dc");if(c3)v3Tap(+c3.dataset.i);return}
   const c=e.target.closest("#deb .dc");if(c)duShoot(+c.dataset.i)});
 function duSave(){const D=DU;if(!D||D.phase==="end")return;ls.set(SAVE_K,JSON.stringify({v:1,duel:1,md:"duel",sz:D.sz,z:D.z,D:Object.assign({},D,{t:D.phase==="play"?Date.now()-t0:0}),el:D.phase==="play"?Date.now()-t0:0}))}
@@ -1285,16 +1333,18 @@ const ICO={aim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
   heat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.2 1.7 1 2.8 2.3 3.3C11 9 11.2 6 12 3z"/></svg>',
   fire:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 6l-1.6 4.7L21 13l-4.6 1.3.8 4.9-4.2-2.6L9 19.6l.2-5L4 13l4.3-2.4L6.5 6l4.7 1.6z"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
-function v3Init(D){const N=D.z*D.z;Object.assign(D,{v3:true,so:Array(N).fill(0),fo:Array(N).fill(0),no:Array(N).fill(0),sm:Array(N).fill(0),aim:[],aimOp:[],log:[],tool3:"aim",sel:-1,heat:false,asst:cfg.asst!==false,shots:0,hits:0})}
+function v3Init(D){const N=D.z*D.z;Object.assign(D,{v3:true,so:Array(N).fill(0),fo:Array(N).fill(0),no:Array(N).fill(0),sm:Array(N).fill(0),aim:[],aimOp:[],log:[],tool3:"aim",sel:-1,heat:false,asst:cfg.asst!==false,shots:0,hits:0});v3Fix(D)}
 // Search for fleets that agree with all answers: per volley as many ship cells as hits, a ship is sunk exactly in the volley
 // that hits its last cell (and only then), known facts hold. Cells are decided in reading order (water or the first cell of a ship).
 function solveV(z,fl,vols,ann,fact,force,limit,budget,rand){
-  const N=z*z,st=new Int8Array(N),vi=new Int16Array(N).fill(-1),on=new Uint8Array(N);vols.forEach((v,k)=>v.c.forEach(i=>vi[i]=k));
+  const N=z*z,st=new Int8Array(N),vi=new Int16Array(N).fill(-1),on=new Uint8Array(N),cv=[...Array(N)].map(()=>[]);vols.forEach((v,k)=>v.c.forEach(i=>{cv[i].push(k);if(vi[i]<0)vi[i]=k}));
   const vh=vols.map(v=>v.h),vsc=new Int16Array(vols.length),vsu=Int16Array.from(vols.map(v=>v.c.length));
+  const mxL=Math.max(...fl)+1,vt=new Int16Array(vols.length*mxL),vn=vols.map(v=>{if(!v.t)return null;const a=new Int16Array(mxL);v.t.forEach(L=>{if(L<mxL)a[L]++});return a});
   const cnt={};fl.forEach(L=>cnt[L]=(cnt[L]||0)+1);const kinds=Object.keys(cnt).map(Number).sort((a,b)=>b-a),left=kinds.map(L=>cnt[L]);
   const used=ann.map(()=>false);let unk=N,need=fl.reduce((a,b)=>a+b,0),okS=true,lp=0,work=0,ab=false;const lg=new Int32Array(N),sols=[];
-  function setC(j,v){st[j]=v;unk--;const k=vi[j];if(k>=0){vsu[k]--;if(v===1)vsc[k]++;if(vsc[k]>vh[k]||vsc[k]+vsu[k]<vh[k])okS=false}lg[lp++]=j}
-  function undoTo(p){while(lp>p){const j=lg[--lp],v=st[j],k=vi[j];unk++;if(k>=0){vsu[k]++;if(v===1)vsc[k]--}st[j]=0}}
+  const lgL=new Int8Array(N);
+  function setC(j,v,L){st[j]=v;unk--;for(const k of cv[j]){vsu[k]--;if(v===1){vsc[k]++;if(vn[k]&&++vt[k*mxL+L]>vn[k][L])okS=false}if(vsc[k]>vh[k]||vsc[k]+vsu[k]<vh[k])okS=false}lgL[lp]=v===1?L:0;lg[lp++]=j}
+  function undoTo(p){while(lp>p){const j=lg[--lp],v=st[j],L=lgL[lp];unk++;for(const k of cv[j]){vsu[k]++;if(v===1){vsc[k]--;if(vn[k])vt[k*mxL+L]--}}st[j]=0}}
   for(let i=0;i<N;i++){const f=force&&force[i]!==undefined?force[i]:fact[i];if(f===1){okS=true;setC(i,2);if(!okS)return{sols:[],ab:false}}else if(f===2)on[i]=1}
   lp=0;
   const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1310,13 +1360,13 @@ function solveV(z,fl,vols,ann,fact,force,limit,budget,rand){
           if(st[q]===1||on[q]){ok=false;break}if(!st[q]&&!halo.includes(q))halo.push(q)}}if(!ok)continue;
         // Sunk exactly when its last cell was shot, and only if that was announced
         let ai=-1;if(cs.every(j=>vi[j]>=0)){const t=Math.max(...cs.map(j=>vi[j]));ai=ann.findIndex((a,q)=>!used[q]&&a[0]===L&&a[1]===t);if(ai<0)continue}
-        const p0=lp;okS=true;cs.forEach(j=>setC(j,1));halo.forEach(j=>setC(j,2));
+        const p0=lp;okS=true;cs.forEach(j=>setC(j,1,L));halo.forEach(j=>setC(j,2));
         if(okS){if(ai>=0)used[ai]=true;left[k]--;need-=L;dfs(pos+1);left[k]++;need+=L;if(ai>=0)used[ai]=false}
         undoTo(p0);if(sols.length>=limit||ab)return}}};
     if(!rand||Math.random()<.72){water();if(sols.length>=limit||ab)return;ships()}else{ships();if(sols.length>=limit||ab)return;water()}}
   dfs(0);return{sols,ab}}
 // What one side knows: its volleys, the announced sinkings and the facts it has
-function v3View(D,w){const vols=[],ann=[];D.log.filter(e=>e.w===w).forEach((e,k)=>{vols.push({c:e.c,h:e.h});e.s.forEach(L=>ann.push([L,k]))});
+function v3View(D,w){const vols=[],ann=[];D.log.filter(e=>e.w===w).forEach((e,k)=>{vols.push({c:e.c,h:e.h,t:e.t});e.s.forEach(L=>ann.push([L,k]))});
   const fact=Array(D.z*D.z).fill(0);vols.forEach(v=>{if(v.h===0)v.c.forEach(i=>fact[i]=1);else if(v.h===v.c.length)v.c.forEach(i=>fact[i]=2)});
   if(w==="me")D.fo.forEach((v,i)=>{if(v)fact[i]=v});return{vols,ann,fact}}
 function v3Samples(D,V,K,ms){const out=[],t=Date.now();for(let k=0;k<K*4&&out.length<K&&Date.now()-t<ms;k++){const r=solveV(D.z,D.fl,V.vols,V.ann,V.fact,null,1,2500,true);if(r.sols.length)out.push(r.sols[0])}return out}
@@ -1334,100 +1384,125 @@ function v3AutoNotes(D){const conf=new Set(),z=D.z;D.log.filter(e=>e.w==="me").f
   const sh=e.c.filter(i=>st(i)===2).length,wa=e.c.filter(i=>st(i)===1).length,un=e.c.filter(i=>!st(i));
   if(sh>e.h||wa>e.c.length-e.h){e.c.forEach(i=>{if(D.no[i])conf.add(i)});return}
   if(un.length&&sh===e.h)un.forEach(i=>D.no[i]=1);else if(un.length&&wa===e.c.length-e.h)un.forEach(i=>D.no[i]=2)});D.conf=[...conf]}
-const v3Ans=(h,n,s)=>[h?h+" Treffer":"",n-h?(n-h)+"× Wasser":""].filter(x=>x).join(", ")+(s.length?" · "+s.map(L=>L+"er versenkt").join(" · "):"");
+const v3Ans=(h,n,s,t)=>[h?h+" Treffer"+(t&&t.length?" ("+t.map(L=>L+"er").join(", ")+")":""):"",n-h?(n-h)+"× Wasser":""].filter(x=>x).join(", ")+(s.length?" · "+s.map(L=>L+"er versenkt").join(" · "):"");
 function v3Volley(D,w,cells){const t=D.log.filter(e=>e.w===w).length+1,S=w==="me"?D.op:D.me,sh=w==="me"?D.so:D.sm;
-  const before=duShips(S,D.z).filter(cs=>cs.every(i=>sh[i]>0)).length;cells.forEach(i=>sh[i]=t);
-  const h=cells.filter(i=>S[i]).length,sunk=duShips(S,D.z).filter(cs=>cs.every(i=>sh[i]>0)&&cs.some(i=>sh[i]===t)).map(cs=>cs.length);
-  D.log.push({w,c:cells.slice().sort((a,b)=>a-b),h,s:sunk});return{h,sunk,all:duShips(S,D.z).every(cs=>cs.every(i=>sh[i]>0))}}
-function v3Fire(){const D=DU;if(!D||D.phase!=="play"||D.turn!=="me")return;const free=D.so.filter(v=>!v).length;
-  if(D.aim.length<Math.min(3,free))return toast("Wähle "+Math.min(3,free)+" Felder");
+  const sh0=duShips(S,D.z).map(cs=>cs.every(i=>sh[i]>0));cells.forEach(i=>{if(!sh[i])sh[i]=t});
+  const h=cells.filter(i=>S[i]).length,sunk=duShips(S,D.z).filter((cs,k)=>!sh0[k]&&cs.every(i=>sh[i]>0)).map(cs=>cs.length);
+  const ships=duShips(S,D.z),tl=cells.filter(i=>S[i]).map(i=>ships.find(cs=>cs.includes(i)).length).sort((a,b)=>b-a);
+  D.log.push({w,c:cells.slice().sort((a,b)=>a-b),h,s:sunk,t:tl});return{h,sunk,t:tl,all:duShips(S,D.z).every(cs=>cs.every(i=>sh[i]>0))}}
+function v3Fire(){const D=DU;if(!D||D.phase!=="play"||D.turn!=="me")return;
+  if(D.aim.length<3)return toast("Wähle drei Felder");
   const cells=D.aim.slice();D.aim=[];D.sel=-1;D.shots+=cells.length;const r=v3Volley(D,"me",cells);D.hits+=r.h;
   const V=v3View(D,"me");V.fact.forEach((v,i)=>{if(v&&!D.fo[i])D.fo[i]=v});v3AutoNotes(D);D.lastV=cells;
-  if(r.all){duEnd(true);return}
-  D.turn="op";D.msg=v3Ans(r.h,cells.length,r.sunk);du3Render();duSave();v3Assist();
-  duT=setTimeout(()=>{if(DU!==D||D.phase!=="play")return;D.focus="op";D.msg="Der Computer zielt …";du3Render();duT=setTimeout(v3Op,700)},1500)}
+  D.res={w:"me",h:r.h,n:cells.length,s:r.sunk,t:r.t};v3Fix(D);const tn=D.log.filter(e=>e.w==="me").length;
+  r.t.forEach(L=>{let k=D.fls.findIndex((x,q)=>x===L&&D.fn[q].length<L);if(k<0)k=D.fls.indexOf(L);if(k>=0)D.fn[k].push(tn)});
+  r.sunk.forEach(L=>{let b=-1;D.fls.forEach((x,q)=>{if(x===L&&!D.fs[q]&&(b<0||D.fn[q].length>D.fn[b].length))b=q});if(b>=0)D.fs[b]=true});
+  if(r.all){duEnd(true);v3Card("o",D.res);return}
+  D.turn="op";D.msg=v3Ans(r.h,cells.length,r.sunk,r.t);du3Render();v3Card("o",D.res);duSave();v3Assist();
+  duT=setTimeout(()=>{if(DU!==D||D.phase!=="play")return;D.focus="op";D.res=null;D.msg="Der Computer zielt auf deine Flotte …";du3Render();duT=setTimeout(v3Op,700)},2600)}
+// The answer as big symbols: one per shot (hits first, the order says nothing about the cells), sunk ships below
+function v3Pips(h,n,s,big,t){return'<span class="rp'+(big?" bg":"")+'">'+[...Array(n)].map((_,k)=>k<h?'<i class="h">'+(t&&t[k]?"<b>"+t[k]+"<small>er</small></b>":ICO.fire)+"</i>":'<i class="w">'+ICO.water+"</i>").join("")+"</span>"}
+function v3ResHTML(r,big){return v3Pips(r.h,r.n,r.s,big,r.t)+'<span class="rt"><b'+(r.h?"":' class="no"')+'>'+(r.h?r.h+" Treffer":"Kein Treffer")+"</b>"+(r.n-r.h?"<span>"+(r.n-r.h)+"× Wasser</span>":"")+"</span>"+
+  (r.s.length?'<span class="rs">'+r.s.map(L=>'<em><i>'+"<u></u>".repeat(L)+"</i>"+L+"er versenkt!</em>").join("")+"</span>":"")}
+let v3CT=0;
+function v3Card(b,r){const el=$(b==="o"?"rco":"rcm");if(!el)return;clearTimeout(v3CT);document.querySelectorAll("#dz .rcard").forEach(e=>e.classList.remove("on"));
+  const bw=$(b==="o"?"deb":"dmb").offsetWidth||260;el.style.setProperty("--k",Math.max(.55,Math.min(1.1,bw/270)).toFixed(2));
+  el.className="rcard"+(r.w==="op"?" op":"")+(r.h?" hit":"")+(r.s.length?" sunk":"");el.innerHTML=v3ResHTML(r,true);void el.offsetWidth;el.classList.add("on");
+  v3CT=setTimeout(()=>el.classList.remove("on"),r.s.length?2400:2000)}
 // Computer: knows only the sums of its own volleys. Leicht shoots at random, Mittel and Schwer sample fleets that fit the answers
-function v3Pick(D){const z=D.z,N=z*z,un=[];for(let i=0;i<N;i++)if(!D.sm[i])un.push(i);const n=Math.min(3,un.length),V=v3View(D,"op");
-  const open=un.filter(i=>V.fact[i]!==1);const pool=open.length>=n?open:un;
+function v3Pick(D){const z=D.z,N=z*z,un=[];for(let i=0;i<N;i++)if(!D.sm[i])un.push(i);const V=v3View(D,"op");
+  const open=un.filter(i=>V.fact[i]!==1),re=[];for(let i=0;i<N;i++)if(D.sm[i]&&!V.fact[i])re.push(i);const n=3;
+  let pool=open.length>=n?open:un;if(pool.length<n)pool=pool.concat(re);if(pool.length<n){pool=[...Array(N).keys()]}
   if(D.ai==="Leicht"){const a=pool.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
   const S=v3Samples(D,V,D.ai==="Schwer"?40:12,D.ai==="Schwer"?220:90);if(!S.length)return pool.slice(0,n);
-  const w=Array(N).fill(0);S.forEach(s=>s.forEach((v,i)=>w[i]+=v));
-  const sc=pool.map(i=>[i,w[i]+(D.ai==="Mittel"?Math.random()*S.length*.35:Math.random()*.01)]).sort((a,b)=>b[1]-a[1]);
+  const w=Array(N).fill(0);S.forEach(s=>s.forEach((v,i)=>w[i]+=v));const P=[...new Set(pool.concat(re))];
+  // A second shot at an open cell only tells something, it sinks nothing: worth it when the cell is a real toss-up
+  const val=i=>D.sm[i]?Math.min(w[i],S.length-w[i])*.7:w[i];
+  const sc=P.map(i=>[i,val(i)+(D.ai==="Mittel"?Math.random()*S.length*.35:Math.random()*.01)]).sort((a,b)=>b[1]-a[1]);
   return sc.slice(0,n).map(x=>x[0])}
 function v3Op(){const D=DU;if(!D||D.phase!=="play"||D.turn!=="op"||$("app").hidden)return;const cells=v3Pick(D);D.aimOp=[];
   let k=0;const show=()=>{if(DU!==D||D.phase!=="play")return;if(k<cells.length){D.aimOp.push(cells[k++]);du3Render();duT=setTimeout(show,420);return}
-    D.aimOp=[];const r=v3Volley(D,"op",cells);D.lastO3=cells;
-    if(r.all){D.msg="Computer: "+v3Ans(r.h,cells.length,r.sunk);duEnd(false);return}
-    D.msg="Computer: "+v3Ans(r.h,cells.length,r.sunk);du3Render();duSave();
-    duT=setTimeout(()=>{if(DU!==D||D.phase!=="play")return;D.turn="me";D.focus="me";D.msg="Du bist dran: wähle drei Felder";du3Render();duSave()},1700)};show()}
+    D.aimOp=[];const r=v3Volley(D,"op",cells);D.lastO3=cells;D.res={w:"op",h:r.h,n:cells.length,s:r.sunk,t:r.t};
+    if(r.all){D.msg="Computer: "+v3Ans(r.h,cells.length,r.sunk,r.t);duEnd(false);return}
+    D.msg="Computer: "+v3Ans(r.h,cells.length,r.sunk,r.t);du3Render();duSave();
+    duT=setTimeout(()=>{if(DU!==D||D.phase!=="play")return;D.turn="me";D.focus="me";D.res=null;D.msg="Du bist dran: wähle drei Felder";du3Render();duSave()},2600)};show()}
+// A turn number in the enemy fleet moves on to the next ship of the same length that still has room
+function v3Move(k,j){const D=DU;if(!D||D.phase==="setup")return;const L=D.fls[k],n=D.fls.length;
+  for(let d=1;d<n;d++){const q=(k+d)%n;if(D.fls[q]===L&&D.fn[q].length<L){const v=D.fn[k].splice(j,1)[0];D.fn[q].push(v);D.fn[q].sort((a,b)=>a-b);du3Render();duSave();return}}
+  toast(D.fls.filter(x=>x===L).length>1?"Kein anderes "+L+"er hat noch Platz":"Es gibt nur ein "+L+"er")}
 function v3Tap(i){const D=DU;if(!D||D.phase!=="play"||D.turn!=="me")return;const t=D.tool3,ce=D.asst&&D.cert&&D.cert[i];
   if(t==="aim"){if(ce&&(D.so[i]||ce===1)){D.fo[i]=ce;D.no[i]=0}
-    else if(D.so[i])return toast("Dort hast du schon geschossen");
     else{const k=D.aim.indexOf(i);if(k>=0)D.aim.splice(k,1);else if(D.aim.length>=3)return toast("Schon drei Ziele gewählt");else D.aim.push(i)}}
   else if(D.fo[i])return toast("Das steht schon fest");
   else if(t==="water")D.no[i]=D.no[i]===1?0:1;else if(t==="ship")D.no[i]=D.no[i]===2?0:2;else D.no[i]=0;
   if(t!=="aim"){const k=D.aim.indexOf(i);if(k>=0)D.aim.splice(k,1)}
   v3AutoNotes(D);du3Render();duSave();if(t==="aim"&&ce)v3Assist()}
 function du3Render(){const D=DU;if(!D||!D.v3||D.phase==="setup")return;const z=D.z,dz=$("dz"),N=z*z,end=D.phase==="end";dz.hidden=false;dz.classList.remove("su");dz.classList.add("v3");
-  const sel=D.sel>=0?D.log[D.sel]:null,big=sel?(sel.w==="me"?"o":"m"):(end?"o":D.focus==="op"?"m":"o");
-  if(dz.dataset.ph!=="play3"){dz.dataset.ph="play3";const pan=(id,t,b,f,cl,rl,o)=>'<div class="dpan'+(o?" op":"")+'" id="'+id+'"><div class="dhd"><b>'+t+'</b><span id="'+id+'n"></span></div><div class="drow"><div class="dbx"><i></i><div class="cl" id="'+cl+'"></div><div class="rl" id="'+rl+'"></div><div class="dbd" id="'+b+'"></div></div><div class="dfl" id="'+f+'"></div></div></div>';
-    dz.innerHTML='<div class="dst" id="dst"></div>'+pan("dpo","Gegner","deb","dlo","clo","rlo",0)+'<div class="d3t" id="d3t"></div>'+pan("dpm","Deine Flotte","dmb","dlm","clm","rlm",1)+'<div class="dlog" id="dlog"></div>'}
-  const st=$("dst");st.className="dst"+((sel&&sel.w==="op")||(!sel&&D.focus==="op"&&!end)?" op":"")+(sel?" lg":"");
-  st.textContent=sel?(sel.w==="me"?"Zug "+(D.log.filter((e,k)=>e.w==="me"&&k<=D.sel).length):"Computer "+(D.log.filter((e,k)=>e.w==="op"&&k<=D.sel).length))+": "+sel.c.map(i=>cName(i,z)).join(" · ")+" → "+v3Ans(sel.h,sel.c.length,sel.s):end?(D.win?"Gewonnen!":"Verloren · "+(D.msg||"")):D.msg||"Du bist dran: wähle drei Felder";
-  $("dpo").className="dpan"+(big==="o"?" act big":" sm");$("dpm").className="dpan op"+(big==="m"?" act big":" sm");
+  v3Fix(D);const sel=D.sel>=0&&D.log[D.sel]&&D.log[D.sel].w==="me"?D.log[D.sel]:null,selN=sel?D.log.filter((e,k)=>e.w==="me"&&k<=D.sel).length:0;
+  if(dz.dataset.ph!=="play4"){dz.dataset.ph="play4";
+    dz.innerHTML='<div class="dst" id="dst"></div>'+
+      '<div class="dpan big act" id="dpo"><div class="dhd"><b>Gegner</b><span id="dpon"></span></div><div class="dbx"><i></i><div class="cl" id="clo"></div><div class="rl" id="rlo"></div><div class="dbd" id="deb"></div><div class="rcard" id="rco"></div></div><div class="dfl3" id="dlo"></div></div>'+
+      '<div class="d3t" id="d3t"></div><div class="dlog" id="dlog"></div>'+
+      '<div class="dpan mini op" id="dpm"><div class="drow"><div class="dbx"><i></i><div class="cl" id="clm"></div><div class="rl" id="rlm"></div><div class="dbd" id="dmb"></div></div><div class="mcol"><div class="dhd"><b>Deine Flotte</b><span id="dpmn"></span></div><div class="dfl" id="dlm"></div><div class="dlast" id="dlast"></div></div></div></div>'}
+  const opT=!end&&D.turn==="op";
+  const st=$("dst");st.className="dst"+(opT&&D.res&&D.res.w==="op"||opT&&!D.res?" op":"")+(sel?" lg":"");
+  if(sel)st.innerHTML='<span class="sl">Zug '+selN+": "+sel.c.map(i=>cName(i,z)).join(" · ")+'</span><span class="sr">'+v3ResHTML({h:sel.h,n:sel.c.length,s:sel.s,t:sel.t})+"</span>";
+  else if(D.res&&!end)st.innerHTML='<span class="sl">'+(D.res.w==="op"?"Computer":"Zug "+D.log.filter(e=>e.w==="me").length)+'</span><span class="sr">'+v3ResHTML(D.res)+"</span>";
+  else st.textContent=end?(D.win?"Gewonnen!":"Verloren · "+(D.msg||"")):D.msg||"Du bist dran: wähle drei Felder";
+  $("dpm").className="dpan mini op"+(opT?" act":"");$("dpo").className="dpan big"+(opT?"":" act");
   const L=k=>String.fromCharCode(65+k);["clo","clm"].forEach(id=>{$(id).style.gridTemplateColumns="repeat("+z+",minmax(0,1fr))";$(id).innerHTML=[...Array(z)].map((_,k)=>"<b>"+L(k)+"</b>").join("")});
   ["rlo","rlm"].forEach(id=>{$(id).style.gridTemplateRows="repeat("+z+",minmax(0,1fr))";$(id).innerHTML=[...Array(z)].map((_,k)=>"<b>"+(k+1)+"</b>").join("")});
-  // Enemy board: aims, facts, notes, open shots ("?"), ticks of the assistance, heat map, highlighted volley from the log
-  const hl=sel&&sel.w==="me"?new Set(sel.c):null,conf=new Set(D.conf||[]),cert=D.asst?D.cert||{}:{},hm=D.asst&&D.heat?D.heatMap:null;
-  let hmx=0;if(hm)hm.forEach((v,i)=>{if(!D.so[i]&&!D.fo[i]&&!D.no[i]&&v>hmx)hmx=v});
+  // Turn numbers of your shots per cell (a cell can be shot more than once)
+  const tn=[...Array(N)].map(()=>[]);let m=0;D.log.forEach(e=>{if(e.w!=="me")return;m++;e.c.forEach(i=>tn[i].push(m))});
+  const hl=sel?new Set(sel.c):null,conf=new Set(D.conf||[]),cert=D.asst?D.cert||{}:{},hm=D.asst&&D.heat?D.heatMap:null;
+  let hmx=0;if(hm)hm.forEach((v,i)=>{if(!D.fo[i]&&!D.no[i]&&v>hmx)hmx=v});
   const sunkO=duShips(D.op,z).filter(cs=>cs.every(i=>D.so[i]>0));
   $("deb").style.gridTemplateColumns="repeat("+z+",minmax(0,1fr))";
   $("deb").innerHTML=[...Array(N).keys()].map(i=>{let c="dc",x="";const f=D.fo[i],n=D.no[i],ai=D.aim.indexOf(i),rev=end&&D.op[i];
     if(end&&sunkO.some(cs=>cs.includes(i))){c+=" sk";x='<u style="border-radius:'+RAD[duPiece(D.op,i,z)]+'"></u>'}
     else if(f===2||n===2){c+=f?" sh":" sh nt";x='<u style="border-radius:'+RAD[shape(i,j=>D.fo[j]===2||D.no[j]===2,z)]+'"></u>'}
-    else if(f===1||n===1){x='<s class="'+(f?"":"nt")+'"></s>'}
-    else if(D.so[i]){c+=" q";x="<b>?</b>"}
+    else if(f===1||n===1){c+=" wa";x='<s class="'+(f?"":"nt")+'"></s>'}
+    else if(D.so[i])c+=" q";
     else if(rev){c+=" rv";x='<u style="border-radius:'+RAD[duPiece(D.op,i,z)]+'"></u>'}
+    if(tn[i].length){const t=tn[i];x+='<b class="tn'+(t.length>1?" m":"")+(sel&&t.includes(selN)?" on":"")+'">'+t.join("·")+"</b>"}
     if(ai>=0){c+=" aim";x+='<em>'+(ai+1)+"</em>"}
     if(cert[i]&&!f)x+='<span class="ck'+(cert[i]===2?" s":"")+'">'+ICO.check+"</span>";
-    if(hm&&hmx&&!D.so[i]&&!f&&!n&&hm[i]>hmx*.15)x='<i class="hm" style="opacity:'+(Math.pow(hm[i]/hmx,1.6)*.62).toFixed(2)+'"></i>'+x;
+    if(hm&&hmx&&!f&&!n&&hm[i]>hmx*.15)x='<i class="hm" style="opacity:'+(Math.pow(hm[i]/hmx,1.6)*.62).toFixed(2)+'"></i>'+x;
     if(conf.has(i))c+=" cf";if(D.lastV&&D.lastV.includes(i)&&!sel)c+=" lv";if(hl)c+=hl.has(i)?" hl":" dim";
     if(!end&&D.turn==="me")c+=" tg";return'<div class="'+c+'" data-i="'+i+'">'+x+"</div>"}).join("");
-  // Own board: your fleet, the computer's shots (exact), its current aims
-  const hm2=sel&&sel.w==="op"?new Set(sel.c):null;
+  // Enemy fleet: every hit writes its turn number into a ship of that length, from left to right; tap a number to move it to another ship of the same length
+  $("dlo").innerHTML=D.fls.map((Lg,k)=>{const a=D.fn[k],seg=[...Array(Lg)].map((_,j)=>a[j]!==undefined?'<span class="fnum'+(sel&&a[j]===selN?" on":"")+'" data-k="'+k+'" data-j="'+j+'">'+a[j]+"</span>":"<span></span>").join("")+
+    a.slice(Lg).map((v,j)=>'<span class="fnum ov'+(sel&&v===selN?" on":"")+'" data-k="'+k+'" data-j="'+(Lg+j)+'">'+v+"</span>").join("");
+    return'<div class="fs3'+(D.fs[k]?" x":"")+'"><small>'+Lg+"</small>"+seg+"</div>"}).join("");
+  // Own board (small): your fleet, the computer's shots, its current aims
   $("dmb").style.gridTemplateColumns="repeat("+z+",minmax(0,1fr))";
   $("dmb").innerHTML=[...Array(N).keys()].map(i=>{let c="dc",x="";const s=D.me[i],v=D.sm[i],sk=s&&duShips(D.me,z).some(cs=>cs.includes(i)&&cs.every(j=>D.sm[j]));
     if(s){x='<u style="border-radius:'+RAD[duPiece(D.me,i,z)]+'"></u>';if(sk)c+=" sk";else if(v)c+=" ht"}
     if(v&&s&&!sk)x+='<i class="hx2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></i>';if(v&&!s)x+="<s></s>";
     const ao=(D.aimOp||[]).indexOf(i);if(ao>=0){c+=" aim op";x+="<em>"+(ao+1)+"</em>"}
-    if(D.lastO3&&D.lastO3.includes(i)&&!sel)c+=" lv op";if(hm2)c+=hm2.has(i)?" hl":" dim";return'<div class="'+c+'" data-i="'+i+'">'+x+"</div>"}).join("");
-  // Fleets beside the boards: enemy sunk lengths (announced), own ships with hit cells
-  const annL=[];D.log.filter(e=>e.w==="me").forEach(e=>annL.push(...e.s));const al=annL.slice();
-  $("dlo").innerHTML=D.fl.slice().sort((a,b)=>b-a).map(Lg=>{const k=al.indexOf(Lg),x=k>=0;if(x)al.splice(k,1);return'<div class="fs2'+(x?" x":"")+'">'+"<span></span>".repeat(Lg)+"</div>"}).join("");
+    if(D.lastO3&&D.lastO3.includes(i))c+=" lv op";return'<div class="'+c+'" data-i="'+i+'">'+x+"</div>"}).join("");
   $("dlm").innerHTML=duShips(D.me,z).sort((a,b)=>b.length-a.length).map(cs=>{const sk=cs.every(i=>D.sm[i]);return'<div class="fs2 own'+(sk?" x":"")+'">'+cs.map(i=>'<span class="'+(D.sm[i]?"h":"")+'"></span>').join("")+"</div>"}).join("");
-  $("dpon").textContent="noch "+(D.fl.length-annL.length)+" Schiffe";$("dpmn").textContent="noch "+duShips(D.me,z).filter(cs=>!cs.every(i=>D.sm[i])).length+" Schiffe";
-  // Tools (only in your turn) and the log
+  const lo=D.log.filter(e=>e.w==="op").pop();
+  $("dlast").innerHTML="<small>Computer"+(lo?" · Zug "+D.log.filter(e=>e.w==="op").length:"")+"</small>"+(lo?v3Pips(lo.h,lo.c.length,lo.s,0,lo.t)+(lo.s.length?'<span class="rs">'+lo.s.map(L=>"<em>"+L+"er ✕</em>").join("")+"</span>":""):'<span class="lge">noch kein Schuss</span>');
+  const sunkN=D.fs.filter(x=>x).length;
+  $("dpon").textContent="noch "+(D.fls.length-sunkN)+" Schiffe";$("dpmn").textContent="noch "+duShips(D.me,z).filter(cs=>!cs.every(i=>D.sm[i])).length+" Schiffe";
+  // Tools (only in your turn) and the log of your turns
   const my=!end&&D.turn==="me"&&!sel,tb=(id,ic,l,on)=>'<button class="tb'+(on?" on":"")+'" id="'+id+'" aria-label="'+l+'"><b>'+ic+"</b><span>"+l+"</span></button>";
   $("d3t").className="d3t"+(my?"":" off");
   $("d3t").innerHTML=tb("t3a",ICO.aim,"Zielen",D.tool3==="aim")+tb("t3w",ICO.water,"Wasser",D.tool3==="water")+tb("t3s",ICO.ship,"Schiff",D.tool3==="ship")+tb("t3e",ICO.erase,"Löschen",D.tool3==="erase")+tb("t3h",ICO.heat,"Karte",D.heat&&D.asst)+
-    '<button class="fire'+(D.aim.length>=Math.min(3,D.so.filter(v=>!v).length)?" rdy":"")+'" id="t3f"><b>'+ICO.fire+"</b>Feuer! <i>"+D.aim.length+"/3</i></button>";
-  let mi=0,oi=0;const items=D.log.map((e,k)=>{const lab=e.w==="me"?"Zug "+(++mi):"PC "+(++oi);return'<button class="lgi'+(e.w==="op"?" op":"")+(D.sel===k?" on":"")+'" data-l="'+k+'"><b>'+lab+" · "+v3Ans(e.h,e.c.length,e.s)+"</b><span>"+e.c.map(i=>cName(i,z)).join(" ")+"</span></button>"}).reverse();
-  $("dlog").innerHTML=items.length?items.join(""):'<span class="lge">Logbuch: hier erscheinen alle Züge. Antippen zeigt sie im Feld.</span>';
+    '<button class="fire'+(D.aim.length>=3?" rdy":"")+'" id="t3f"><b>'+ICO.fire+"</b>Feuer! <i>"+D.aim.length+"/3</i></button>";
+  let mi=0;const items=[];D.log.forEach((e,k)=>{if(e.w!=="me")return;mi++;items.push('<button class="lgi'+(D.sel===k?" on":"")+'" data-l="'+k+'"><b><i>'+mi+"</i>"+v3Pips(e.h,e.c.length,e.s,0,e.t)+(e.s.length?'<em class="lsk">'+e.s.map(L=>L+"er ✕").join(" ")+"</em>":"")+"</b><span>"+e.c.map(i=>cName(i,z)).join(" ")+"</span></button>")});
+  $("dlog").innerHTML=items.length?items.reverse().join(""):'<span class="lge">Logbuch: hier erscheinen deine Züge. Antippen zeigt sie im Feld und in der Flotte.</span>';
   duFit3()}
-// Sizes: the board where something happens is large, the other about half as large; fleets beside, coordinates at the edge
-function duFit3(){const dz=$("dz"),W=dz.clientWidth,D=DU;if(!D)return;const pb=$("dpo"),pm=$("dpm"),bo=$("deb"),bm=$("dmb");if(!bo)return;
-  const bigO=pb.classList.contains("big"),B=bigO?bo:bm,S=bigO?bm:bo,BF=bigO?$("dlo"):$("dlm"),SF=bigO?$("dlm"):$("dlo"),n=D.fl.length,mL=Math.max(...D.fl);
-  // Measure without transitions (a running transition would report the old size), then glide from the old to the new size
-  const prev=[bo,bm].map(b=>b.style.width);dz.classList.add("nt");
-  [bo,bm].forEach(b=>{b.style.width=b.style.height="40px"});[$("dlo"),$("dlm")].forEach(f=>f.style.height="40px");
-  const kids=[...dz.children],used=kids.reduce((t,k)=>t+k.offsetHeight,0)+8*(kids.length-1)+12,rest=dz.clientHeight-(used-80)-4;
-  let seg=Math.max(7,Math.min(14,Math.floor((W*.2-(mL-1)*2)/mL))),cw=mL*seg+(mL-1)*2,s=Math.min(W-cw-30,rest/1.5);
-  while(seg>5&&n*(seg+4)-4>s){seg--;cw=mL*seg+(mL-1)*2;s=Math.min(W-cw-30,rest/1.5)}
-  const set=v=>{const sm=Math.round(v*.5),sseg=Math.max(2,Math.min(seg,Math.floor((sm-(n-1)*2)/n))),scw=mL*sseg+(mL-1)*1.5;
-    B.style.width=B.style.height=v+"px";S.style.width=S.style.height=sm+"px";BF.style.setProperty("--sg",seg+"px");BF.style.height=v+"px";BF.style.width=cw+"px";
-    SF.style.setProperty("--sg",sseg+"px");SF.style.height=sm+"px";SF.style.width=scw+"px"};
-  s=Math.max(110,Math.floor(s));set(s);while(s>110&&dz.scrollHeight>dz.clientHeight+1){s-=4;set(s)}
-  const fin=[bo,bm].map(b=>b.style.width);if(prev[0]&&prev[1]&&(prev[0]!==fin[0]||prev[1]!==fin[1])){[bo,bm].forEach((b,k)=>{b.style.width=b.style.height=prev[k]});void dz.offsetWidth;dz.classList.remove("nt");[bo,bm].forEach((b,k)=>{b.style.width=b.style.height=fin[k]})}else dz.classList.remove("nt")}
+// Older saves: fleet notes and ship lengths per hit
+function v3Fix(D){if(!D.fls)D.fls=D.fl.slice().sort((a,b)=>b-a);if(!D.fn)D.fn=D.fls.map(()=>[]);if(!D.fs)D.fs=D.fls.map(()=>false)}
+// Sizes: the enemy board as large as possible with its fleet below, your own board small at the bottom
+function duFit3(){const dz=$("dz"),W=dz.clientWidth,D=DU;if(!D)return;const bo=$("deb"),bm=$("dmb"),fl=$("dlo");if(!bo)return;
+  const segFor=s=>Math.max(13,Math.min(24,Math.floor(s/(D.z+1.2))));
+  const set=s=>{const sm=Math.max(72,Math.min(124,Math.round(s*.36)));bm.style.width=bm.style.height=sm+"px";$("dpm").querySelector(".mcol").style.height=(sm+2)+"px";bo.style.width=bo.style.height=s+"px";bo.style.setProperty("--cs",(s/D.z).toFixed(1)+"px");fl.style.setProperty("--sg",segFor(s)+"px");fl.style.width=(s+13)+"px"};
+  // Sticky: within one game and window size the board only shrinks, so it does not jump from turn to turn
+  const key=W+"x"+dz.clientHeight+"x"+D.z;let s=Math.floor(Math.min(W-16,420));if(D._fk===key&&D._fs)s=Math.min(s,D._fs);
+  set(s);while(s>150&&dz.scrollHeight>dz.clientHeight+1){s-=4;set(s)}D._fk=key;D._fs=s}
 // ---- Variants ----
 // A variant saves the current board as a starting point. Everything entered afterwards is shown in the variant color.
 // Discard returns to the saved board, adopt keeps the moves. Up to three nested levels, each with its own color.
@@ -1512,7 +1587,7 @@ $("hsbody").onclick=e=>{const id=e.target.id;
 $("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
 function fireworks(done){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
-  const c=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+  const c=document.createElement("canvas"),dpr=Math.min((devicePixelRatio||1)*(window.UIK||1),3),W=innerWidth,H=innerHeight;
   c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30";c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
   const x=c.getContext("2d");x.scale(dpr,dpr);
   const cols=["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
@@ -1555,8 +1630,10 @@ function helpH(){const cur=DU?(DU.v3?"duel3":"duel"):gameDaily?"daily":gameMd,ic
   if(cur==="daily")h+='<div class="hsub">Heute: '+MD[gameMd].n+"</div>"+(gameMd==="classic"?"":HV[gameMd].map(t=>row(HI[gameMd],t)).join(""));
   const tr=(i,t)=>'<div class="hi"><span class="ic tl">'+i+"</span><p>"+t+"</p></div>";
   if(cur==="duel3")return h+'<div class="hsec">Ein Zug</div>'+
-    tr(ICO.aim,"<b>Zielen</b>: drei freie Felder antippen, sie bekommen die Marken 1 bis 3. Nochmal antippen nimmt eine Marke weg.")+
-    tr(ICO.fire,"<b>Feuer!</b> schießt alle drei. Die Antwort steht oben, die drei Felder bekommen ein „?“, bis klar ist, was sie sind. „3× Wasser“ und „3 Treffer“ werden sofort eingetragen.")+
+    tr(ICO.aim,"<b>Zielen</b>: drei Felder antippen, sie bekommen die Marken 1 bis 3. Auch schon beschossene Felder gehen: ein zweiter Schuss verrät mehr über die Summe. Nochmal antippen nimmt eine Marke weg.")+
+    tr(ICO.fire,"<b>Feuer!</b> schießt alle drei. Die Antwort nennt die Treffer mit Schiffslänge, z. B. „1 Treffer (3er), 2× Wasser“ – aber nicht, welches Feld getroffen hat. Die drei Felder bekommen die Zugnummer. „3× Wasser“ und „3 Treffer“ werden sofort eingetragen.")+
+    '<div class="hsec">Gegner-Flotte</div>'+
+    tr('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="6.2" height="8" rx="4" fill="#9c4f46"/><rect x="8.9" y="8" width="6.2" height="8" rx="1.2" fill="#9c4f46"/><rect x="15.8" y="8" width="6.2" height="8" rx="4" fill="#3b3c41"/><text x="5.1" y="14.3" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Geist Mono,monospace">2</text><text x="12" y="14.3" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Geist Mono,monospace">5</text></svg>',"Jeder Treffer trägt seine Zugnummer ins getroffene Schiff unter dem Feld ein, von links nach rechts. Gibt es mehrere Schiffe dieser Länge, landet sie im ersten mit Platz; eine Nummer antippen schiebt sie ins nächste gleich lange Schiff. Versenkte Schiffe leuchten rot.")+
     '<div class="hsec">Notizen</div>'+
     tr(ICO.water,"<b>Wasser</b> und <b>Schiff</b> tragen deine Schlüsse ein, auf „?“-Feldern oder freien Feldern. Notizen sind halb durchsichtig, sicher Bekanntes voll gefärbt.")+
     tr(ICO.ship,"Sind in einem Zug alle Treffer (oder alle Wasser) markiert, ergänzt das Spiel die übrigen Felder des Zugs. Widersprüche werden rot umrandet.")+
@@ -1565,9 +1642,9 @@ function helpH(){const cur=DU?(DU.v3?"duel3":"duel"):gameDaily?"daily":gameMd,ic
     tr('<span class="ck s" style="position:static;width:20px;height:20px">'+ICO.check+"</span>","Ein grünes Häkchen heißt: Dieses Feld steht nach allen Antworten sicher fest (helles Häkchen Wasser, kräftiges Schiff). Mit „Zielen“ antippen übernimmt es; ein sicheres Schiffsfeld ohne Schuss wird zum Ziel.")+
     tr(ICO.heat,"<b>Karte</b> zeigt, wo die übrigen Schiffe am wahrscheinlichsten liegen. Abschalten lässt sich die Assistenz im Menü.")+
     '<div class="hsec">Logbuch</div>'+
-    tr('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 8h6M10 11h4"/></svg>',"Ganz unten stehen alle Züge, der neueste vorn, Computer-Züge mit korallem Rand. Antippen zeigt die drei Felder im Feld (blau umrandet) und oben die Antwort; nochmal antippen schaltet zurück.")+
+    tr('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 8h6M10 11h4"/></svg>',"Unter den Werkzeugen stehen deine Züge, der neueste vorn. Antippen zeigt die drei Felder (blau) und die Zugnummer in der Flotte, oben die Antwort; nochmal antippen schaltet zurück.")+
     '<div class="hsec">Felder</div>'+
-    tr('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="13" height="13" rx="2" fill="none" stroke="#c9b17a" stroke-width="1.8"/><rect x="16" y="14" width="6" height="6" rx="1.2" fill="none" stroke="#8a8a8a" stroke-width="1.5"/></svg>',"Das Feld, auf dem gerade etwas passiert, ist groß, das andere halb so groß. Der Computer schießt ebenfalls dreimal, bei dir antwortet das Spiel automatisch. In der Bestenliste zählen die wenigsten Züge bis zum Sieg.")+
+    tr('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="13" height="13" rx="2" fill="none" stroke="#c9b17a" stroke-width="1.8"/><rect x="16" y="14" width="6" height="6" rx="1.2" fill="none" stroke="#8a8a8a" stroke-width="1.5"/></svg>',"Oben groß das Feld des Gegners mit seiner Flotte, unten klein deine eigene Flotte mit der letzten Antwort an den Computer. Er schießt ebenfalls dreimal und bekommt dieselben Antworten. In der Bestenliste zählen die wenigsten Züge bis zum Sieg.")+
     '<button class="main" id="hpok" style="margin-top:14px">Los geht’s</button>';
   if(cur==="duel")return h+'<div class="hsec">So geht’s</div>'+
     row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.5-1.7L9 16"/></svg>',"Oben das Feld des Gegners, unten deine Flotte, beide gleich groß. Wer dran ist, dessen Feld ist hell und umrandet. Tippe aufs Gegnerfeld, um zu schießen.")+
