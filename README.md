@@ -94,6 +94,10 @@ Brücken: a Hashi (bridges) puzzle game. Connect all islands with horizontal or 
 
 Sudoku in four sizes (6×6, 9×9, 12×12, 16×16) and three levels graded by solving techniques, with notes, Auto Notizen, variants as in Schiffe versenken, hints (+30 s), check, highscores per size, saved game and an own icon. The source, the generator and a full feature description live in the separate repository [Jo2806/Sudoku](https://github.com/Jo2806/Sudoku); `sudoku.html` here is its built `index.html` (with the link preview pointing to this repository), so it is served by the same GitHub Pages site as the other games. Manifest `sudoku.webmanifest`, icons `sudoku-icon-192.png` and `sudoku-icon-512.png`, link preview image `sudoku-og.png`.
 
+## iPad
+
+`wordle.html` scales its whole phone layout up on wide and tall screens (iPad portrait: at least 700×900): the body is drawn with `transform: scale(--z)`, where `--z` = min(width/520, height/820). The iPhone and landscape screens keep scale 1 and are unchanged.
+
 ## Versioning and diagnostics
 
 - The version (`vYYYY-MM-DD.N`) is shown at the bottom right of each start screen and is defined by the `APP_VER` constant in the script.
