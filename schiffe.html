@@ -109,13 +109,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .pr.s .pb b{height:24px;font-size:18px}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#mo,#hs,#sp{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:12}
+#mo,#hs,#sp{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px 16px calc(16px + var(--gapb,0px));z-index:12}
 /* Update banner: appears when a newer version is online; a tap reloads (as in Wordle) */
 #upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
 #upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
 /* "Was ist neu": every version, newest first; only the list scrolls, the button stays at the bottom */
-#wn{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px);z-index:13}
+#wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:13}
 #wn[hidden]{display:none}
 #wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}#wnok{flex:none;margin:12px 0 0}
 #wnv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
@@ -161,7 +161,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .len.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
 .len small{font-size:.8em;opacity:.7;margin-left:3px;white-space:nowrap}
 .main{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin-top:6px}
-#ver{text-align:right;margin-top:10px;font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.75;pointer-events:none;user-select:none}
+#ver{display:block;margin:2px -6px -8px auto;padding:8px 6px;background:transparent;border:0;text-align:right;font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.75;user-select:none;cursor:pointer;text-decoration:underline dotted;text-decoration-color:rgba(141,139,134,.55);text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
 #hs{padding:12px 8px}
 #hs .hbox{padding:16px 10px}
 #sp{z-index:15}
@@ -269,7 +269,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #md .t{flex:1;min-width:0;line-height:1.2}#md b{display:block;font-weight:600;font-size:15px;color:var(--gold)}#md small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #md .chv{flex:none;color:var(--gold);transition:transform .2s}#md.open .chv{transform:rotate(180deg)}
 #md svg.ic{width:34px;height:34px;flex:none}
-#mdl{position:fixed;inset:0;z-index:12;background:rgba(10,10,11,.6);animation:mdf .18s ease-out}
+#mdl{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));z-index:12;background:rgba(10,10,11,.6);animation:mdf .18s ease-out}
 @keyframes mdf{from{opacity:0}}
 .mdb{position:absolute;background:#232427;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow-y:auto;animation:mdu .2s cubic-bezier(.2,.8,.3,1)}
 @keyframes mdu{from{opacity:0;transform:translateY(10px)}}
@@ -324,11 +324,11 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #start #hs0{margin-top:10px}
 #start #ct:not([hidden])+#go{margin-top:10px;background:var(--panel);border:1px solid var(--line);color:var(--tx)}
 .cont small{display:block;font:500 11.5px "Geist Mono",monospace;opacity:.72;margin-top:3px}#start .main.cont{height:60px}#start.f2 .main.cont,#start.f3 .main.cont{height:54px}
-#start #ver{margin-top:12px}
+#start #ver{margin-top:4px}
 #start.f1 .lbl{margin:11px 0 7px}#start.f1 #demo{margin:12px 0 12px}#start.f1 .acts{padding-top:16px}#start.f1 #flb{margin-top:10px}
-#start.f2 h1{font-size:32px;margin:2px 0 0}#start.f2 #md,#start.f2 #flb{height:52px}#start.f2 .len{height:42px}#start.f2 .main{height:48px}#start.f2 #hs0{margin-top:8px}#start.f2 #ver{margin-top:8px}
+#start.f2 h1{font-size:32px;margin:2px 0 0}#start.f2 #md,#start.f2 #flb{height:52px}#start.f2 .len{height:42px}#start.f2 .main{height:48px}#start.f2 #hs0{margin-top:8px}#start.f2 #ver{margin-top:0}
 #start.f3{padding-top:8px}#start.f3 h1{font-size:30px}#start.f3 .lbl{font-size:11px;margin:8px 0 5px}#start.f3 #demo{margin:8px 0 8px}#start.f3 #md,#start.f3 #flb{height:46px}#start.f3 #md small,#start.f3 #flb small{display:none}#start.f3 .len{height:40px}#start.f3 .main{height:46px}#start.f3 .acts{padding-top:12px}
-#fz{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:12}
+#fz{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px 16px calc(16px + var(--gapb,0px));z-index:12}
 #fz .hbox{padding:20px 20px 18px}
 #fz .lbl{margin:4px 0 8px}
 #fz .st{height:46px}#fz .st button{width:46px;height:38px}
@@ -521,7 +521,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
   <button class="main" id="go">Spiel starten</button>
   <button class="main ghost" id="hs0">Bestenliste</button>
   </div>
-  <div id="ver"></div>
+  <button id="ver" aria-label="Versionsverlauf anzeigen"></button>
 </section>
 <div id="app" hidden>
   <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
@@ -566,7 +566,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-19.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-19.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&window.UIK===1&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -1763,10 +1763,14 @@ const WN_PIC={
   pieces:wP(wPB([[wIc('#pal [data-t="1"]'),"Wasser"],['<i class="pc" style="background:transparent;border:2px solid #cdbf9c;border-radius:4px"></i>',"Schiff"],['<i class="pc"></i>',"Mitte"],['<i class="pc" style="border-radius:50% 50% 0 0"></i>',"Ende"]],1)),
   hint:wP(wPB([[wIc("#hi"),"Tipp"]],0)+'<span class="wclk">01:12 <b style="color:#e08a6a">+30</b></span>'),
   hs:wP('<div class="whs"><b>'+WN_TROPHY+'Bestenliste</b><div class="on"><span>1. 8×8</span><span>02:41</span></div><div><span>2. 8×8</span><span>03:05</span></div><div><span>3. 8×8</span><span>03:52</span></div></div>'),
-  first:wP(wX("classic","l"))
+  first:wP(wX("classic","l")),
+  ver:wP('<div class="wnw" style="width:170px"><b>Bestenliste</b><i></i><i class="s"></i><u style="text-align:right;color:var(--dim);text-decoration:underline dotted;text-underline-offset:3px;font-size:10px">v2026-12-19.3</u></div>')
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-19.3":[
+    {img:WN_PIC.ver,h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, dann siehst du alle Neuerungen."},
+    {h:"Fenster bis ganz unten",t:"Der dunkle Hintergrund hinter Fenstern reicht jetzt bis zum unteren Bildschirmrand."}],
   "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version kommt erst, wenn du auf den blauen Hinweis tippst."}],
   "2026-12-19.1":[
     {img:WN_BANNER,h:"Neue Version: einfach antippen",t:"Erscheint oben dieser blaue Hinweis, tippe darauf. Dein Spiel bleibt erhalten."},
@@ -1828,7 +1832,7 @@ addEventListener("pageshow",e=>{if(e.persisted)checkUpd(true)});
 setInterval(()=>checkUpd(true),5*60*1000);setTimeout(()=>checkUpd(true),3000);
 const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 function wnDate(v){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v);return m?(+m[3])+". "+MON[+m[2]-1]+" "+m[1]:""}
-function showWn(since){
+function showWn(since,hist){
   const pic=x=>x||"";
   // All versions are listed, newest first. The ones since the last version this player saw are marked "Neu".
   const lo=since?verNum(since):verNum(APP_VER)-1,hi=verNum(APP_VER);
@@ -1836,10 +1840,12 @@ function showWn(since){
   const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+"<b>"+e.h+"</b><p>"+e.t+"</p></div>").join("");
   const head=v=>"<span>v"+v+"</span><small>"+wnDate(v)+"</small>"+(verNum(v)>lo?"<strong>Neu</strong>":"");
   // New versions open, the older ones folded (tap to open), so the list stays short
-  const sec=(v,i)=>i&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+"<em>"+WHATS_NEW[v].map(e=>e.h).join(", ")+"</em></summary>"+items(v)+"</details>":'<div class="wns nw"><div class="wnh">'+head(v)+"</div>"+items(v)+"</div>";
-  $("wnv").textContent=nNew>1?nNew+" neue Versionen seit deinem letzten Besuch":"Neu in Version v"+APP_VER;
+  const sec=(v,i)=>(i||hist)&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+"<em>"+WHATS_NEW[v].map(e=>e.h).join(", ")+"</em></summary>"+items(v)+"</details>":'<div class="wns nw"><div class="wnh">'+head(v)+"</div>"+items(v)+"</div>";
+  $("wnv").textContent=hist?"Versionsverlauf · aktuell v"+APP_VER:nNew>1?nNew+" neue Versionen seit deinem letzten Besuch":"Neu in Version v"+APP_VER;
   $("wnb").innerHTML=vs.map(sec).join("");
   $("wn").hidden=false;$("wnb").scrollTop=0}
+// The version number on the start screen opens the full history: everything folded, nothing marked new
+$("ver").onclick=()=>showWn(APP_VER,true);
 $("wn").onclick=e=>{if(e.target.id==="wn"||e.target.id==="wnx"||e.target.id==="wnok")$("wn").hidden=true};
 {const pv=ls.get("sv-ver");if(pv?verNum(pv)<verNum(APP_VER):SV_SEEN)showWn(pv);ls.set("sv-ver",APP_VER)}
 
