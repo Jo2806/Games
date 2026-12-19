@@ -115,6 +115,12 @@ header .rg .back{display:flex;align-items:center;justify-content:center;padding:
 #upd.on{transform:translate(-50%,0)}
 #upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
 .wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:#cfcac0}
+/* Button stays at the bottom, only the list scrolls */
+#wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}#wnok{flex:none;margin:12px 0 0}
+details.wns summary{list-style:none;cursor:pointer;flex-wrap:wrap;margin:0}details.wns summary::-webkit-details-marker{display:none}
+details.wns summary em{flex-basis:100%;font-style:normal;font-size:13.5px;color:#cfcac0;margin-top:6px;padding-right:24px;position:relative}
+details.wns summary em::after{content:"";position:absolute;right:4px;top:3px;width:7px;height:7px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .2s}
+details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wns[open] summary{margin-bottom:12px}details.wns:not([open]){padding-bottom:14px}
 .wns{margin:0 0 6px}.wns+.wns{border-top:1px solid var(--line);padding-top:16px}.wnh{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.wnh span{font:600 13px "Geist Mono",monospace;color:#1b1c1e;background:var(--gold);padding:3px 8px;border-radius:7px}.wnh small{font-size:13px;color:var(--dim)}
 .wnw u{display:block;text-decoration:none;font:500 9px "Geist Mono",monospace;color:var(--gold);margin-top:7px}
 .wnpic{display:flex;justify-content:center;align-items:center;min-height:84px;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.12),rgba(201,177,122,0) 62%),#1e1f21;overflow:hidden}
@@ -866,10 +872,12 @@ function showWn(since){
   const pic=x=>!x?"":/^</.test(x)?x:'<div class="wnpic"><img src="'+x+'" alt=""></div>';
   const lo=since?verNum(since):verNum(APP_VER)-1,hi=verNum(APP_VER);
   const vs=Object.keys(WHATS_NEW).filter(v=>verNum(v)>lo&&verNum(v)<=hi).sort((a,b)=>verNum(b)-verNum(a));
-  const sec=v=>'<div class="wns"><div class="wnh"><span>v'+v+'</span><small>'+wnDate(v)+'</small></div>'+WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b><p>'+e.t+'</p></div>').join("")+'</div>';
+  const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b><p>'+e.t+'</p></div>').join(""),head=v=>'<span>v'+v+'</span><small>'+wnDate(v)+'</small>';
+  // Newest version open, older ones folded (tap to open), so the list stays short
+  const sec=(v,i)=>i?'<details class="wns"><summary class="wnh">'+head(v)+'<em>'+WHATS_NEW[v].map(e=>e.h).join(", ")+'</em></summary>'+items(v)+'</details>':'<div class="wns"><div class="wnh">'+head(v)+'</div>'+items(v)+'</div>';
   $("wnv").textContent=vs.length>1?vs.length+" neue Versionen seit deinem letzten Besuch":"Version v"+APP_VER;
   $("wnb").innerHTML=vs.length?(vs.length>1?vs.map(sec).join(""):WHATS_NEW[vs[0]].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b><p>'+e.t+'</p></div>').join("")):"<p>Das Spiel wurde auf die neueste Version aktualisiert.</p>";
-  $("wn").hidden=false;$("wn").querySelector(".hbox").scrollTop=0}
+  $("wn").hidden=false;$("wnb").scrollTop=0}
 $("wn").onclick=e=>{if(e.target.id==="wn"||e.target.id==="wnx"||e.target.id==="wnok")$("wn").hidden=true};
 {const pv=ls.get("wq-ver");if(pv?verNum(pv)<verNum(APP_VER):WQ_SEEN)showWn(pv);ls.set("wq-ver",APP_VER)}
 
