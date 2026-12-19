@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Wordle">
 <script>
 // Darstellung (Einstellungen): before anything is drawn, so the page never flashes in the other theme
-(function(){var t="dark";try{t=localStorage.getItem("wq-th")||"dark"}catch(e){}if(t==="light"){document.documentElement.classList.add("lt");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#f0f0f2";var b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content="default"}})();
+(function(){var t="dark";try{t=localStorage.getItem("wq-th")||"dark"}catch(e){}if(t==="light"){document.documentElement.classList.add("lt");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#f0f0f2";var b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content="default"}else if(t==="contrast"){document.documentElement.classList.add("hc");var m2=document.querySelector('meta[name="theme-color"]');if(m2)m2.content="#000000"}})();
 </script>
 <link rel="manifest" href="wordle.webmanifest">
 <link rel="apple-touch-icon" id="icon" href="">
@@ -300,7 +300,7 @@ header .ttl{flex:1;min-width:0;white-space:nowrap}
 /* Narrow phones: the gear stays left of the buttons; very narrow ones give it a little room below */
 @media (max-width:380px){#cog{left:0}#cog svg{width:23px;height:23px}}
 @media (max-width:350px){#start{padding-bottom:40px}}
-.thm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.thm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
 .tho{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;background:var(--tile);border:1px solid var(--line);text-align:left}
 .tho b{font-size:15px;font-weight:600;margin-top:8px}.tho small{font-size:12px;color:var(--dim)}
 .tho.on{background:var(--gold-d);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.tho.on b{color:var(--gold)}
@@ -310,6 +310,7 @@ header .ttl{flex:1;min-width:0;white-space:nowrap}
 .thp .b{width:62px;height:11px;border-radius:4px}
 .thp.dk{background:#1b1c1e;border-color:#3b3c40}.thp.dk .h{color:#c9b17a}.thp.dk>span i:last-child{background:#2d2e31;border:1px solid #3b3c40}.thp.dk .b{background:#c9b17a}
 .thp.lt0{background:#f0f0f2;border-color:#cfd0d6}.thp.lt0 .h{color:#876519}.thp.lt0>span i:last-child{background:#fff;border:1px solid #b9bbc3}.thp.lt0 .b{background:#d6b565}.thp.lt0 i.c{background:#4e9a5f}.thp.lt0 i.p{background:#c9a133}
+.thp.hc0{background:#000;border-color:#fff}.thp.hc0 .h{color:#ffd60a}.thp.hc0>span i:last-child{background:#000;border:2px solid #fff}.thp.hc0 .b{background:#ffd60a}.thp.hc0 i.c{background:#1fa64a}.thp.hc0 i.p{background:#ffc800}
 .thn{font-size:13px!important;margin:0 0 6px!important}
 .wcog{display:flex;align-items:center;gap:12px}.wcog .g{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--dim)}
 .wcog .thp{width:74px;height:58px;gap:4px}.wcog .thp .h{font-size:12px}.wcog .thp>span i{width:10px;height:10px;border-radius:3px}.wcog .thp .b{width:38px;height:7px}
@@ -328,6 +329,31 @@ html.lt .bar:not(.f):not(.c){background:#d5d6dc}html.lt .bar.f{background:#c9a44
 /* Empty tiles stand out more from the light background */
 html.lt #board .row:not(.done) .t:not(.act){border:1.5px solid #9a9da6}html.lt #board .row.fut .t{opacity:.85}
 html.lt .t.act{border-color:#b38a2c;box-shadow:0 0 0 3px rgba(179,138,44,.25)}
+
+/* Kontrast: for players who see poorly (black background, white text, strong colours, clear outlines) */
+html.hc{--gc:#1fa64a;--gp:#ffc800;--gc3:rgba(31,166,74,.35);--gp3:rgba(255,200,0,.35);--kb:#ffffff;--ka:#3d3d3d;--kd:#d6d6d6;--kat:#b5b5b5;
+  --bg:#000;--panel:#141414;--tile:#000;--line:#9a9a9a;--tx:#fff;--dim:#d4d4d4;--gold:#ffd60a;--gold-d:#2b2400;background:#000}
+html.hc .main,html.hc .k.go,html.hc #wnok,html.hc .wbtn.gold{background:#ffd60a;border-color:#ffd60a;color:#000;font-weight:700}
+html.hc .main.ghost{background:#000;color:#fff;border:2px solid #fff}
+html.hc .len,html.hc header .back,html.hc #clock,html.hc .hx,html.hc .tho,html.hc #md{border:2px solid #bdbdbd}
+html.hc .len.on,html.hc #md,html.hc .tho.on,html.hc .mo.on{border-color:#ffd60a;box-shadow:inset 0 0 0 1px #ffd60a}
+html.hc #board .t{font-weight:700}
+html.hc #board .row:not(.done) .t:not(.act){border:2px solid #e6e6e6}html.hc #board .row.fut .t{opacity:1;border-color:#8a8a8a!important}
+html.hc .t.act{border:3px solid #ffd60a;box-shadow:0 0 0 2px rgba(255,214,10,.35)}
+html.hc .t.m-p,html.hc .wtr i.p,html.hc #demo .dt.p{color:#000}
+html.hc .t.m-a,html.hc #demo .dt.a,html.hc .wtr i.a{background:#3d3d3d;border-color:#3d3d3d;color:#d0d0d0}
+html.hc .k{background:var(--kb);color:#000;font-weight:600;box-shadow:0 2px 0 #7a7a7a}
+html.hc .k:active{background:#cfcfcf}
+html.hc .k.w{background:#d6d6d6;color:#000}html.hc .k.hk{color:#000}
+html.hc .k.s-c,html.hc .k.s-h,html.hc .k.s-m,html.hc .k.s-hm{color:#fff;box-shadow:none}
+html.hc .k.s-p,html.hc .k.s-pm{color:#000;box-shadow:none}
+html.hc .k.s-a,html.hc .k.s-x{background:var(--ka);color:#9a9a9a;box-shadow:none}
+html.hc .k.s-c{background:var(--gc)}html.hc .k.s-p{background:var(--gp)}
+html.hc .bar:not(.f):not(.c){background:#555}html.hc .bar.f{background:#ffd60a}
+html.hc #hm,html.hc #hs,html.hc #wn,html.hc #set,html.hc #modal,html.hc #mdl{background:rgba(0,0,0,.8)}
+html.hc .hbox,html.hc .card,html.hc .mdb{border:2px solid #fff;background:#0d0d0d}
+html.hc #wn .wni p,html.hc details.wns summary em{color:#fff}
+html.hc .wnh strong{color:#9cc2ff!important}
 /* Light keyboard: unused keys white and raised (still in play), absent letters light grey and flat (used up) */
 html.lt .k{background:var(--kb);color:#1d1e22;box-shadow:inset 0 0 0 1px #d3d5da,0 1px 0 #a9acb4}
 html.lt .k:active{background:#e6e7ea}
@@ -396,6 +422,7 @@ html.lt #upd{box-shadow:0 10px 30px rgba(40,60,110,.3)}
 <div class="thm" role="radiogroup" aria-label="Darstellung">
 <button class="tho" role="radio" data-th="dark"><span class="thp dk"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Dunkel</b><small>Anthrazit mit Gold</small></button>
 <button class="tho" role="radio" data-th="light"><span class="thp lt0"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Hell</b><small>Hellgrau mit Gold</small></button>
+<button class="tho" role="radio" data-th="contrast"><span class="thp hc0"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Kontrast</b><small>Gut lesbar, kräftige Farben</small></button>
 </div>
 <p class="thn">Gilt sofort, auch für das Spielfeld.</p>
 </div></div>
@@ -496,10 +523,10 @@ function mdClose(){$("mdl").hidden=true;$("md").classList.remove("open");$("md")
 $("md").onclick=mdOpen;
 $("mdl").onclick=e=>{const o=e.target.closest(".mo");if(o){cfgMd=o.dataset.m;ls.set("wq-md",cfgMd);mdUI();showDemo();fitStart()}mdClose()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mdl").hidden)mdClose()});
-// Einstellungen: Darstellung dunkel oder hell (saved in wq-th, applied at once)
-function thGet(){return ls.get("wq-th")==="light"?"light":"dark"}
-function thSet(t){ls.set("wq-th",t);const lt=t==="light";document.documentElement.classList.toggle("lt",lt);
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=lt?"#f0f0f2":"#1b1c1e";
+// Einstellungen: Darstellung dunkel, hell oder Kontrast (saved in wq-th, applied at once)
+function thGet(){const t=ls.get("wq-th");return t==="light"||t==="contrast"?t:"dark"}
+function thSet(t){ls.set("wq-th",t);const lt=t==="light";document.documentElement.classList.toggle("lt",lt);document.documentElement.classList.toggle("hc",t==="contrast");
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=lt?"#f0f0f2":t==="contrast"?"#000000":"#1b1c1e";
   const b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content=lt?"default":"black-translucent";
   document.querySelectorAll(".tho").forEach(o=>{const on=o.dataset.th===t;o.classList.toggle("on",on);o.setAttribute("aria-checked",on)})}
 $("cog").onclick=()=>{thSet(thGet());$("set").hidden=false};
@@ -946,6 +973,7 @@ const wT=(w,m)=>'<div class="wtr">'+[...w].map((c,i)=>'<i class="'+(m?{c:"c",p:"
 const wP=(h,c)=>'<div class="wnpic'+(c?" "+c:"")+'">'+h+'</div>';
 const WN_BULB='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
 const WN_PIC={
+  hc:wP('<div class="wcog"><span class="thp dk"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><span class="thp lt0"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><span class="thp hc0" style="outline:2px solid #ffd60a;outline-offset:2px"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span></div>'),
   ltkeys:wP('<div class="wkeys lk"><span class="k1">W</span><span class="k1 ab">D</span><span class="k1 pp0">E</span><span class="k1">R</span><span class="k1 ab">T</span></div>'),
   ipadMid:wP('<div class="wdev pad"><div class="wsc mid">'+wT("HAUS","acpa")+wT("    ")+wT("    ")+'</div></div>'),
   ipadBig:wP('<div class="wdev pad"><div class="wsc big">'+wT("HAUS","acpa")+wT("    ")+'</div></div>'),
@@ -965,7 +993,7 @@ const WN_VER='<div class="wnpic"><div class="wnvp"><span class="wnvt">Bestenlist
 const WN_LIST='<div class="wnpic"><div class="wnw"><b>Was ist neu</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div></div>';
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
-  "2026-12-19.9":[{img:WN_PIC.ltkeys,h:"Hellere Tastatur",t:"Im hellen Modus sind freie Tasten weiß, verbrauchte Buchstaben hellgrau."}],
+  "2026-12-19.9":[{img:WN_PIC.hc,h:"Neuer Modus: Kontrast",t:"Schwarz, Weiß und kräftige Farben für alle, die schlechter sehen. Einstellbar über das Zahnrad."},{img:WN_PIC.ltkeys,h:"Hellere Tastatur",t:"Im hellen Modus sind freie Tasten weiß, verbrauchte Buchstaben hellgrau."}],
   "2026-12-19.8":[{h:"Kleine Anpassungen am Layout"}],
   "2026-12-19.7":[
     {img:WN_VER,h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."},
