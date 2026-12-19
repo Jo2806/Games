@@ -1020,7 +1020,7 @@ function showWn(since,hist){
   const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b><p>'+e.t+'</p></div>').join("");
   const head=v=>'<span>v'+v+'</span><small>'+wnDate(v)+'</small>'+(verNum(v)>lo?'<strong>Neu</strong>':'');
   // New versions open, the older ones folded (tap to open), so the list stays short
-  const sec=(v,i)=>i&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+'<em>'+WHATS_NEW[v].map(e=>e.h).join(", ")+'</em></summary>'+items(v)+'</details>':'<div class="wns nw"><div class="wnh">'+head(v)+'</div>'+items(v)+'</div>';
+  const sec=(v,i)=>(i||hist)&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+'<em>'+WHATS_NEW[v].map(e=>e.h).join(", ")+'</em></summary>'+items(v)+'</details>':'<div class="wns nw"><div class="wnh">'+head(v)+'</div>'+items(v)+'</div>';
   $("wnv").textContent=hist?"Versionsverlauf · aktuell v"+APP_VER:nNew>1?nNew+" neue Versionen seit deinem letzten Besuch":"Neu in Version v"+APP_VER;
   $("wnb").innerHTML=vs.map(sec).join("");
   $("wn").hidden=false;$("wnb").scrollTop=0}
