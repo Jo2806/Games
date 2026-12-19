@@ -545,7 +545,7 @@ addEventListener("orientationchange",()=>setTimeout(()=>{if(!$("app").hidden)fit
 addEventListener("popstate",()=>{if(!ANDROID||$("app").hidden)return;
   if(!$("mo").hidden||!$("hs").hidden){closeM();$("hs").hidden=true;try{history.pushState({bg:1},"")}catch(e){}return}
   showStart()});
-// Offline-Start (installierte App, Android und iPhone): Service Worker
+// Service Worker: Offline-Start und die installierte Version bleibt, bis der Update-Hinweis angetippt wird
 if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("bruecken-sw.js",{scope:"./bruecken.html"}).catch(()=>{}));
 // Neue Version: im Hintergrund prüfen (alle 5 Minuten und bei jeder Rückkehr zur App), Banner zeigen,
 // Antippen speichert die Runde und lädt neu. Nach dem Update erscheint einmal „Was ist neu“.
@@ -566,6 +566,7 @@ const WN_PIC={
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
+  "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version wird erst geladen, wenn du auf den blauen Hinweis tippst."}],
   "2026-12-19.1":[
     {img:"banner",h:"Neue Version: einfach antippen",t:"Erscheint oben dieser blaue Hinweis, tippe darauf. Deine Runde bleibt erhalten."},
     {img:"list",h:"Neuerungen auf einen Blick",t:"Nach jedem Update siehst du hier, was seit deinem letzten Besuch neu ist."}
@@ -597,7 +598,10 @@ async function checkUpd(force){
     const m=/const APP_VER="([^"]+)"/.exec(await r.text());if(m&&verNum(m[1])>verNum(APP_VER))showUpd()}catch(e){}}
 $("upd").onclick=async()=>{const b=$("upd");b.disabled=true;b.querySelector("small").textContent="Wird geladen …";
   try{save()}catch(e){}
-  try{await fetch(location.pathname,{cache:"reload"})}catch(e){}
+  // Neue Seite in den Cache des Service Workers legen (bruecken-sw.js liefert sie von dort), dann neu laden
+  const P=new URL("bruecken.html",location.href).href;
+  try{const r=await fetch(P+"?v="+Date.now(),{cache:"no-store"});if(r.ok&&window.caches)await (await caches.open("bruecken-page")).put(P,r.clone())}catch(e){}
+  try{await fetch(P,{cache:"reload"})}catch(e){}
   location.reload()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
 addEventListener("focus",()=>checkUpd());addEventListener("online",()=>checkUpd(true));
