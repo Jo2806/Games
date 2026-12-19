@@ -2,6 +2,8 @@
 
 > **Wichtig:** Mit „Spiel“ und `<SPIEL>` ist in dieser Anweisung immer das Spiel gemeint, das in **diesem Projekt** entwickelt wird, also nicht Wordle. `<SPIEL>.html` ist dessen Datei im Repo. Wordle dient nur als Vorlage.
 
+> **Schon umgesetzt?** Projekte, die diese Anleitung bereits umgesetzt haben, prüfen den Abschnitt „Änderungen an dieser Anleitung“ ganz unten und ziehen neue Einträge nach.
+
 Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe „Was ist neu“-Fenster ein, wie es in Wordle umgesetzt ist, in völliger Analogie. Vorlage ist **wordle.html auf main** (Stand Wordle v2026-12-19.3). Übernimm Code, CSS und Verhalten von dort und passe nur an, was das Spiel verlangt (Speicher-Präfix, Speicherfunktion, Bilder, Einträge).
 
 ## Was im Wordle-Code zu finden ist (wordle.html)
@@ -34,3 +36,8 @@ Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe �
 - Auf dem Arbeitszweig committen und einen PR öffnen ist ohne Rückfrage in Ordnung.
 - **Vor jeder Übernahme nach main (Live-Gang) Jo fragen.** „push“ von Jo heißt: nach main übernehmen.
 - Nach dem Live-Gang nur kurz die Version nennen, z. B. „Live: <Spiel> v2026-12-19.1“.
+
+## Änderungen an dieser Anleitung
+Neueste oben, Zeiten in deutscher Zeit.
+
+- **19.12.2026, 07:51:** Banner im ausgeblendeten Zustand komplett unsichtbar (`visibility:hidden`, um Höhe plus Safe Area nach oben verschoben) und eingeblendet unterhalb der Statusleiste (`top: calc(env(safe-area-inset-top) + 8px)`). Vorher schimmerte er auf dem iPhone verschwommen hinter der Statusleiste durch. Siehe Punkt 2 und Wordle v2026-12-19.3.
