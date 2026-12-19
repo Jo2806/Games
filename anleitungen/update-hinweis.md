@@ -1,0 +1,36 @@
+# Anweisung: Update-Hinweis und „Was ist neu“ für <SPIEL>.html
+
+> **Wichtig:** Mit „Spiel“ und `<SPIEL>` ist in dieser Anweisung immer das Spiel gemeint, das in **diesem Projekt** entwickelt wird, also nicht Wordle. `<SPIEL>.html` ist dessen Datei im Repo. Wordle dient nur als Vorlage.
+
+Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe „Was ist neu“-Fenster ein, wie es in Wordle umgesetzt ist, in völliger Analogie. Vorlage ist **wordle.html auf main** (live seit Wordle v2026-12-19.2, PR #8). Übernimm Code, CSS und Verhalten von dort und passe nur an, was das Spiel verlangt (Speicher-Präfix, Speicherfunktion, Bilder, Einträge).
+
+## Was im Wordle-Code zu finden ist (wordle.html)
+- `APP_VER` (Format `JJJJ-MM-TT.N`) und `verNum()` zum Vergleichen von Versionen.
+- `WQ_SEEN`: prüft direkt nach dem localStorage-Helfer `ls`, ob das Gerät das Spiel schon einmal benutzt hat, **bevor** irgendetwas gespeichert wird.
+- `checkUpd()`, `showUpd()`, Klick-Handler auf `#upd`: Hintergrundprüfung und Banner.
+- `WHATS_NEW`, `WN_PIC` mit den Helfern `wT()` (Mini-Kacheln) und `wP()` (Bildrahmen), `showWn(since)`, `wnDate()`: das „Was ist neu“-Fenster.
+- HTML `#upd` und `#wn` direkt vor `#toast`; CSS ab `#upd{…}` sowie `.wn…`/`.wt…`-Regeln.
+- Speicher-Schlüssel `wq-ver` = zuletzt gesehene Version.
+
+## Verhalten (Vorgaben von Jo, nicht alle stehen im Code)
+1. **Prüfung im Hintergrund.** Die Spieler schließen die App/den Browser nie. Darum prüft das Spiel alle 5 Minuten und bei jeder Rückkehr zum Tab bzw. zur App (`visibilitychange`, `focus`, `pageshow`, `online`, höchstens alle 30 s), ob online eine neuere Version liegt: eigene Datei mit `cache:"no-store"` laden und `APP_VER` daraus lesen. Nur eine **neuere** Version zählt.
+2. **Banner blau, ohne Kreuz.** Oben mittig eingeblendet, blau (#3a6fd0, weiße Schrift), Text „Neue Version verfügbar“ / „Tippen zum Aktualisieren“. Er bleibt stehen, bis man ihn antippt, auch mitten im Spiel. Blau, damit er sich vom goldenen Spiel abhebt und nicht wie ein Teil der Startseite wirkt.
+3. **Startbildschirm-Layout bleibt unverändert.** Banner und Fenster liegen nur darüber (position: fixed), nichts verschiebt sich.
+4. **Laufende Runde bleibt erhalten.** Ein Tipp auf den Banner speichert zuerst die Runde (Spielstand-Funktion des Spiels), lädt die Datei mit `cache:"reload"` und dann `location.reload()`. Nach dem Neuladen wird die Runde wie gewohnt wiederhergestellt.
+5. **„Was ist neu“ erst nach dem Neuladen.** Das Fenster erscheint einmal, wenn `wq-ver` (bzw. das Gegenstück des Spiels) älter als `APP_VER` ist. Hat ein Gerät noch keinen Versionsschlüssel, aber schon andere Spieldaten (Präfix des Spiels), gilt es als bisheriger Spieler und sieht das Fenster auch. Neue Spieler sehen es nicht. Kreuz und „Los geht’s“ schließen es nur; das Update ist zu diesem Zeitpunkt schon eingespielt.
+6. **Alle Versionen bis zur allerersten**, neueste oben, jede in einem eigenen Abschnitt mit Versionsnummer und Datum („19. Dezember 2026“). Die Einträge für alte Versionen aus dem Git-Verlauf der Spieldatei ableiten (`git log -- <SPIEL>.html`).
+7. **„Neu“ markieren**: alle Versionen, die neuer sind als die zuletzt gesehene, bekommen ein dezentes blaues „Neu“ und sind **aufgeklappt**. Alle älteren sind **zugeklappt** (Überschriften sichtbar, Aufklappen per Tipp). Untertitel: „N neue Versionen seit deinem letzten Besuch“ bzw. „Neu in Version vX“.
+8. **Keine gelben Flächen** hinter den Versionsnummern: neue Versionen nur goldene Schrift, ältere grau. Der kräftige goldene „Los geht’s“-Knopf soll im Fokus bleiben.
+9. **„Los geht’s“ fest unten.** Nur die Liste darüber scrollt, der Knopf ist ohne Scrollen erreichbar.
+10. **Kurze Texte:** je Eintrag ein kurzer Titel und ein kurzer, leicht verständlicher Satz.
+11. **Bilder nur bei neuen Funktionen**, gebaut aus echten Kacheln, Tasten und Knöpfen des Spiels (wie `WN_PIC` in Wordle), keine Bilddateien nötig. Reine Fehlerbehebungen und kleine Korrekturen nur Text.
+12. **Bei jedem künftigen Release:** `APP_VER` erhöhen und oben in `WHATS_NEW` einen Eintrag ergänzen.
+
+## Testversion
+- Zu jeder Änderung ein spielbares Artefakt mitliefern und aktuell halten.
+- Nur in der Testversion (nicht im Repo) am Skriptende eine kleine Vorführung anhängen: nach 3 Sekunden `showUpd()`, und ein Tipp auf den Banner öffnet statt neu zu laden `showWn("<eine ältere Version>")`, damit man den echten Ablauf mit mehreren neuen Versionen sieht.
+
+## Arbeitsweise
+- Auf dem Arbeitszweig committen und einen PR öffnen ist ohne Rückfrage in Ordnung.
+- **Vor jeder Übernahme nach main (Live-Gang) Jo fragen.** „push“ von Jo heißt: nach main übernehmen.
+- Nach dem Live-Gang nur kurz die Version nennen, z. B. „Live: <Spiel> v2026-12-19.1“.
