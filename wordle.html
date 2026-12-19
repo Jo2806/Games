@@ -844,7 +844,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitStart);
 
 // New version: check in the background (every 5 minutes and when the player comes back to the tab),
 // show a banner, a tap saves the round and reloads. After the update a short "Was ist neu" appears once.
-// Each entry: {h: short title, t: explanation in plain words, img: optional picture (inline SVG/HTML or an image file name)}
+// Each entry: {h: short title, t: one short sentence, img: optional picture, left out for plain fixes; (inline SVG/HTML or an image file name)}
 const WN_BANNER='<div class="wnpic"><div class="wnb"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></div></div>';
 const WN_HAND='<div class="wnpic"><div class="wnw"><b>Was ist neu</b><i></i><i></i><i class="s"></i></div></div>';
 // Small pictures for the notes, drawn from the game's own tiles and keys
@@ -855,13 +855,10 @@ const WN_PIC={
   ipadMid:wP('<div class="wdev pad"><div class="wsc mid">'+wT("HAUS","acpa")+wT("    ")+wT("    ")+'</div></div>'),
   ipadBig:wP('<div class="wdev pad"><div class="wsc big">'+wT("HAUS","acpa")+wT("    ")+'</div></div>'),
   hinter:wP('<div class="wcol">'+wT("NEBEL","aapaa")+'<span class="wtag">noch 14 Wörter</span>'+wT("SEELE","caaaa")+'<span class="wtag">noch 3 Wörter</span></div>'),
-  status:wP('<div class="wdev ph"><div class="wst"><b>9:41</b><i></i></div><div class="wsc">'+wT("HAUS","acpa")+wT("    ")+'</div></div>'),
   modes:wP('<div class="wmenu"><div><b>Wort des Tages</b><small>Ein Wort für alle</small></div><div class="on"><b>Strenger Modus</b><small>Hinweise müssen verwendet werden</small></div><div><b>Zeitrennen</b><small>3 Minuten, so viele Wörter wie möglich</small></div></div>'),
   demo:wP('<div class="wcol">'+wT("NUDEL","paaca")+wT("BLUSE","aapac")+wT("ENKEL","ccccc")+'</div>'),
   resume:wP('<div class="wbtn gold">Spiel fortsetzen<small>Strenger Modus · 5 Buchstaben</small></div>'),
-  stripe:wP('<div class="wkeys"><span class="k1">A</span><span class="k1 st">E</span><span class="k1">R</span></div>'),
   multi:wP('<div class="wkeys"><span class="k1 cp">E</span><span class="k1 pp">N</span><span class="k1">T</span></div>'),
-  result:wP('<div class="wcol"><div class="wbtn gold">Neues Spiel</div><div class="wbtn">Ergebnis teilen</div></div>'),
   long:wP(wT("SCHOKOLADE","caapaaacaa")),
   install:wP('<div class="wapp"><div class="wico">W</div><small>Wordle</small></div>'),
   bulb:wP('<div class="wkeys"><span class="k1 w">'+WN_BULB+'</span></div><div class="wcol" style="margin-left:14px">'+wT("HAUS")+'</div>'.replace('<i class="">H','<i class="c">H')),
@@ -881,13 +878,13 @@ const WHATS_NEW={
   "2026-12-18.9":[{img:WN_PIC.ipadMid,h:"iPad: Spielfeld in der Mitte",t:"Das Spielfeld steht jetzt mittig."}],
   "2026-12-18.8":[{img:WN_PIC.ipadBig,h:"iPad: alles größer",t:"Im Hochformat wird alles größer dargestellt."}],
   "2026-12-18.7":[{img:WN_PIC.hinter,h:"Hinterlistig: Verlauf",t:"Der Verlauf zeigt die Wörter, die nach jedem Tipp übrig waren."}],
-  "2026-12-18.6":[{img:WN_PIC.status,h:"Mehr Platz oben",t:"Die Statusleiste des iPhones verdeckt nichts mehr."}],
+  "2026-12-18.6":[{h:"Mehr Platz oben",t:"Die Statusleiste des iPhones verdeckt nichts mehr."}],
   "2026-12-18.5":[{img:WN_PIC.modes,h:"Neue Spielarten",t:"Wähle auf dem Startbildschirm z. B. Wort des Tages oder Zeitrennen, jeweils mit eigener Bestenliste."}],
   "2026-12-17.1":[{img:WN_PIC.demo,h:"Kleines Beispiel",t:"Der Startbildschirm zeigt eine kurze Beispielrunde."}],
   "2026-12-16.7":[{img:WN_PIC.resume,h:"Spiel fortsetzen",t:"Eine angefangene Runde setzt du direkt vom Startbildschirm aus fort."}],
-  "2026-12-16.6":[{img:WN_PIC.stripe,h:"Ruhigere Tastatur",t:"Die Streifen auf Tasten mit doppelten Buchstaben sind dezenter."}],
+  "2026-12-16.6":[{h:"Ruhigere Tastatur",t:"Die Streifen auf Tasten mit doppelten Buchstaben sind dezenter."}],
   "2026-12-16.5":[{img:WN_PIC.multi,h:"Doppelte Buchstaben",t:"Die Tastatur zeigt, wenn ein Buchstabe mehrfach im Wort vorkommt."}],
-  "2026-12-16.4":[{img:WN_PIC.result,h:"Fehler behoben",t:"Die Knöpfe im Ergebnis reagieren auf dem iPhone wieder."}],
+  "2026-12-16.4":[{h:"Fehler behoben",t:"Die Knöpfe im Ergebnis reagieren auf dem iPhone wieder."}],
   "2026-12-16.3":[{img:WN_PIC.long,h:"Längere Wörter",t:"Jetzt auch Wörter mit 9 und 10 Buchstaben und bis zu 15 Versuche."}],
   "2026-12-15.1":[{img:WN_PIC.install,h:"Auf Android installierbar",t:"Wordle lässt sich auch auf Android als App auf den Startbildschirm legen."}],
   "2026-12-14.2":[{img:WN_PIC.bulb,h:"Hinweis-Taste",t:"Die Taste mit der Glühbirne deckt einen Buchstaben auf."}],
