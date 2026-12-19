@@ -56,12 +56,14 @@ async function page(req) {
 // Manifest and icons: network first as well, cache as fallback.
 async function asset(req) {
   const cache = await caches.open(CACHE);
+  // One entry per file: the update check asks for sudoku.html?v=<time>, which must not pile up in the cache
+  const key = req.url.split(/[?#]/)[0];
   try {
     const res = await fetch(req, { cache: "no-cache" });
-    if (res.ok) cache.put(req.url, res.clone());
+    if (res.ok) cache.put(key, res.clone());
     return res;
   } catch (e) {
-    const hit = await cache.match(req.url);
+    const hit = await cache.match(key);
     if (hit) return hit;
     throw e;
   }

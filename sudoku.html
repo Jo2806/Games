@@ -217,6 +217,33 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 #va.vo1,#va.vo2,#va.vo3{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel));box-shadow:0 0 14px var(--ca)}
 #va.vo1 b,#va.vo2 b,#va.vo3 b{color:inherit}
 /* ---- Dialogs ---- */
+/* Update banner: appears when a newer version is online; a tap saves the round and reloads */
+#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
+#upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+#upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
+/* "Was ist neu": button stays at the bottom, only the list scrolls */
+#wn{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px);z-index:16}
+#wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px;text-align:left}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}
+#wn .wv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
+#wnok{flex:none;width:100%;height:48px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin:12px 0 0}
+.wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:#cfcac0}
+.wns{margin:0 0 6px}.wns+.wns{border-top:1px solid var(--line);padding-top:16px}.wnh{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.wnh span{font:600 12.5px "Geist Mono",monospace;color:var(--gold);padding:0;letter-spacing:.02em}.wnh small{font-size:13px;color:var(--dim)}
+details.wns summary{list-style:none;cursor:pointer;flex-wrap:wrap;margin:0}details.wns summary::-webkit-details-marker{display:none}
+details.wns summary em{flex-basis:100%;font-style:normal;font-size:13.5px;color:#cfcac0;margin-top:6px;padding-right:24px;position:relative}
+details.wns summary em::after{content:"";position:absolute;right:4px;top:3px;width:7px;height:7px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .2s}
+details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wns[open] summary{margin-bottom:12px}details.wns:not([open]){padding-bottom:14px}
+.wnh strong{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(58,111,208,.18);color:#8fb0ee;border:1px solid rgba(58,111,208,.5)}.wns:not(.nw) .wnh span{color:var(--dim)}
+.wnpic{display:flex;justify-content:center;align-items:center;gap:12px;min-height:84px;margin:0 0 12px;padding:10px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.12),rgba(201,177,122,0) 62%),#1e1f21;overflow:hidden}
+.wnpic img{display:block;max-width:100%;max-height:180px}.wnpic img.wico{width:60px;height:60px;border-radius:14px}.wnpic img.wog{border-radius:8px;max-height:150px}
+.wnb{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap}.wnb small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.wnw{width:150px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.wnw b{display:block;font-size:12px;margin-bottom:7px}.wnw i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px}.wnw i.s{width:60%}
+.wnw u{display:block;text-decoration:none;font:500 9px "Geist Mono",monospace;color:var(--gold);margin-top:7px}
+/* Pictures in "Was ist neu", built from the game's own cells, boards and buttons */
+.wms svg.ms{width:56px}.wms.big svg.ms{width:130px}
+.wcol{display:flex;flex-direction:column;gap:4px;align-items:center}.wtag{font:500 10px "Geist Mono",monospace;color:var(--gold)}
+.wpb{display:flex;gap:6px;width:150px}.wpb .pb{height:54px}.wpb .nb{flex:1;height:48px}
+.wtg{width:270px}.wtg .tgl{height:36px;font-size:12.5px;white-space:nowrap;pointer-events:none}
+.wapp{display:flex;flex-direction:column;align-items:center;gap:4px}.wapp small{font-size:10px;color:var(--tx)}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast.vt{border-color:var(--tc)}
@@ -331,6 +358,8 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
     <button class="pb" id="ck"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></b>Prüfen</button>
   </div>
 </div>
+<button id="upd" aria-live="polite"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></button>
+<div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div class="wv" id="wnv"></div><div id="wnb"></div><button id="wnok">Los geht’s</button></div></div>
 <div id="toast"></div>
 <div id="mo" hidden><div class="hbox" id="mb"></div></div>
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
@@ -582,11 +611,13 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-18.1";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-19.1";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Did this device play Sudoku before? (checked before anything is saved, for the "Was ist neu" note)
+const SD_SEEN=(()=>{try{for(let i=0;i<localStorage.length;i++)if(/^sd-/.test(localStorage.key(i)))return true}catch(e){}return false})();
 const SC=SudokuCore,SYM=SC.SYM;
 // App icon (home screen and browser tab), drawn at runtime: a 2x2 grid in the gold frame of the other games
 // with two large digits on the diagonal, a light 1 and a gold 9 (related to the Wordle icon)
@@ -1040,6 +1071,100 @@ function fitDemo(){const t=$("stop"),d=$("demo");if(!t||$("start").hidden)return
   const dw=Math.max(110,Math.min(280,w,free));d.style.setProperty("--dw",dw+"px");const mb=d.querySelector(".mb");if(mb)mb.style.setProperty("--mf",Math.max(8,Math.round(dw/9*.5))+"px")}
 addEventListener("resize",fitDemo);if(window.ResizeObserver)new ResizeObserver(fitDemo).observe($("stop"));
 cfgUI();fitDemo();
+// New version: check in the background (every 5 minutes and when the player comes back to the app),
+// show a banner, a tap saves the round and reloads. After the update "Was ist neu" appears once.
+// Each entry: {h: short title, t: one short sentence, img: optional picture (HTML, or a function returning HTML), left out for plain fixes}
+const WN_BANNER='<div class="wnpic"><div class="wnb"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></div></div>';
+const WN_LIST='<div class="wnpic"><div class="wnw"><b>Was ist neu</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div></div>';
+// Small pictures for the notes, drawn from the game's own cells, boards and buttons
+const wP=h=>'<div class="wnpic">'+h+'</div>';
+// Real buttons of the game, copied without their ids
+const wBtn=(...ids)=>'<div class="wpb">'+ids.map(id=>{const e=$(id);if(!e)return"";const c=e.cloneNode(true);c.removeAttribute("id");c.classList.add("on");c.setAttribute("tabindex","-1");return c.outerHTML}).join("")+'</div>';
+// A 4×4 board with 2×2 boxes in the board's colors. Codes: "." empty, "a" row/column/box, "s" equal digit, "x" selected; d: digits ("." none, g = given)
+function wG(n,code,dig){const C=12,W=n*C;let s='<rect width="'+W+'" height="'+W+'" rx="2" fill="#26272a"/>',t="";
+  const bg={a:"#24303d",s:"#355270",x:"#2f4257"};
+  for(let i=0;i<n*n;i++){const x=i%n*C,y=(i/n|0)*C,k=code[i];if(bg[k])s+='<rect x="'+x+'" y="'+y+'" width="'+C+'" height="'+C+'" fill="'+bg[k]+'"/>';
+    if(k==="x")s+='<rect x="'+(x+.8)+'" y="'+(y+.8)+'" width="'+(C-1.6)+'" height="'+(C-1.6)+'" fill="none" stroke="#c9b17a" stroke-width="1.4"/>';
+    const d=dig[i];if(d&&d!==".")t+='<text x="'+(x+C/2)+'" y="'+(y+C*.74)+'" font-size="7.4" text-anchor="middle" font-family="Geist Mono,ui-monospace,monospace" font-weight="600" fill="'+(k==="s"?"#e4f0ff":"#f1ece1")+'">'+d+"</text>"}
+  let d="";for(let k=1;k<n;k++)d+="M0 "+k*C+"H"+W+"M"+k*C+" 0V"+W;
+  return'<svg viewBox="-1 -1 '+(W+2)+" "+(W+2)+'" width="110" height="110" aria-hidden="true">'+s+'<path d="'+d+'" stroke="#3a3b3f" stroke-width=".6"/><path d="M0 '+W/2+'H'+W+'M'+W/2+' 0V'+W+'" stroke="#66676c" stroke-width="1.1"/><rect x=".3" y=".3" width="'+(W-.6)+'" height="'+(W-.6)+'" rx="2" fill="none" stroke="#5a5b60" stroke-width=".9"/>'+t+"</svg>"}
+const wIcon=()=>{const h=$("icon")&&$("icon").getAttribute("href");return h?'<div class="wapp"><img class="wico" src="'+h+'" alt=""><small>Sudoku</small></div>':""};
+const WN_PIC={
+  types:()=>wP('<div class="wms" style="display:flex;gap:8px">'+["diag","windoku","jigsaw","killer"].map(k=>'<div class="wcol">'+mbSvg(demoP(k),null,{small:1})+'<span class="wtag">'+MD[k].n+'</span></div>').join("")+'</div>'),
+  help:()=>wP(hCell(7,"#2e2f33","#f1ece1",0,600)+hCell(4,"#26272a","#c9b17a")+hNotes()+hDots()),
+  offline:()=>wP('<div class="wcol">'+wIcon()+'<span class="wtag">auch ohne Internet</span></div>'),
+  icon:()=>wP(wIcon()),
+  og:wP('<img class="wog" src="sudoku-og.png" alt="">'),
+  auto:()=>wP(wBtn("nm","al")),
+  settings:wP('<div class="wtg"><div class="tgl on"><span class="sw"></span>Zeile, Spalte und Box hervorheben</div><div class="tgl on"><span class="sw"></span>Gleiche Ziffern hervorheben</div></div>'),
+  same:()=>wP('<div class="wcol">'+wG(4,"..s.s......s.s..","..5.5......5.5..")+'<span class="wtag">Ziffer lange drücken</span></div>'),
+  hl:()=>wP(wG(4,"aa..axaa.a...a.s",".....5.........5")),
+  first:()=>wP('<div class="wms big">'+mbSvg(demoP("classic"),i=>{const p=demoP("classic");return p.giv[i]?[SYM[p.giv[i]-1],"g"]:null})+'</div>')
+};
+// Newest version first. A player who skipped versions sees every section since the one they last saw.
+const WHATS_NEW={
+  "2026-12-19.1":[
+    {img:WN_BANNER,h:"Neue Version: einfach antippen",t:"Erscheint oben dieser blaue Hinweis, tippe darauf. Dein Spiel bleibt erhalten."},
+    {img:WN_LIST,h:"Neuerungen auf einen Blick",t:"Nach jedem Update siehst du hier, was neu ist, auch alles seit deinem letzten Besuch."}
+  ],
+  "2026-12-18.1":[
+    {img:WN_PIC.offline,h:"Spielen ohne Internet",t:"Nach dem ersten Besuch startet Sudoku auch offline."},
+    {img:WN_PIC.help,h:"Anleitung mit Bildern",t:"Die Anleitung zeigt alle Spielarten mit Vorschau und erklärt jedes Symbol."}
+  ],
+  "2026-12-17.1":[{img:WN_PIC.types,h:"Neue Spielarten",t:"Diagonal, Windoku, Jigsaw und Killer wählst du auf der Startseite, jede mit eigener Bestenliste."}],
+  "2026-12-16.18":[{h:"Versionsnummer",t:"Unten rechts auf der Startseite steht wieder die Version."}],
+  "2026-12-16.17":[{h:"Fehler behoben",t:"Hervorhebungen bleiben auch in einer Variante sichtbar."}],
+  "2026-12-16.16":[{h:"App-Symbol",t:"Die Ziffern im Symbol sind größer und mittig."}],
+  "2026-12-16.15":[{h:"Startseite ohne Scrollen",t:"Die Startseite passt jetzt ganz auf den Bildschirm."}],
+  "2026-12-16.14":[{img:WN_PIC.icon,h:"Neues App-Symbol",t:"Zwei große Ziffern: eine helle 1 und eine goldene 9."}],
+  "2026-12-16.13":[{img:WN_PIC.og,h:"Vorschau beim Teilen",t:"Teilst du den Link, erscheint ein Vorschaubild."}],
+  "2026-12-16.12":[{h:"Löschen-Taste",t:"Das Symbol ist größer und runder."}],
+  "2026-12-16.11":[{h:"Auto Notizen daneben",t:"Die Taste Auto Notizen sitzt jetzt direkt neben Notizen."}],
+  "2026-12-16.10":[{img:WN_PIC.auto,h:"Auto Notizen",t:"Ein Tipp füllt alle möglichen Notizen ein und hält sie aktuell."}],
+  "2026-12-16.9":[{img:WN_PIC.same,h:"Ziffer hervorheben",t:"Halte eine Ziffer gedrückt, um alle gleichen Ziffern zu sehen, ohne etwas einzutragen."}],
+  "2026-12-16.8":[{h:"Tipp-Ziffern weiß",t:"Aufgedeckte Ziffern sind im Spiel weiß wie die Vorgaben."}],
+  "2026-12-16.7":[{h:"Kompakter",t:"Startseite und Einstellungen sind kürzer, gleiche Ziffern leuchten blau."}],
+  "2026-12-16.6":[{img:WN_PIC.settings,h:"Einstellungen",t:"Auf der Startseite stellst du Hilfen ein und siehst deine Statistik."}],
+  "2026-12-16.5":[{img:WN_PIC.hl,h:"Hervorhebungen",t:"Zeile, Spalte, Box und gleiche Ziffern werden auf Wunsch hervorgehoben."}],
+  "2026-12-16.4":[{h:"Mehr Luft",t:"Spielfeld, Ziffernblock und Knöpfe sind besser verteilt."}],
+  "2026-12-16.3":[{h:"Mehr Abstand",t:"Zwischen Spielfeld und Ziffernblock ist mehr Platz."}],
+  "2026-12-16.2":[{h:"Feinschliff",t:"Größerer Titel, und die Farbe einer Variante gilt nur für neue Notizen."}],
+  "2026-12-16.1":[{img:WN_PIC.first,h:"Sudoku ist da",t:"Die erste Version: 6×6 bis 16×16, mit Notizen, Varianten und Bestenliste."}]
+};
+function verNum(v){const m=/^(\d{4})-(\d\d)-(\d\d)\.(\d+)$/.exec(v||"");return m?((+m[1]*100+ +m[2])*100+ +m[3])*1000+ +m[4]:0}
+let updLast=0,updShown=false;
+function showUpd(){if(updShown)return;updShown=true;$("upd").classList.add("on")}
+async function checkUpd(force){
+  if(updShown||document.hidden||!navigator.onLine&&navigator.onLine!==undefined)return;
+  const n=Date.now();if(!force&&n-updLast<30000)return;updLast=n;
+  try{const r=await fetch(location.pathname+"?v="+n,{cache:"no-store"});if(!r.ok)return;
+    const m=/const APP_VER="([^"]+)"/.exec(await r.text());if(m&&verNum(m[1])>verNum(APP_VER))showUpd()}catch(e){}}
+$("upd").onclick=async()=>{const b=$("upd");b.disabled=true;b.querySelector("small").textContent="Wird geladen …";
+  // Save the running round; after the reload it opens again right away
+  try{if(!$("app").hidden&&P&&!won){save();ls.set("sd-upres","1")}}catch(e){}
+  try{await fetch(location.pathname,{cache:"reload"})}catch(e){}
+  location.reload()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
+addEventListener("focus",()=>checkUpd());addEventListener("online",()=>checkUpd(true));
+addEventListener("pageshow",e=>{if(e.persisted)checkUpd(true)});
+setInterval(()=>checkUpd(true),5*60*1000);setTimeout(()=>checkUpd(true),3000);
+const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+function wnDate(v){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v);return m?(+m[3])+". "+MON[+m[2]-1]+" "+m[1]:""}
+function showWn(since){
+  const pic=x=>{try{if(typeof x==="function")x=x()}catch(e){x=""}return!x?"":/^</.test(x)?x:'<div class="wnpic"><img src="'+x+'" alt=""></div>'};
+  // All versions are listed, newest first. The ones since the last version this player saw are marked "Neu".
+  const lo=since?verNum(since):verNum(APP_VER)-1,hi=verNum(APP_VER);
+  const vs=Object.keys(WHATS_NEW).filter(v=>verNum(v)<=hi).sort((a,b)=>verNum(b)-verNum(a)),nNew=vs.filter(v=>verNum(v)>lo).length;
+  const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b><p>'+e.t+'</p></div>').join("");
+  const head=v=>'<span>v'+v+'</span><small>'+wnDate(v)+'</small>'+(verNum(v)>lo?'<strong>Neu</strong>':'');
+  // New versions open, the older ones folded (tap to open), so the list stays short
+  const sec=(v,i)=>i&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+'<em>'+WHATS_NEW[v].map(e=>e.h).join(", ")+'</em></summary>'+items(v)+'</details>':'<div class="wns nw"><div class="wnh">'+head(v)+'</div>'+items(v)+'</div>';
+  $("wnv").textContent=nNew>1?nNew+" neue Versionen seit deinem letzten Besuch":"Neu in Version v"+APP_VER;
+  $("wnb").innerHTML=vs.map(sec).join("");
+  $("wn").hidden=false;$("wnb").scrollTop=0}
+$("wn").onclick=e=>{if(e.target.id==="wn"||e.target.id==="wnx"||e.target.id==="wnok")$("wn").hidden=true};
+if(ls.get("sd-upres")){ls.del("sd-upres");if(loadGame()){resume();toast("Spiel wiederhergestellt")}}
+{const pv=ls.get("sd-ver");if(pv?verNum(pv)<verNum(APP_VER):SD_SEEN)showWn(pv);ls.set("sd-ver",APP_VER)}
 </script>
 </body>
 </html>
