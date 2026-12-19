@@ -611,7 +611,7 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-19.1";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-19.2";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -1103,6 +1103,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version wird erst geladen, wenn du auf den blauen Hinweis tippst."}],
   "2026-12-19.1":[
     {img:WN_BANNER,h:"Neue Version: einfach antippen",t:"Erscheint oben dieser blaue Hinweis, tippe darauf. Dein Spiel bleibt erhalten."},
     {img:WN_LIST,h:"Neuerungen auf einen Blick",t:"Nach jedem Update siehst du hier, was neu ist, auch alles seit deinem letzten Besuch."}
@@ -1142,7 +1143,10 @@ async function checkUpd(force){
 $("upd").onclick=async()=>{const b=$("upd");b.disabled=true;b.querySelector("small").textContent="Wird geladen …";
   // Save the running round; after the reload it opens again right away
   try{if(!$("app").hidden&&P&&!won){save();ls.set("sd-upres","1")}}catch(e){}
-  try{await fetch(location.pathname,{cache:"reload"})}catch(e){}
+  // Store the new page in the Service Worker cache (sudoku-sw.js serves it from there), then reload
+  const PG=new URL("sudoku.html",location.href).href;
+  try{const r=await fetch(PG+"?v="+Date.now(),{cache:"no-store"});if(r.ok&&window.caches)await (await caches.open("sudoku-page")).put(PG,r.clone())}catch(e){}
+  try{await fetch(PG,{cache:"reload"})}catch(e){}
   location.reload()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
 addEventListener("focus",()=>checkUpd());addEventListener("online",()=>checkUpd(true));
