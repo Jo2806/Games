@@ -4,7 +4,7 @@
 
 > **Schon umgesetzt?** Projekte, die diese Anleitung bereits umgesetzt haben, prüfen den Abschnitt „Änderungen an dieser Anleitung“ ganz unten und ziehen neue Einträge nach.
 
-Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe „Was ist neu“-Fenster ein, wie es in Wordle umgesetzt ist, in völliger Analogie. Vorlage ist **wordle.html auf main** (Stand Wordle v2026-12-19.3). Übernimm Code, CSS und Verhalten von dort und passe nur an, was das Spiel verlangt (Speicher-Präfix, Speicherfunktion, Bilder, Einträge).
+Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe „Was ist neu“-Fenster ein, wie es in Wordle umgesetzt ist, in völliger Analogie. Vorlage ist **wordle.html auf main** (Stand Wordle v2026-12-19.5). Übernimm Code, CSS und Verhalten von dort und passe nur an, was das Spiel verlangt (Speicher-Präfix, Speicherfunktion, Bilder, Einträge).
 
 ## Was im Wordle-Code zu finden ist (wordle.html)
 - `APP_VER` (Format `JJJJ-MM-TT.N`) und `verNum()` zum Vergleichen von Versionen.
@@ -12,9 +12,11 @@ Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe �
 - `checkUpd()`, `showUpd()`, Klick-Handler auf `#upd`: Hintergrundprüfung und Banner.
 - `WHATS_NEW`, `WN_PIC` mit den Helfern `wT()` (Mini-Kacheln) und `wP()` (Bildrahmen), `showWn(since)`, `wnDate()`: das „Was ist neu“-Fenster.
 - HTML `#upd` und `#wn` direkt vor `#toast`; CSS ab `#upd{…}` sowie `.wn…`/`.wt…`-Regeln.
+- **wordle-sw.js**: Service Worker, der die installierte Version festhält (siehe Punkt 0). Registriert am Ende des Banner-Codes mit `scope:"./wordle.html"`.
 - Speicher-Schlüssel `wq-ver` = zuletzt gesehene Version.
 
 ## Verhalten (Vorgaben von Jo, nicht alle stehen im Code)
+0. **Update nur auf Tippen (wichtigste Regel).** Eine neue Version darf erst geladen werden, wenn der Spieler auf den blauen Banner tippt. Ohne Service Worker lädt der Browser bei jedem Neuladen, Öffnen der App oder wenn iOS die App neu startet einfach die neueste Datei. Dann erscheint „Was ist neu“ sofort, ohne dass je ein Banner kam (so in Wordle bis v2026-12-19.4 passiert). Darum braucht jedes Spiel einen Service Worker `<SPIEL>-sw.js` wie `wordle-sw.js`: Die Seite kommt **aus dem Cache zuerst** (eigener Cache, z. B. `<spiel>-page`); nur ohne Kopie wird sie aus dem Netz geholt und gespeichert. Der Banner-Tipp holt die neue Datei (`cache:"no-store"`), legt sie unter der Seiten-URL ohne Query in diesen Cache und lädt dann neu. Die Versionsprüfung (`<SPIEL>.html?v=…`) muss am Service Worker vorbei ins Netz gehen (nur Navigationen auf die Seite abfangen). Spiele, die schon einen Service Worker mit „Netz zuerst“ für die Seite haben (Sudoku, Brücken), stellen die Seite auf „Cache zuerst“ um; Schriften, Icons und Offline-Betrieb bleiben wie sie sind.
 1. **Prüfung im Hintergrund.** Die Spieler schließen die App/den Browser nie. Darum prüft das Spiel alle 5 Minuten und bei jeder Rückkehr zum Tab bzw. zur App (`visibilitychange`, `focus`, `pageshow`, `online`, höchstens alle 30 s), ob online eine neuere Version liegt: eigene Datei mit `cache:"no-store"` laden und `APP_VER` daraus lesen. Nur eine **neuere** Version zählt.
 2. **Banner blau, ohne Kreuz.** Oben mittig eingeblendet, blau (#3a6fd0, weiße Schrift), Text „Neue Version verfügbar“ / „Tippen zum Aktualisieren“. Er bleibt stehen, bis man ihn antippt, auch mitten im Spiel. Blau, damit er sich vom goldenen Spiel abhebt und nicht wie ein Teil der Startseite wirkt. Er sitzt eingeblendet **unterhalb der Safe Area** (`top: calc(env(safe-area-inset-top) + 8px)`), nie hinter Statusleiste oder Dynamic Island. Ausgeblendet muss er **ganz** verschwinden: `visibility:hidden` und um die eigene Höhe plus Safe Area nach oben verschoben. Sonst schimmert er auf dem iPhone verschwommen hinter der Statusleiste durch (Fehler in Wordle v2026-12-19.2, behoben in v2026-12-19.3).
 3. **Startbildschirm-Layout bleibt unverändert.** Banner und Fenster liegen nur darüber (position: fixed), nichts verschiebt sich.
@@ -40,4 +42,5 @@ Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe �
 ## Änderungen an dieser Anleitung
 Neueste oben, Zeiten in deutscher Zeit.
 
+- **19.12.2026, 10:20:** Neue Regel 0 „Update nur auf Tippen“: Service Worker mit „Cache zuerst“ für die Seite, damit sich die Version nicht beim Neuladen oder durch iOS von selbst ändert und „Was ist neu“ nur nach dem Banner-Tipp kommt. Vorlage `wordle-sw.js` und der Banner-Klick in wordle.html (Wordle v2026-12-19.5).
 - **19.12.2026, 07:51:** Banner im ausgeblendeten Zustand komplett unsichtbar (`visibility:hidden`, um Höhe plus Safe Area nach oben verschoben) und eingeblendet unterhalb der Statusleiste (`top: calc(env(safe-area-inset-top) + 8px)`). Vorher schimmerte er auf dem iPhone verschwommen hinter der Statusleiste durch. Siehe Punkt 2 und Wordle v2026-12-19.3.
