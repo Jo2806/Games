@@ -4,7 +4,7 @@
 
 > **Schon umgesetzt?** Projekte, die diese Anleitung bereits umgesetzt haben, prüfen den Abschnitt „Änderungen an dieser Anleitung“ ganz unten und ziehen neue Einträge nach.
 
-Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe „Was ist neu“-Fenster ein, wie es in Wordle umgesetzt ist, in völliger Analogie. Vorlage ist **wordle.html auf main** (Stand Wordle v2026-12-19.5). Übernimm Code, CSS und Verhalten von dort und passe nur an, was das Spiel verlangt (Speicher-Präfix, Speicherfunktion, Bilder, Einträge).
+Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe „Was ist neu“-Fenster ein, wie es in Wordle umgesetzt ist, in völliger Analogie. Vorlage ist **wordle.html auf main** (Stand Wordle v2026-12-19.7). Übernimm Code, CSS und Verhalten von dort und passe nur an, was das Spiel verlangt (Speicher-Präfix, Speicherfunktion, Bilder, Einträge).
 
 ## Was im Wordle-Code zu finden ist (wordle.html)
 - `APP_VER` (Format `JJJJ-MM-TT.N`) und `verNum()` zum Vergleichen von Versionen.
@@ -29,6 +29,7 @@ Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe �
 10. **Kurze Texte:** je Eintrag ein kurzer Titel und ein kurzer, leicht verständlicher Satz.
 11. **Bilder nur bei neuen Funktionen**, gebaut aus echten Kacheln, Tasten und Knöpfen des Spiels (wie `WN_PIC` in Wordle), keine Bilddateien nötig. Reine Fehlerbehebungen und kleine Korrekturen nur Text.
 12. **Bei jedem künftigen Release:** `APP_VER` erhöhen und oben in `WHATS_NEW` einen Eintrag ergänzen.
+13. **Versionsnummer öffnet den Versionsverlauf.** Die Versionsnummer unten rechts auf dem Startbildschirm ist antippbar und nur dezent als solche erkennbar (gepunktete Unterstreichung, größere Tippfläche, Layout unverändert). Ein Tipp öffnet dasselbe „Was ist neu“-Fenster mit der ganzen Historie, wie nach einem Update, nur ohne „Neu“-Markierungen; die neueste Version ist aufgeklappt, Untertitel „Versionsverlauf · aktuell vX“. In Wordle: `#ver` ist ein `<button>`, `showWn(APP_VER,true)` (Wordle v2026-12-19.7).
 
 ## Testversion
 - Zu jeder Änderung ein spielbares Artefakt mitliefern und aktuell halten.
@@ -42,5 +43,6 @@ Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe �
 ## Änderungen an dieser Anleitung
 Neueste oben, Zeiten in deutscher Zeit.
 
+- **19.12.2026, 12:37:** Neue Regel 13 „Versionsnummer öffnet den Versionsverlauf“: Versionsnummer unten rechts dezent antippbar, öffnet „Was ist neu“ mit allen Versionen. Vorlage Wordle v2026-12-19.7.
 - **19.12.2026, 10:20:** Neue Regel 0 „Update nur auf Tippen“: Service Worker mit „Cache zuerst“ für die Seite, damit sich die Version nicht beim Neuladen oder durch iOS von selbst ändert und „Was ist neu“ nur nach dem Banner-Tipp kommt. Vorlage `wordle-sw.js` und der Banner-Klick in wordle.html (Wordle v2026-12-19.5).
 - **19.12.2026, 07:51:** Banner im ausgeblendeten Zustand komplett unsichtbar (`visibility:hidden`, um Höhe plus Safe Area nach oben verschoben) und eingeblendet unterhalb der Statusleiste (`top: calc(env(safe-area-inset-top) + 8px)`). Vorher schimmerte er auf dem iPhone verschwommen hinter der Statusleiste durch. Siehe Punkt 2 und Wordle v2026-12-19.3.
