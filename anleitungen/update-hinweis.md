@@ -26,7 +26,7 @@ Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe �
 7. **„Neu“ markieren**: alle Versionen, die neuer sind als die zuletzt gesehene, bekommen ein dezentes blaues „Neu“ und sind **aufgeklappt**. Alle älteren sind **zugeklappt** (Überschriften sichtbar, Aufklappen per Tipp). Untertitel: „N neue Versionen seit deinem letzten Besuch“ bzw. „Neu in Version vX“.
 8. **Keine gelben Flächen** hinter den Versionsnummern: neue Versionen nur goldene Schrift, ältere grau. Der kräftige goldene „Los geht’s“-Knopf soll im Fokus bleiben.
 9. **„Los geht’s“ fest unten.** Nur die Liste darüber scrollt, der Knopf ist ohne Scrollen erreichbar.
-10. **Kurze Texte:** je Eintrag ein kurzer Titel und ein kurzer, leicht verständlicher Satz.
+10. **Kurze Texte:** je Eintrag ein kurzer Titel und ein kurzer, leicht verständlicher Satz. **Kleine Layout-Anpassungen** (Abstände, Größen, Positionen) werden nicht im Detail beschrieben: nur ein kurzer Eintrag „Kleine Anpassungen am Layout“, ohne Text darunter und ohne Bild (`{h:"Kleine Anpassungen am Layout"}`).
 11. **Bilder nur bei neuen Funktionen**, gebaut aus echten Kacheln, Tasten und Knöpfen des Spiels (wie `WN_PIC` in Wordle), keine Bilddateien nötig. Reine Fehlerbehebungen und kleine Korrekturen nur Text.
 12. **Bei jedem künftigen Release:** `APP_VER` erhöhen und oben in `WHATS_NEW` einen Eintrag ergänzen.
 13. **Versionsnummer öffnet den Versionsverlauf.** Die Versionsnummer unten rechts auf dem Startbildschirm ist antippbar und nur dezent als solche erkennbar (gepunktete Unterstreichung, größere Tippfläche, Layout unverändert). Ein Tipp öffnet dasselbe „Was ist neu“-Fenster mit der ganzen Historie, wie nach einem Update, nur ohne „Neu“-Markierungen und mit **allen** Versionen zugeklappt (auch die neueste), Untertitel „Versionsverlauf · aktuell vX“. In Wordle: `#ver` ist ein `<button>`, `showWn(APP_VER,true)` (Wordle v2026-12-19.7).
@@ -43,6 +43,7 @@ Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe �
 ## Änderungen an dieser Anleitung
 Neueste oben, Zeiten in deutscher Zeit.
 
+- **19.12.2026, 13:00:** Ergänzung zu Regel 10: Kleine Layout-Anpassungen bekommen in „Was ist neu“ nur den Hinweis „Kleine Anpassungen am Layout“, ohne Details und ohne Bild. Ein Eintrag darf dafür ohne `t` sein.
 - **19.12.2026, 12:58:** Banner eingeblendet deutlich tiefer: `top: max(calc(env(safe-area-inset-top) + 16px), 66px)`, ausgeblendet um Höhe plus diesen Wert plus 24px nach oben verschoben. Vorher war er auf dem iPhone teilweise hinter Statusleiste bzw. Dynamic Island verdeckt. Gilt ebenso für andere Einblendungen am oberen Rand (in Wordle die Spielart-Auswahl). Siehe Punkt 2 und Wordle v2026-12-19.8.
 - **19.12.2026, 12:40:** Regel 13 präzisiert: Beim Öffnen über die Versionsnummer sind alle Versionen zugeklappt.
 - **19.12.2026, 12:37:** Neue Regel 13 „Versionsnummer öffnet den Versionsverlauf“: Versionsnummer unten rechts dezent antippbar, öffnet „Was ist neu“ mit allen Versionen. Vorlage Wordle v2026-12-19.7.
