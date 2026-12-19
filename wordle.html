@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Wordle">
 <script>
 // Darstellung (Einstellungen): before anything is drawn, so the page never flashes in the other theme
-(function(){var t="dark";try{t=localStorage.getItem("wq-th")||"dark"}catch(e){}if(t==="light"){document.documentElement.classList.add("lt");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#f0f0f2";var b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content="default"}else if(t==="contrast"){document.documentElement.classList.add("hc");var m2=document.querySelector('meta[name="theme-color"]');if(m2)m2.content="#000000"}})();
+(function(){var t="dark";try{t=localStorage.getItem("wq-th")||"dark"}catch(e){}if(t==="light"){document.documentElement.classList.add("lt");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#f0f0f2";var b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content="default"}else if(t==="contrast"){document.documentElement.classList.add("hc");var m2=document.querySelector('meta[name="theme-color"]');if(m2)m2.content="#ffffff";var b2=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b2)b2.content="default"}})();
 </script>
 <link rel="manifest" href="wordle.webmanifest">
 <link rel="apple-touch-icon" id="icon" href="">
@@ -310,7 +310,7 @@ header .ttl{flex:1;min-width:0;white-space:nowrap}
 .thp .b{width:62px;height:11px;border-radius:4px}
 .thp.dk{background:#1b1c1e;border-color:#3b3c40}.thp.dk .h{color:#c9b17a}.thp.dk>span i:last-child{background:#2d2e31;border:1px solid #3b3c40}.thp.dk .b{background:#c9b17a}
 .thp.lt0{background:#f0f0f2;border-color:#cfd0d6}.thp.lt0 .h{color:#876519}.thp.lt0>span i:last-child{background:#fff;border:1px solid #b9bbc3}.thp.lt0 .b{background:#d6b565}.thp.lt0 i.c{background:#4e9a5f}.thp.lt0 i.p{background:#c9a133}
-.thp.hc0{background:#000;border-color:#fff}.thp.hc0 .h{color:#ffd60a}.thp.hc0>span i:last-child{background:#000;border:2px solid #fff}.thp.hc0 .b{background:#ffd60a}.thp.hc0 i.c{background:#1fa64a}.thp.hc0 i.p{background:#ffc800}
+.thp.hc0{background:#fff;border:2px solid #000}.thp.hc0 .h{color:#000}.thp.hc0>span i:last-child{background:#fff;border:2px solid #000}.thp.hc0 .b{background:#ffd60a;border:1.5px solid #000}.thp.hc0 i.c{background:#178a3a}.thp.hc0 i.p{background:#ffc400}
 .thn{font-size:13px!important;margin:0 0 6px!important}
 .wcog{display:flex;align-items:center;gap:12px}.wcog .g{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--dim)}
 .wcog .thp{width:74px;height:58px;gap:4px}.wcog .thp .h{font-size:12px}.wcog .thp>span i{width:10px;height:10px;border-radius:3px}.wcog .thp .b{width:38px;height:7px}
@@ -330,30 +330,35 @@ html.lt .bar:not(.f):not(.c){background:#d5d6dc}html.lt .bar.f{background:#c9a44
 html.lt #board .row:not(.done) .t:not(.act){border:1.5px solid #9a9da6}html.lt #board .row.fut .t{opacity:.85}
 html.lt .t.act{border-color:#b38a2c;box-shadow:0 0 0 3px rgba(179,138,44,.25)}
 
-/* Kontrast: for players who see poorly (black background, white text, strong colours, clear outlines) */
-html.hc{--gc:#1fa64a;--gp:#ffc800;--gc3:rgba(31,166,74,.35);--gp3:rgba(255,200,0,.35);--kb:#ffffff;--ka:#3d3d3d;--kd:#d6d6d6;--kat:#b5b5b5;
-  --bg:#000;--panel:#141414;--tile:#000;--line:#9a9a9a;--tx:#fff;--dim:#d4d4d4;--gold:#ffd60a;--gold-d:#2b2400;background:#000}
-html.hc .main,html.hc .k.go,html.hc #wnok,html.hc .wbtn.gold{background:#ffd60a;border-color:#ffd60a;color:#000;font-weight:700}
-html.hc .main.ghost{background:#000;color:#fff;border:2px solid #fff}
-html.hc .len,html.hc header .back,html.hc #clock,html.hc .hx,html.hc .tho,html.hc #md{border:2px solid #bdbdbd}
-html.hc .len.on,html.hc #md,html.hc .tho.on,html.hc .mo.on{border-color:#ffd60a;box-shadow:inset 0 0 0 1px #ffd60a}
-html.hc #board .t{font-weight:700}
-html.hc #board .row:not(.done) .t:not(.act){border:2px solid #e6e6e6}html.hc #board .row.fut .t{opacity:1;border-color:#8a8a8a!important}
-html.hc .t.act{border:3px solid #ffd60a;box-shadow:0 0 0 2px rgba(255,214,10,.35)}
+/* Kontrast: for players who see poorly (white background, black text, black outlines, strong colours) */
+html.hc{--gc:#178a3a;--gp:#ffc400;--gc3:rgba(23,138,58,.25);--gp3:rgba(255,196,0,.3);--kb:#ffffff;--ka:#c4c4c4;--kd:#e4e4e4;--kat:#555;
+  --bg:#fff;--panel:#fff;--tile:#fff;--line:#000;--tx:#000;--dim:#2b2b2b;--gold:#000;--gold-d:#fff4c2;color-scheme:light;background:#fff}
+html.hc .main,html.hc .k.go,html.hc #wnok,html.hc .wbtn.gold{background:#ffd60a;border:2px solid #000;color:#000;font-weight:700;box-shadow:none}
+html.hc .main.ghost{background:#fff;color:#000;border:2px solid #000}
+html.hc .len,html.hc header .back,html.hc #clock,html.hc .hx,html.hc .tho,html.hc #md{border:2px solid #000;background:#fff;color:#000}
+html.hc .len.on,html.hc #md,html.hc .tho.on,html.hc .mo.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px #000}
+html.hc #board .t{font-weight:700;color:#000}
+html.hc #board .row:not(.done) .t:not(.act){border:2px solid #000}html.hc #board .row.fut .t{opacity:1;border-color:#6e6e6e!important}
+html.hc .t.act{border:3px solid #000;background:#fff4c2;box-shadow:none}
+html.hc #board .row.done .t{border-color:transparent}
+html.hc .t.m-c,html.hc .wtr i.c,html.hc #demo .dt.c{color:#fff}
 html.hc .t.m-p,html.hc .wtr i.p,html.hc #demo .dt.p{color:#000}
-html.hc .t.m-a,html.hc #demo .dt.a,html.hc .wtr i.a{background:#3d3d3d;border-color:#3d3d3d;color:#d0d0d0}
-html.hc .k{background:var(--kb);color:#000;font-weight:600;box-shadow:0 2px 0 #7a7a7a}
-html.hc .k:active{background:#cfcfcf}
-html.hc .k.w{background:#d6d6d6;color:#000}html.hc .k.hk{color:#000}
+html.hc .t.m-a,html.hc #demo .dt.a,html.hc .wtr i.a{background:var(--ka);border-color:var(--ka);color:#000}
+html.hc #demo{background:#fff;border:2px solid #000;box-shadow:none}html.hc #demo .dt{border:2px solid #000;color:#000;background:#fff}html.hc #demo .dt.c{background:var(--gc);border-color:var(--gc);color:#fff}html.hc #demo .dt.p{background:var(--gp);border-color:var(--gp)}html.hc #demo .dt.a{background:var(--ka);border-color:var(--ka)}
+html.hc .k{background:#fff;color:#000;font-weight:600;box-shadow:inset 0 0 0 2px #000}
+html.hc .k:active{background:#e4e4e4}
+html.hc .k.w{background:#e4e4e4;color:#000}html.hc .k.hk{color:#000}
 html.hc .k.s-c,html.hc .k.s-h,html.hc .k.s-m,html.hc .k.s-hm{color:#fff;box-shadow:none}
 html.hc .k.s-p,html.hc .k.s-pm{color:#000;box-shadow:none}
-html.hc .k.s-a,html.hc .k.s-x{background:var(--ka);color:#9a9a9a;box-shadow:none}
+html.hc .k.s-a,html.hc .k.s-x{background:var(--ka);color:#555;box-shadow:none}
 html.hc .k.s-c{background:var(--gc)}html.hc .k.s-p{background:var(--gp)}
-html.hc .bar:not(.f):not(.c){background:#555}html.hc .bar.f{background:#ffd60a}
-html.hc #hm,html.hc #hs,html.hc #wn,html.hc #set,html.hc #modal,html.hc #mdl{background:rgba(0,0,0,.8)}
-html.hc .hbox,html.hc .card,html.hc .mdb{border:2px solid #fff;background:#0d0d0d}
-html.hc #wn .wni p,html.hc details.wns summary em{color:#fff}
-html.hc .wnh strong{color:#9cc2ff!important}
+html.hc .bar:not(.f):not(.c){background:#c4c4c4}html.hc .bar.f{background:#000}html.hc .bar.c{box-shadow:inset 0 0 0 2px #000}
+html.hc #hm,html.hc #hs,html.hc #wn,html.hc #set,html.hc #modal,html.hc #mdl{background:rgba(0,0,0,.55)}
+html.hc .hbox,html.hc .card,html.hc .mdb{border:2px solid #000;background:#fff}
+html.hc #wn .wni p,html.hc details.wns summary em{color:#000}
+html.hc .wnh strong{color:#0b3d91!important}
+html.hc #upd{border:2px solid #000}
+html.hc #hsb svg{stroke:#000}
 /* Light keyboard: unused keys white and raised (still in play), absent letters light grey and flat (used up) */
 html.lt .k{background:var(--kb);color:#1d1e22;box-shadow:inset 0 0 0 1px #d3d5da,0 1px 0 #a9acb4}
 html.lt .k:active{background:#e6e7ea}
@@ -422,7 +427,7 @@ html.lt #upd{box-shadow:0 10px 30px rgba(40,60,110,.3)}
 <div class="thm" role="radiogroup" aria-label="Darstellung">
 <button class="tho" role="radio" data-th="dark"><span class="thp dk"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Dunkel</b><small>Anthrazit mit Gold</small></button>
 <button class="tho" role="radio" data-th="light"><span class="thp lt0"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Hell</b><small>Hellgrau mit Gold</small></button>
-<button class="tho" role="radio" data-th="contrast"><span class="thp hc0"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Kontrast</b><small>Gut lesbar, kräftige Farben</small></button>
+<button class="tho" role="radio" data-th="contrast"><span class="thp hc0"><i class="h">W</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Kontrast</b><small>Schwarz auf Weiß, kräftige Farben</small></button>
 </div>
 <p class="thn">Gilt sofort, auch für das Spielfeld.</p>
 </div></div>
@@ -526,8 +531,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mdl").hidden)mdClose()})
 // Einstellungen: Darstellung dunkel, hell oder Kontrast (saved in wq-th, applied at once)
 function thGet(){const t=ls.get("wq-th");return t==="light"||t==="contrast"?t:"dark"}
 function thSet(t){ls.set("wq-th",t);const lt=t==="light";document.documentElement.classList.toggle("lt",lt);document.documentElement.classList.toggle("hc",t==="contrast");
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=lt?"#f0f0f2":t==="contrast"?"#000000":"#1b1c1e";
-  const b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content=lt?"default":"black-translucent";
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=lt?"#f0f0f2":t==="contrast"?"#ffffff":"#1b1c1e";
+  const b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content=lt||t==="contrast"?"default":"black-translucent";
   document.querySelectorAll(".tho").forEach(o=>{const on=o.dataset.th===t;o.classList.toggle("on",on);o.setAttribute("aria-checked",on)})}
 $("cog").onclick=()=>{thSet(thGet());$("set").hidden=false};
 $("set").onclick=e=>{const o=e.target.closest(".tho");if(o){thSet(o.dataset.th);return}if(e.target.id==="set"||e.target.id==="setx")$("set").hidden=true};
@@ -993,7 +998,7 @@ const WN_VER='<div class="wnpic"><div class="wnvp"><span class="wnvt">Bestenlist
 const WN_LIST='<div class="wnpic"><div class="wnw"><b>Was ist neu</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div></div>';
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
-  "2026-12-19.9":[{img:WN_PIC.hc,h:"Neuer Modus: Kontrast",t:"Schwarz, Weiß und kräftige Farben für alle, die schlechter sehen. Einstellbar über das Zahnrad."},{img:WN_PIC.ltkeys,h:"Hellere Tastatur",t:"Im hellen Modus sind freie Tasten weiß, verbrauchte Buchstaben hellgrau."}],
+  "2026-12-19.9":[{img:WN_PIC.hc,h:"Neuer Modus: Kontrast",t:"Schwarze Schrift auf Weiß und kräftige Farben für alle, die schlechter sehen. Einstellbar über das Zahnrad."},{img:WN_PIC.ltkeys,h:"Hellere Tastatur",t:"Im hellen Modus sind freie Tasten weiß, verbrauchte Buchstaben hellgrau."}],
   "2026-12-19.8":[{h:"Kleine Anpassungen am Layout"}],
   "2026-12-19.7":[
     {img:WN_VER,h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."},
