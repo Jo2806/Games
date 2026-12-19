@@ -181,6 +181,33 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #demo svg{width:min(250px,64vw);height:auto;max-width:100%}
 #start.tight{padding-top:6px;padding-bottom:30px}#start.tight h1{font-size:36px;margin-top:2px}#start.tight .sub{margin-bottom:14px}#start.tight #demo{margin-bottom:16px;padding:8px 12px}
 #start.tight .lbl{margin-bottom:7px}#start.tight .df{margin-bottom:16px}#start.tight #md{margin-bottom:16px;height:56px}#start.tight .len{height:48px}#start.tight .main{margin-top:8px}
+/* Update-Hinweis (wie Wördle): erscheint, wenn online eine neuere Version liegt; Antippen speichert die Runde und lädt neu */
+#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
+#upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+#upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
+/* „Was ist neu“: liegt über allem, Knopf bleibt unten, nur die Liste scrollt */
+#wn{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px);z-index:12}
+.wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:#cfcac0}
+#wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}#wnok{flex:none;margin:12px 0 0}
+details.wns summary{list-style:none;cursor:pointer;flex-wrap:wrap;margin:0}details.wns summary::-webkit-details-marker{display:none}
+details.wns summary em{flex-basis:100%;font-style:normal;font-size:13.5px;color:#cfcac0;margin-top:6px;padding-right:24px;position:relative}
+details.wns summary em::after{content:"";position:absolute;right:4px;top:3px;width:7px;height:7px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .2s}
+details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wns[open] summary{margin-bottom:12px}details.wns:not([open]){padding-bottom:14px}
+.wnh strong{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(58,111,208,.18);color:#8fb0ee;border:1px solid rgba(58,111,208,.5)}.wns:not(.nw) .wnh span{color:var(--dim)}
+.wns{margin:0 0 6px}.wns+.wns{border-top:1px solid var(--line);padding-top:16px}.wnh{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.wnh span{font:600 12.5px "Geist Mono",monospace;color:var(--gold);padding:0;letter-spacing:.02em}.wnh small{font-size:13px;color:var(--dim)}
+.wnpic{display:flex;justify-content:center;align-items:center;gap:14px;min-height:84px;margin:0 0 12px;padding:10px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.12),rgba(201,177,122,0) 62%),#1e1f21;overflow:hidden}
+.wnpic>svg{display:block;height:110px;width:auto;max-width:100%;overflow:visible}
+.wnb{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap}.wnb small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.wnw{width:150px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.wnw b{display:block;font-size:12px;margin-bottom:7px}.wnw i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px}.wnw i.s{width:60%}
+.wnw u{display:block;text-decoration:none;font:500 9px "Geist Mono",monospace;color:var(--gold);margin-top:7px}
+.wnw .wg{height:auto;background:var(--gold-d);border:1px solid var(--gold);border-radius:7px;padding:5px 6px;margin:0 0 7px}.wnw .wg i{background:rgba(201,177,122,.45);margin-top:3px}.wnw .wg i:first-child{margin-top:0}
+.wnw .wr{display:flex;align-items:center;gap:6px;margin-top:5px}.wnw .wr svg{flex:none;width:18px;height:18px}.wnw .wr i{flex:1;margin:0}
+.wmenu{width:210px;background:#232427;border:1px solid var(--line);border-radius:12px;padding:4px}.wmenu div{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;line-height:1.2;border:1px solid transparent}.wmenu div.on{background:var(--gold-d);border-color:var(--gold)}.wmenu div.on b{color:var(--gold)}.wmenu svg{flex:none;width:28px;height:28px}.wmenu b{display:block;font-size:11px}.wmenu small{display:block;font-size:9px;color:var(--dim)}
+.wapp{display:flex;flex-direction:column;align-items:center;gap:4px}.wapp img{width:46px;height:46px;border-radius:11px;border:1px solid var(--line)}.wapp small{font-size:10px;color:var(--tx)}
+.winfo{display:flex;align-items:center;gap:6px;font:500 11.5px "Geist Mono",monospace;color:var(--dim);white-space:nowrap}.winfo b{color:var(--gold);font-weight:500}
+.wcol{display:flex;flex-direction:column;align-items:center;gap:8px}
+#wn .wv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
+#wnok{width:100%;height:48px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px}
 </style>
 </head>
 <body>
@@ -209,6 +236,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <button class="pb" id="ck"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></b>Prüfen</button>
   </div>
 </div>
+<button id="upd" aria-live="polite"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></button>
+<div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div class="wv" id="wnv"></div><div id="wnb"></div><button id="wnok">Los geht’s</button></div></div>
 <div id="toast"></div>
 <div id="mo" hidden><div class="hbox" id="mb"></div></div>
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
@@ -603,11 +632,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 </script>
 <script>
-const APP_VER="2026-12-18.5";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-19.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Hat dieses Gerät Brücken schon einmal benutzt? (geprüft, bevor etwas gespeichert wird, für „Was ist neu“)
+const HB_SEEN=(()=>{try{for(let i=0;i<localStorage.length;i++)if(/^hb-/.test(localStorage.key(i)))return true}catch(e){}return false})();
 // App icon (home screen and browser tab), drawn at runtime: a solved mini Hashi (the former Hashi generator logo)
 function drawIcon(c){const S=c.width/180,x=c.getContext("2d");x.setTransform(S,0,0,S,0,0);x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
   x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
@@ -1132,6 +1163,78 @@ addEventListener("popstate",()=>{if(!ANDROID||$("app").hidden)return;
   showStart()});
 // Offline-Start (installierte App, Android und iPhone): Service Worker
 if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("bruecken-sw.js",{scope:"./bruecken.html"}).catch(()=>{}));
+// Neue Version: im Hintergrund prüfen (alle 5 Minuten und bei jeder Rückkehr zur App), Banner zeigen,
+// Antippen speichert die Runde und lädt neu. Nach dem Update erscheint einmal „Was ist neu“.
+// Je Eintrag: {h: kurzer Titel, t: ein kurzer Satz, img: Bild nur bei neuen Funktionen, bei reinen Korrekturen weglassen}
+// Kleine Bilder aus den echten Brettern, Inseln und Knöpfen des Spiels (keine Bilddateien)
+const wP=h=>'<div class="wnpic">'+h+'</div>';
+const wBd=(m,u)=>{const p=exP(m),q=buildV(p);return boardSVG(p,q,p.sv,{u:u||40,ok:new Set(p.islands.map((_,i)=>i))})};
+const wMn=m=>{const p=exP(m);return boardSVG(p,buildV(p),p.sv,{u:12,mini:1})};
+const WN_PIC={
+  banner:()=>wP('<div class="wnb"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></div>'),
+  list:()=>wP('<div class="wnw"><b>Was ist neu</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div>'),
+  help:()=>wP('<div class="wnw"><b>Anleitung</b><div class="wg"><i></i><i class="s"></i></div><div class="wr">'+hIs(3)+'<i></i></div><div class="wr">'+hIs(2,"ok")+'<i class="s"></i></div></div>'),
+  install:()=>wP('<div class="wapp"><img src="'+$("icon").href+'" alt=""><small>Brücken</small></div>'),
+  ring:()=>wP(wBd("ring")),
+  modes:()=>wP('<div class="wmenu">'+["felsen","drei","ring"].map((m,i)=>'<div'+(i===1?' class="on"':"")+'>'+wMn(m)+'<span><b>'+MD[m].n+'</b><small>'+MD[m].d+'</small></span></div>').join("")+'</div>'),
+  count:()=>wP('<div class="winfo">'+dia("mittel",11)+'<span>Mittel · 9×9 · <b>7</b>/18 fertige Zahlen</span></div>'),
+  first:()=>wP(wBd("classic"))
+};
+// Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
+const WHATS_NEW={
+  "2026-12-19.1":[
+    {img:"banner",h:"Neue Version: einfach antippen",t:"Erscheint oben dieser blaue Hinweis, tippe darauf. Deine Runde bleibt erhalten."},
+    {img:"list",h:"Neuerungen auf einen Blick",t:"Nach jedem Update siehst du hier, was seit deinem letzten Besuch neu ist."}
+  ],
+  "2026-12-18.5":[{h:"Schwer ist jetzt schwerer",t:"Schwere Rätsel verlangen deutlich öfter, ein paar Schritte vorauszudenken."}],
+  "2026-12-18.4":[{h:"Anleitung aufgeräumt",t:"Die Anleitung hält Abstand zur Statusleiste, das ✕ bleibt beim Scrollen sichtbar."}],
+  "2026-12-18.3":[{h:"Startbildschirm angepasst",t:"Der Knopf für die Spielart ist größer, das Beispiel kleiner."}],
+  "2026-12-18.2":[{img:"help",h:"Neue Anleitung",t:"Oben steht die Regel deiner Spielart, darunter jede Bedienung mit kleinem Bild."}],
+  "2026-12-18.1":[{img:"install",h:"Auf Android installierbar",t:"Brücken lässt sich auf Android als App installieren und startet auch ohne Internet."}],
+  "2026-12-17.6":[{h:"Ringwelt ohne Pfeile",t:"Brücken über den Rand werden nur noch als Linien gezeigt."}],
+  "2026-12-17.5":[{img:"ring",h:"Ringwelt mit Randstreifen",t:"Im Streifen um das Brett siehst du Brücken, die über den Rand führen, und setzt sie dort."}],
+  "2026-12-17.4":[{h:"Fehler behoben",t:"Die Liste der Spielarten liegt nicht mehr unter der Statusleiste."}],
+  "2026-12-17.3":[{h:"Immer eindeutig",t:"Jedes Rätsel hat in jeder Spielart genau eine Lösung."}],
+  "2026-12-17.2":[{img:"modes",h:"Neue Spielarten",t:"Wähle auf dem Startbildschirm z. B. Felsen, Drei Brücken oder Ringwelt, jeweils mit eigener Bestenliste."}],
+  "2026-12-17.1":[{h:"Luftigerer Startbildschirm",t:"Das Beispiel ist kleiner, alles hat mehr Platz."}],
+  "2026-12-16.2":[
+    {img:"count",h:"Fertige Zahlen",t:"Über dem Brett siehst du, wie viele Inseln schon fertig sind."},
+    {h:"Gruppe beim Drücken",t:"Die verbundene Gruppe ist nur blau, solange du den Finger auf der Insel hältst."}
+  ],
+  "2026-12-16.1":[{img:"first",h:"Brücken ist da",t:"Die erste Version: Verbinde alle Inseln mit Brücken."}]
+};
+function verNum(v){const m=/^(\d{4})-(\d\d)-(\d\d)\.(\d+)$/.exec(v||"");return m?((+m[1]*100+ +m[2])*100+ +m[3])*1000+ +m[4]:0}
+let updLast=0,updShown=false;
+function showUpd(){if(updShown)return;updShown=true;$("upd").classList.add("on")}
+async function checkUpd(force){
+  if(updShown||document.hidden||!navigator.onLine&&navigator.onLine!==undefined)return;
+  const n=Date.now();if(!force&&n-updLast<30000)return;updLast=n;
+  try{const r=await fetch(location.pathname+"?v="+n,{cache:"no-store"});if(!r.ok)return;
+    const m=/const APP_VER="([^"]+)"/.exec(await r.text());if(m&&verNum(m[1])>verNum(APP_VER))showUpd()}catch(e){}}
+$("upd").onclick=async()=>{const b=$("upd");b.disabled=true;b.querySelector("small").textContent="Wird geladen …";
+  try{save()}catch(e){}
+  try{await fetch(location.pathname,{cache:"reload"})}catch(e){}
+  location.reload()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
+addEventListener("focus",()=>checkUpd());addEventListener("online",()=>checkUpd(true));
+addEventListener("pageshow",e=>{if(e.persisted)checkUpd(true)});
+setInterval(()=>checkUpd(true),5*60*1000);setTimeout(()=>checkUpd(true),3000);
+const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+function wnDate(v){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v);return m?(+m[3])+". "+MON[+m[2]-1]+" "+m[1]:""}
+function showWn(since){
+  const pic=x=>{try{return x&&WN_PIC[x]?WN_PIC[x]():""}catch(e){return""}};
+  // Alle Versionen, neueste oben. Die seit der zuletzt gesehenen Version sind „Neu“ und aufgeklappt.
+  const lo=since?verNum(since):verNum(APP_VER)-1,hi=verNum(APP_VER);
+  const vs=Object.keys(WHATS_NEW).filter(v=>verNum(v)<=hi).sort((a,b)=>verNum(b)-verNum(a)),nNew=vs.filter(v=>verNum(v)>lo).length;
+  const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b><p>'+e.t+'</p></div>').join("");
+  const head=v=>'<span>v'+v+'</span><small>'+wnDate(v)+'</small>'+(verNum(v)>lo?'<strong>Neu</strong>':'');
+  // Ältere Versionen zugeklappt (Antippen klappt auf), damit die Liste kurz bleibt
+  const sec=(v,i)=>i&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+'<em>'+WHATS_NEW[v].map(e=>e.h).join(", ")+'</em></summary>'+items(v)+'</details>':'<div class="wns nw"><div class="wnh">'+head(v)+'</div>'+items(v)+'</div>';
+  $("wnv").textContent=nNew>1?nNew+" neue Versionen seit deinem letzten Besuch":"Neu in Version v"+APP_VER;
+  $("wnb").innerHTML=vs.map(sec).join("");
+  $("wn").hidden=false;$("wnb").scrollTop=0}
+$("wn").onclick=e=>{if(e.target.id==="wn"||e.target.id==="wnx"||e.target.id==="wnok")$("wn").hidden=true};
+{const pv=ls.get("hb-ver");if(pv?verNum(pv)<verNum(APP_VER):HB_SEEN)showWn(pv);ls.set("hb-ver",APP_VER)}
 cfgUI();fitDemo();try{document.fonts.ready.then(fitDemo)}catch(e){}
 </script>
 </body>
