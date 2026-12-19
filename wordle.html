@@ -117,8 +117,8 @@ header .rg .back{display:flex;align-items:center;justify-content:center;padding:
 #res b{font:600 20px "Geist Mono",monospace;color:var(--gold);letter-spacing:.1em}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
 /* Update banner: appears when a newer version is online; a tap reloads */
-/* Clearly below the status bar and Dynamic Island: safe area + 16px, at least 66px (Safari tabs may report a safe area of 0) */
-#upd{--ut:max(calc(env(safe-area-inset-top,0px) + 16px),66px);position:fixed;left:50%;top:var(--ut);transform:translate(-50%,calc(-100% - var(--ut) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
+/* Just below the status bar: safe area + 8px, at least 48px (Safari tabs may report a safe area of 0) */
+#upd{--ut:max(calc(env(safe-area-inset-top,0px) + 8px),48px);position:fixed;left:50%;top:var(--ut);transform:translate(-50%,calc(-100% - var(--ut) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
 #upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
 .wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:#cfcac0}
@@ -483,8 +483,8 @@ function mdUI(){$("mdn").textContent=MD[cfgMd].n;$("mdd").textContent=MD[cfgMd].
 // Auswahlliste: öffnet über dem Feld, rechts je Spielart ein kleines Beispiel
 function mdOpen(){const f=$("md"),q=f.getBoundingClientRect(),r={left:q.left/Z,top:q.top/Z,width:q.width/Z},l=$("mdl"),b=$("mdb");
   b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfgMd?" on":"")+'" role="option" aria-selected="'+(k===cfgMd)+'" data-m="'+k+'"><span class="tx"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+miniSVG(k)+"</button>").join("");
-  // Top edge clearly below the status bar and Dynamic Island (same rule as the update banner: safe area + 16px, at least 66px)
-  const cs=getComputedStyle(document.body),top=Math.max(66,(parseFloat(cs.paddingTop)||12)+4),bot=Math.max(8,parseFloat(cs.paddingBottom)||0);
+  // Top edge just below the status bar (same rule as the update banner: safe area + 8px, at least 48px)
+  const cs=getComputedStyle(document.body),top=Math.max(48,(parseFloat(cs.paddingTop)||12)-4),bot=Math.max(8,parseFloat(cs.paddingBottom)||0);
   const w=Math.min(VW()-16,Math.max(r.width,330));b.style.left=Math.max(8,r.left+r.width/2-w/2)+"px";b.style.width=w+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
   if(b.offsetHeight<=r.top-6-top)b.style.bottom=(VH()-r.top+6)+"px";else{b.style.top=top+"px";b.style.maxHeight=(VH()-top-bot)+"px"}
   f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on){on.focus({preventScroll:true});on.scrollIntoView({block:"nearest"})}}
