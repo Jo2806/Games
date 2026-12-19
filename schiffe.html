@@ -566,7 +566,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-19.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-19.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&window.UIK===1&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -1767,6 +1767,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version kommt erst, wenn du auf den blauen Hinweis tippst."}],
   "2026-12-19.1":[
     {img:WN_BANNER,h:"Neue Version: einfach antippen",t:"Erscheint oben dieser blaue Hinweis, tippe darauf. Dein Spiel bleibt erhalten."},
     {img:WN_LIST,h:"Neuerungen auf einen Blick",t:"Nach jedem Update siehst du hier, was neu ist, auch alles, was du verpasst hast."}],
@@ -1814,8 +1815,13 @@ async function checkUpd(force){
 // A tap saves the running game first (puzzle or duel), then reloads; the game is continued as usual afterwards
 $("upd").onclick=async()=>{const b=$("upd");b.disabled=true;b.querySelector("small").textContent="Wird geladen …";
   try{save()}catch(e){}
-  try{await fetch(location.pathname,{cache:"reload"})}catch(e){}
+  // Store the new page in the Service Worker cache (schiffe-sw.js serves it from there), then reload
+  const P=new URL("schiffe.html",location.href).href;
+  try{const r=await fetch(P+"?v="+Date.now(),{cache:"no-store"});if(r.ok&&window.caches)await (await caches.open("schiffe-page")).put(P,r.clone())}catch(e){}
+  try{await fetch(P,{cache:"reload"})}catch(e){}
   location.reload()};
+// Service Worker: the installed version stays until the banner is tapped (no update by reloading alone)
+if("serviceWorker"in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("schiffe-sw.js",{scope:"./schiffe.html"}).catch(()=>{}));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
 addEventListener("focus",()=>checkUpd());addEventListener("online",()=>checkUpd(true));
 addEventListener("pageshow",e=>{if(e.persisted)checkUpd(true)});
