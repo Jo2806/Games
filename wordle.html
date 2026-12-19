@@ -483,7 +483,8 @@ function mdUI(){$("mdn").textContent=MD[cfgMd].n;$("mdd").textContent=MD[cfgMd].
 // Auswahlliste: öffnet über dem Feld, rechts je Spielart ein kleines Beispiel
 function mdOpen(){const f=$("md"),q=f.getBoundingClientRect(),r={left:q.left/Z,top:q.top/Z,width:q.width/Z},l=$("mdl"),b=$("mdb");
   b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfgMd?" on":"")+'" role="option" aria-selected="'+(k===cfgMd)+'" data-m="'+k+'"><span class="tx"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+miniSVG(k)+"</button>").join("");
-  const cs=getComputedStyle(document.body),top=Math.max(8,parseFloat(cs.paddingTop)||8),bot=Math.max(8,parseFloat(cs.paddingBottom)||0);
+  // Top edge clearly below the status bar and Dynamic Island (same rule as the update banner: safe area + 16px, at least 66px)
+  const cs=getComputedStyle(document.body),top=Math.max(66,(parseFloat(cs.paddingTop)||12)+4),bot=Math.max(8,parseFloat(cs.paddingBottom)||0);
   const w=Math.min(VW()-16,Math.max(r.width,330));b.style.left=Math.max(8,r.left+r.width/2-w/2)+"px";b.style.width=w+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
   if(b.offsetHeight<=r.top-6-top)b.style.bottom=(VH()-r.top+6)+"px";else{b.style.top=top+"px";b.style.maxHeight=(VH()-top-bot)+"px"}
   f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on){on.focus({preventScroll:true});on.scrollIntoView({block:"nearest"})}}
@@ -959,7 +960,7 @@ const WN_VER='<div class="wnpic"><div class="wnvp"><span class="wnvt">Bestenlist
 const WN_LIST='<div class="wnpic"><div class="wnw"><b>Was ist neu</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div></div>';
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
-  "2026-12-19.8":[{h:"Fehler behoben",t:"Der Update-Hinweis steht jetzt sicher unterhalb der Statusleiste."}],
+  "2026-12-19.8":[{h:"Fehler behoben",t:"Update-Hinweis und Spielart-Auswahl stehen jetzt sicher unterhalb der Statusleiste."}],
   "2026-12-19.7":[
     {img:WN_VER,h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."},
     {h:"Größere Spielart-Auswahl",t:"Das Feld für die Spielart auf dem Startbildschirm ist etwas höher."}
