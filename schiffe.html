@@ -110,6 +110,42 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #mo,#hs,#sp{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:12}
+/* Update banner: appears when a newer version is online; a tap reloads (as in Wordle) */
+#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
+#upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+#upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
+/* "Was ist neu": every version, newest first; only the list scrolls, the button stays at the bottom */
+#wn{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px);z-index:13}
+#wn[hidden]{display:none}
+#wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}#wnok{flex:none;margin:12px 0 0}
+#wnv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
+.wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:#cfcac0}
+details.wns summary{list-style:none;cursor:pointer;flex-wrap:wrap;margin:0}details.wns summary::-webkit-details-marker{display:none}
+details.wns summary em{flex-basis:100%;font-style:normal;font-size:13.5px;color:#cfcac0;margin-top:6px;padding-right:24px;position:relative}
+details.wns summary em::after{content:"";position:absolute;right:4px;top:3px;width:7px;height:7px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .2s}
+details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wns[open] summary{margin-bottom:12px}details.wns:not([open]){padding-bottom:14px}
+.wns{margin:0 0 6px}.wns+.wns{border-top:1px solid var(--line);padding-top:16px}.wnh{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.wnh span{font:600 12.5px "Geist Mono",monospace;color:var(--gold);padding:0;letter-spacing:.02em}.wnh small{font-size:13px;color:var(--dim)}
+.wns:not(.nw) .wnh span{color:var(--dim)}
+.wnh strong{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(58,111,208,.18);color:#8fb0ee;border:1px solid rgba(58,111,208,.5)}
+.wnpic{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;min-height:84px;padding:12px;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.12),rgba(201,177,122,0) 62%),#1e1f21;overflow:hidden}
+.wnb{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap}.wnb small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.wnw{width:150px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.wnw b{display:block;font-size:12px;margin-bottom:7px}.wnw i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px}.wnw i.s{width:60%}
+.wnw u{display:block;text-decoration:none;font:500 9px "Geist Mono",monospace;color:var(--gold);margin-top:7px}
+.wex svg{display:block;width:92px;height:auto}.wex.l svg{width:120px}.wex.s svg{width:72px}.wcap{display:flex;flex-direction:column;align-items:center;gap:5px;font:500 10px "Geist Mono",monospace;color:var(--gold)}
+.wpb{display:flex;gap:5px}.wpb>span{width:44px;height:48px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9.5px;font-weight:500;color:var(--tx)}
+.wpb>span.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}.wpb>span svg{width:18px;height:18px}.wpb i.pc{width:15px;height:15px;background:#cdbf9c;display:block}
+.wch{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:236px}.wch span{height:32px;border-radius:9px;background:var(--tile);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11.5px}.wch span.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
+.wbt{min-width:170px;padding:8px 14px;border-radius:12px;background:var(--gold);color:#1b1c1e;font-size:13px;font-weight:600;text-align:center;line-height:1.25}.wbt small{display:block;font:500 9.5px "Geist Mono",monospace;opacity:.72;margin-top:2px}
+.whs{width:170px;padding:9px 11px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:500 10.5px "Geist Mono",monospace}.whs b{display:flex;align-items:center;gap:6px;font:600 11.5px Geist,sans-serif;margin-bottom:6px;color:var(--gold)}.whs b svg{width:15px;height:15px}
+.whs div{display:flex;justify-content:space-between;padding:2px 0;color:#cfcac0}.whs div.on{color:var(--gold)}
+.wclk{font:500 15px "Geist Mono",monospace;padding:7px 12px;border-radius:10px;background:var(--tile);border:1px solid var(--line)}
+.wdev{border:2px solid #4a4b50;background:#1b1c1e;display:flex;align-items:center;justify-content:center}.wdev.pad{width:96px;height:124px;border-radius:12px}.wdev.ph{width:58px;height:110px;border-radius:12px}
+.wdev.pad .wex svg{width:76px}.wdev.ph .wex svg{width:44px}
+.wapp{display:flex;flex-direction:column;align-items:center;gap:4px}.wico{width:46px;height:46px;border-radius:11px;background:#1b1c1e;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.wico svg{width:30px}.wapp small{font-size:10px;color:var(--tx)}
+.wvr{display:flex;align-items:center;gap:12px}.wvr i{width:16px;height:16px;border-radius:4px;display:block}
+.wrp{display:flex;gap:5px}.wrp i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px Geist,sans-serif;color:#fff;font-style:normal}.wrp i.h{background:#e05a4a}.wrp i.w{background:#24465a;color:#9fd3ea}.wrp i.w svg{width:17px}
+.wfs{display:flex;flex-direction:column;gap:4px}.wfs div{display:flex;gap:2px}.wfs span{width:17px;height:17px;border-radius:3px;background:#3b3c41;display:flex;align-items:center;justify-content:center;font:700 9.5px "Geist Mono",monospace;color:#fff}.wfs span.n{background:#9c4f46}.wfs div.x span{background:#e05a4a}
+.wfs span:first-child{border-radius:9px 3px 3px 9px}.wfs span:last-child{border-radius:3px 9px 9px 3px}
 .hbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:440px;max-height:100%;overflow-y:auto}
 .hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .hh h2{margin:0;font-size:24px}
@@ -514,6 +550,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     </div>
   </div>
 </div>
+<button id="upd" aria-live="polite"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></button>
+<div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div id="wnv"></div><div id="wnb"></div><button class="main" id="wnok">Los geht’s</button></div></div>
 <div id="toast"></div>
 <div id="mo" hidden><div class="hbox" id="mb"></div></div>
 <div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
@@ -528,11 +566,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-18.5";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-19.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&window.UIK===1&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Did this device play Schiffe versenken before? (checked before anything is saved, for the "Was ist neu" note)
+const SV_SEEN=(()=>{try{for(let i=0;i<localStorage.length;i++)if(/^sv-/.test(localStorage.key(i)))return true}catch(e){}return false})();
 // App icon (home screen and browser tab), drawn at runtime
 try{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
   x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
@@ -1697,6 +1737,106 @@ if(window.ResizeObserver){let lh=0,lw=0;new ResizeObserver(()=>{if($("app").hidd
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(!$("app").hidden)render()});
 addEventListener("orientationchange",()=>setTimeout(()=>{if(!$("app").hidden)render()},300));
 addEventListener("pageshow",()=>{if(!$("app").hidden)render()});
+// ---- New version and "Was ist neu" (as in Wordle) ----
+// Small pictures for the notes, drawn from the game's own pieces, boards and buttons
+const wP=h=>'<div class="wnpic">'+h+'</div>';
+const wX=(m,c,cap)=>'<span class="wcap"><span class="wex'+(c?" "+c:"")+'">'+exSVG(m)+"</span>"+(cap||"")+"</span>";
+const wIc=sel=>{const e=document.querySelector(sel+" b");return e?e.innerHTML:""};
+const WN_BANNER=wP('<div class="wnb"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></div>');
+const WN_LIST=wP('<div class="wnw"><b>Was ist neu</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div>');
+const WN_TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
+const WN_SHIP='<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="12" width="7" height="7" rx="3.5" fill="#cdbf9c"/><rect x="12" y="12" width="6" height="7" rx="1" fill="#cdbf9c"/><path d="M19 12h3.5a3.5 3.5 0 0 1 0 7H19z" fill="#cdbf9c"/></svg>';
+const wPB=(a,on)=>'<div class="wpb">'+a.map((x,k)=>'<span'+(k===on?' class="on"':"")+">"+x[0]+x[1]+"</span>").join("")+"</div>";
+const WN_PIC={
+  d3new:wP('<div class="wfs"><div><span class="n">2</span><span class="n">5</span><span></span><span></span></div><div class="x"><span class="n">1</span><span class="n">3</span></div></div><div class="wrp"><i class="h">4er</i><i class="w">'+ICO.water+'</i><i class="w">'+ICO.water+"</i></div>"),
+  ipad:wP('<div class="wdev ph"><span class="wex">'+exSVG("classic")+'</span></div><div class="wdev pad"><span class="wex">'+exSVG("classic")+"</span></div>"),
+  duel3:wP(wX("duel3","l")),
+  modes:wP(wX("hidden","s","Verdeckt")+wX("sonar","s","Sonar")+wX("ring","s","Ringwelt")),
+  daily:wP(wX("daily")),duel:wP(wX("duel","l")),
+  riff:wP(wX("riff","","Riffe")+wX("tetris","","Tetris")),
+  fleet:wP('<div class="wbt" style="background:var(--tile);color:var(--tx);border:1px solid var(--line);display:flex;align-items:center;gap:10px;text-align:left"><span style="width:24px;color:var(--gold)">'+(($("flb")&&$("flb").querySelector(".fi"))?$("flb").querySelector(".fi").innerHTML.replace("<svg",'<svg fill="currentColor"'):"")+"</span><span>8 Schiffe · 21 Felder<small>Flotte und Feld · 8×8</small></span></div>"),
+  resume:wP('<div class="wbt">Spiel fortsetzen<small>Klassisch · Mittel · 8×8</small></div>'),
+  demo:wP(wX("classic","l")),
+  vari:wP(wPB([[wIc("#va"),"Variante"]],0)+'<div class="wvr"><i style="background:var(--v1)"></i><i style="background:var(--v2)"></i><i style="background:var(--v3)"></i></div>'),
+  install:wP('<div class="wapp"><div class="wico">'+WN_SHIP+"</div><small>Schiffe</small></div>"),
+  sizes:wP('<div class="wch"><span>Klein</span><span class="on">Mittel</span><span>Groß</span><span>Mega</span></div>'),
+  pieces:wP(wPB([[wIc('#pal [data-t="1"]'),"Wasser"],['<i class="pc" style="background:transparent;border:2px solid #cdbf9c;border-radius:4px"></i>',"Schiff"],['<i class="pc"></i>',"Mitte"],['<i class="pc" style="border-radius:50% 50% 0 0"></i>',"Ende"]],1)),
+  hint:wP(wPB([[wIc("#hi"),"Tipp"]],0)+'<span class="wclk">01:12 <b style="color:#e08a6a">+30</b></span>'),
+  hs:wP('<div class="whs"><b>'+WN_TROPHY+'Bestenliste</b><div class="on"><span>1. 8×8</span><span>02:41</span></div><div><span>2. 8×8</span><span>03:05</span></div><div><span>3. 8×8</span><span>03:52</span></div></div>'),
+  first:wP(wX("classic","l"))
+};
+// Newest version first. A player who skipped versions sees every section since the one they last saw.
+const WHATS_NEW={
+  "2026-12-19.1":[
+    {img:WN_BANNER,h:"Neue Version: einfach antippen",t:"Erscheint oben dieser blaue Hinweis, tippe darauf. Dein Spiel bleibt erhalten."},
+    {img:WN_LIST,h:"Neuerungen auf einen Blick",t:"Nach jedem Update siehst du hier, was neu ist, auch alles, was du verpasst hast."}],
+  "2026-12-18.5":[
+    {img:WN_PIC.d3new,h:"Duell 3 Schüsse: Schiffslängen",t:"Treffer verraten die Länge des Schiffs. Die Zugnummern stehen im Feld und in der Flotte."},
+    {img:WN_PIC.ipad,h:"iPad: alles größer",t:"Im Hochformat wird alles größer dargestellt."}],
+  "2026-12-18.4":[{img:WN_PIC.duel3,h:"Neu: Duell 3 Schüsse",t:"Drei Schüsse pro Zug, mit Notizen, Assistenz und Logbuch."}],
+  "2026-12-18.3":[{h:"Ruhigerer Wechsel",t:"Im Duell erscheint der Rahmen um das aktive Feld jetzt auf einmal."}],
+  "2026-12-18.2":[{h:"Flotten-Editor",t:"Beim Aufstellen der Flotte ist das Feld wieder so breit wie der Bildschirm."}],
+  "2026-12-18.1":[
+    {img:WN_PIC.modes,h:"Drei neue Rätselarten",t:"Verdeckte Zahlen, Sonar und Ringwelt."},
+    {img:WN_PIC.daily,h:"Tagesrätsel",t:"Jeden Tag ein neues Rätsel, mit Serie."},
+    {img:WN_PIC.duel,h:"Duell gegen den Computer",t:"Stelle deine Flotte auf und versenke seine zuerst."},
+    {h:"Anleitung pro Spielart",t:"Die Anleitung zeigt nur die gewählte Spielart, mit Bildern."}],
+  "2026-12-17.3":[
+    {img:WN_PIC.riff,h:"Riffe und Tetris-Schiffe",t:"Zwei neue Spielarten: Felsen im Wasser und Schiffe in Tetris-Formen."},
+    {img:WN_PIC.fleet,h:"Flotte im eigenen Fenster",t:"Die Flotte wählst du in einem eigenen Fenster, der Start ist luftiger."},
+    {img:WN_PIC.resume,h:"Spiel fortsetzen",t:"Ein angefangenes Spiel setzt du direkt vom Startbildschirm aus fort."}],
+  "2026-12-17.2":[{h:"Versionsnummer",t:"Die Versionsnummer steht wieder unten auf dem Startbildschirm."}],
+  "2026-12-17.1":[{img:WN_PIC.demo,h:"Kleines Beispiel",t:"Der Startbildschirm zeigt eine kurze Beispielrunde."}],
+  "2026-12-16.1":[{img:WN_PIC.vari,h:"Varianten",t:"Probiere eine Annahme farbig aus, dann verwerfen oder übernehmen."}],
+  "2026-12-15.1":[{img:WN_PIC.install,h:"Auf Android installierbar",t:"Schiffe versenken lässt sich auch auf Android als App auf den Startbildschirm legen."}],
+  "2026-12-13.13":[
+    {img:WN_PIC.sizes,h:"Spielgrößen",t:"Wähle Klein, Mittel, Groß oder Mega, jede Größe mit eigener Bestenliste."},
+    {h:"Vorgaben",t:"Du bestimmst, wie viele Felder schon aufgedeckt sind."},
+    {h:"Erst Feuerwerk, dann Ergebnis",t:"Nach dem Lösen kommt das Ergebnis mit einer kurzen Pause."}],
+  "2026-12-13.7":[{h:"Antippen geht leichter",t:"Der erste Tipp setzt genau das gewählte Teil, weitere wechseln durch."}],
+  "2026-12-13.6":[{h:"Mehr Platz oben",t:"Die Statusleiste des iPhones verdeckt nichts mehr."}],
+  "2026-12-13.5":[
+    {img:WN_PIC.pieces,h:"Teil „Schiff“",t:"Markiere ein Schiffsfeld, auch wenn du die Form noch nicht kennst."},
+    {img:WN_PIC.hint,h:"Tipp kostet Zeit",t:"Jeder Tipp zählt 30 Sekunden auf die Uhr."}],
+  "2026-12-13.4":[{img:WN_PIC.hs,h:"Bestenliste",t:"Deine schnellsten Zeiten, ein Tipp auf die Uhr blendet sie aus."}],
+  "2026-12-13.3":[{h:"Passt auf das iPhone",t:"Als App auf dem Home-Bildschirm füllt das Spiel genau den Bildschirm."}],
+  "2026-12-13.2":[{h:"Versionsnummer",t:"Die Version steht jetzt im Spiel, dazu ein ruhigerer Hintergrund."}],
+  "2026-12-13.1":[{img:WN_PIC.first,h:"Schiffe versenken ist da",t:"Die erste Version: Finde alle Schiffe anhand der Zahlen am Rand."}]
+};
+function verNum(v){const m=/^(\d{4})-(\d\d)-(\d\d)\.(\d+)$/.exec(v||"");return m?((+m[1]*100+ +m[2])*100+ +m[3])*1000+ +m[4]:0}
+let updLast=0,updShown=false;
+function showUpd(){if(updShown)return;updShown=true;$("upd").classList.add("on")}
+async function checkUpd(force){
+  if(updShown||document.hidden||!navigator.onLine&&navigator.onLine!==undefined)return;
+  const n=Date.now();if(!force&&n-updLast<30000)return;updLast=n;
+  try{const r=await fetch(location.pathname+"?v="+n,{cache:"no-store"});if(!r.ok)return;
+    const m=/const APP_VER="([^"]+)"/.exec(await r.text());if(m&&verNum(m[1])>verNum(APP_VER))showUpd()}catch(e){}}
+// A tap saves the running game first (puzzle or duel), then reloads; the game is continued as usual afterwards
+$("upd").onclick=async()=>{const b=$("upd");b.disabled=true;b.querySelector("small").textContent="Wird geladen …";
+  try{save()}catch(e){}
+  try{await fetch(location.pathname,{cache:"reload"})}catch(e){}
+  location.reload()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
+addEventListener("focus",()=>checkUpd());addEventListener("online",()=>checkUpd(true));
+addEventListener("pageshow",e=>{if(e.persisted)checkUpd(true)});
+setInterval(()=>checkUpd(true),5*60*1000);setTimeout(()=>checkUpd(true),3000);
+const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+function wnDate(v){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v);return m?(+m[3])+". "+MON[+m[2]-1]+" "+m[1]:""}
+function showWn(since){
+  const pic=x=>x||"";
+  // All versions are listed, newest first. The ones since the last version this player saw are marked "Neu".
+  const lo=since?verNum(since):verNum(APP_VER)-1,hi=verNum(APP_VER);
+  const vs=Object.keys(WHATS_NEW).filter(v=>verNum(v)<=hi).sort((a,b)=>verNum(b)-verNum(a)),nNew=vs.filter(v=>verNum(v)>lo).length;
+  const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+"<b>"+e.h+"</b><p>"+e.t+"</p></div>").join("");
+  const head=v=>"<span>v"+v+"</span><small>"+wnDate(v)+"</small>"+(verNum(v)>lo?"<strong>Neu</strong>":"");
+  // New versions open, the older ones folded (tap to open), so the list stays short
+  const sec=(v,i)=>i&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+"<em>"+WHATS_NEW[v].map(e=>e.h).join(", ")+"</em></summary>"+items(v)+"</details>":'<div class="wns nw"><div class="wnh">'+head(v)+"</div>"+items(v)+"</div>";
+  $("wnv").textContent=nNew>1?nNew+" neue Versionen seit deinem letzten Besuch":"Neu in Version v"+APP_VER;
+  $("wnb").innerHTML=vs.map(sec).join("");
+  $("wn").hidden=false;$("wnb").scrollTop=0}
+$("wn").onclick=e=>{if(e.target.id==="wn"||e.target.id==="wnx"||e.target.id==="wnok")$("wn").hidden=true};
+{const pv=ls.get("sv-ver");if(pv?verNum(pv)<verNum(APP_VER):SV_SEEN)showWn(pv);ls.set("sv-ver",APP_VER)}
+
 // Hidden diagnostics: tap the title (start screen) or the empty area of the top bar (game) 5 times quickly to toggle the viewport readout
 let dbgOn=false,dbgTaps=[],dbgLog=[],dbgSig="";
 function dbgInfo(tag){
