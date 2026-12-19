@@ -182,8 +182,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #start.tight{padding-top:6px;padding-bottom:30px}#start.tight h1{font-size:36px;margin-top:2px}#start.tight .sub{margin-bottom:14px}#start.tight #demo{margin-bottom:16px;padding:8px 12px}
 #start.tight .lbl{margin-bottom:7px}#start.tight .df{margin-bottom:16px}#start.tight #md{margin-bottom:16px;height:56px}#start.tight .len{height:48px}#start.tight .main{margin-top:8px}
 /* Update-Hinweis (wie Wördle): erscheint, wenn online eine neuere Version liegt; Antippen speichert die Runde und lädt neu */
-#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1);text-align:left}
-#upd.on{transform:translate(-50%,0)}
+#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
+#upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
 /* „Was ist neu“: liegt über allem, Knopf bleibt unten, nur die Liste scrollt */
 #wn{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px);z-index:12}
