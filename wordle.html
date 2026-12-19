@@ -111,13 +111,13 @@ header .rg .back{display:flex;align-items:center;justify-content:center;padding:
 #res b{font:600 20px "Geist Mono",monospace;color:var(--gold);letter-spacing:.1em}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
 /* Update banner: appears when a newer version is online; a tap reloads */
-#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.55);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1);text-align:left}
+#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1);text-align:left}
 #upd.on{transform:translate(-50%,0)}
-#upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.75}
+#upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
 .wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:#cfcac0}
 .wnpic{display:flex;justify-content:center;align-items:center;min-height:84px;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.12),rgba(201,177,122,0) 62%),#1e1f21;overflow:hidden}
 .wnpic img{display:block;max-width:100%;max-height:180px}
-.wnb{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:var(--gold);color:#1b1c1e;font-size:12.5px;font-weight:600;line-height:1.2;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap}.wnb small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.wnb{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap}.wnb small{display:block;font-weight:500;font-size:11px;opacity:.75}
 .wnw{width:150px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.wnw b{display:block;font-size:12px;margin-bottom:7px}.wnw i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px}.wnw i.s{width:60%}
 #wn .wv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
 #wnok{width:100%;height:48px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin:4px 0 8px}
@@ -828,7 +828,7 @@ const WN_BANNER='<div class="wnpic"><div class="wnb"><svg viewBox="0 0 24 24" wi
 const WN_HAND='<div class="wnpic"><div class="wnw"><b>Was ist neu</b><i></i><i></i><i class="s"></i></div></div>';
 const WHATS_NEW={
   "2026-12-19.1":[
-    {img:WN_BANNER,h:"Neue Version? Einfach antippen",t:"Gibt es eine neue Version, erscheint oben dieser goldene Hinweis. Tippe darauf, und das Spiel ist sofort auf dem neuesten Stand. Du musst die App nicht mehr schließen. Eine angefangene Runde bleibt erhalten."},
+    {img:WN_BANNER,h:"Neue Version? Einfach antippen",t:"Gibt es eine neue Version, erscheint oben dieser blaue Hinweis. Tippe darauf, und das Spiel ist sofort auf dem neuesten Stand. Du musst die App nicht mehr schließen. Eine angefangene Runde bleibt erhalten."},
     {img:WN_HAND,h:"Neuerungen auf einen Blick",t:"Nach jedem Update zeigt dir dieses Fenster einmal kurz, was sich geändert hat."}
   ]
 };
