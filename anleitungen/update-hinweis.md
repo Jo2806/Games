@@ -2,7 +2,9 @@
 
 > **Wichtig:** Mit „Spiel“ und `<SPIEL>` ist in dieser Anweisung immer das Spiel gemeint, das in **diesem Projekt** entwickelt wird, also nicht Wordle. `<SPIEL>.html` ist dessen Datei im Repo. Wordle dient nur als Vorlage.
 
-Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe „Was ist neu“-Fenster ein, wie es in Wordle umgesetzt ist, in völliger Analogie. Vorlage ist **wordle.html auf main** (live seit Wordle v2026-12-19.2, PR #8). Übernimm Code, CSS und Verhalten von dort und passe nur an, was das Spiel verlangt (Speicher-Präfix, Speicherfunktion, Bilder, Einträge).
+> **Schon umgesetzt?** Projekte, die diese Anleitung bereits umgesetzt haben, prüfen den Abschnitt „Änderungen an dieser Anleitung“ ganz unten und ziehen neue Einträge nach.
+
+Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe „Was ist neu“-Fenster ein, wie es in Wordle umgesetzt ist, in völliger Analogie. Vorlage ist **wordle.html auf main** (Stand Wordle v2026-12-19.3). Übernimm Code, CSS und Verhalten von dort und passe nur an, was das Spiel verlangt (Speicher-Präfix, Speicherfunktion, Bilder, Einträge).
 
 ## Was im Wordle-Code zu finden ist (wordle.html)
 - `APP_VER` (Format `JJJJ-MM-TT.N`) und `verNum()` zum Vergleichen von Versionen.
@@ -14,7 +16,7 @@ Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe �
 
 ## Verhalten (Vorgaben von Jo, nicht alle stehen im Code)
 1. **Prüfung im Hintergrund.** Die Spieler schließen die App/den Browser nie. Darum prüft das Spiel alle 5 Minuten und bei jeder Rückkehr zum Tab bzw. zur App (`visibilitychange`, `focus`, `pageshow`, `online`, höchstens alle 30 s), ob online eine neuere Version liegt: eigene Datei mit `cache:"no-store"` laden und `APP_VER` daraus lesen. Nur eine **neuere** Version zählt.
-2. **Banner blau, ohne Kreuz.** Oben mittig eingeblendet, blau (#3a6fd0, weiße Schrift), Text „Neue Version verfügbar“ / „Tippen zum Aktualisieren“. Er bleibt stehen, bis man ihn antippt, auch mitten im Spiel. Blau, damit er sich vom goldenen Spiel abhebt und nicht wie ein Teil der Startseite wirkt.
+2. **Banner blau, ohne Kreuz.** Oben mittig eingeblendet, blau (#3a6fd0, weiße Schrift), Text „Neue Version verfügbar“ / „Tippen zum Aktualisieren“. Er bleibt stehen, bis man ihn antippt, auch mitten im Spiel. Blau, damit er sich vom goldenen Spiel abhebt und nicht wie ein Teil der Startseite wirkt. Er sitzt eingeblendet **unterhalb der Safe Area** (`top: calc(env(safe-area-inset-top) + 8px)`), nie hinter Statusleiste oder Dynamic Island. Ausgeblendet muss er **ganz** verschwinden: `visibility:hidden` und um die eigene Höhe plus Safe Area nach oben verschoben. Sonst schimmert er auf dem iPhone verschwommen hinter der Statusleiste durch (Fehler in Wordle v2026-12-19.2, behoben in v2026-12-19.3).
 3. **Startbildschirm-Layout bleibt unverändert.** Banner und Fenster liegen nur darüber (position: fixed), nichts verschiebt sich.
 4. **Laufende Runde bleibt erhalten.** Ein Tipp auf den Banner speichert zuerst die Runde (Spielstand-Funktion des Spiels), lädt die Datei mit `cache:"reload"` und dann `location.reload()`. Nach dem Neuladen wird die Runde wie gewohnt wiederhergestellt.
 5. **„Was ist neu“ erst nach dem Neuladen.** Das Fenster erscheint einmal, wenn `wq-ver` (bzw. das Gegenstück des Spiels) älter als `APP_VER` ist. Hat ein Gerät noch keinen Versionsschlüssel, aber schon andere Spieldaten (Präfix des Spiels), gilt es als bisheriger Spieler und sieht das Fenster auch. Neue Spieler sehen es nicht. Kreuz und „Los geht’s“ schließen es nur; das Update ist zu diesem Zeitpunkt schon eingespielt.
@@ -34,3 +36,8 @@ Baue in <SPIEL>.html (Repo jo2806/games) denselben Update-Hinweis und dasselbe �
 - Auf dem Arbeitszweig committen und einen PR öffnen ist ohne Rückfrage in Ordnung.
 - **Vor jeder Übernahme nach main (Live-Gang) Jo fragen.** „push“ von Jo heißt: nach main übernehmen.
 - Nach dem Live-Gang nur kurz die Version nennen, z. B. „Live: <Spiel> v2026-12-19.1“.
+
+## Änderungen an dieser Anleitung
+Neueste oben, Zeiten in deutscher Zeit.
+
+- **19.12.2026, 07:51:** Banner im ausgeblendeten Zustand komplett unsichtbar (`visibility:hidden`, um Höhe plus Safe Area nach oben verschoben) und eingeblendet unterhalb der Statusleiste (`top: calc(env(safe-area-inset-top) + 8px)`). Vorher schimmerte er auf dem iPhone verschwommen hinter der Statusleiste durch. Siehe Punkt 2 und Wordle v2026-12-19.3.
