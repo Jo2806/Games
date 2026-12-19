@@ -919,8 +919,8 @@ function showWn(since){
   const vs=Object.keys(WHATS_NEW).filter(v=>verNum(v)<=hi).sort((a,b)=>verNum(b)-verNum(a)),nNew=vs.filter(v=>verNum(v)>lo).length;
   const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b><p>'+e.t+'</p></div>').join("");
   const head=v=>'<span>v'+v+'</span><small>'+wnDate(v)+'</small>'+(verNum(v)>lo?'<strong>Neu</strong>':'');
-  // Newest version open, the others folded (tap to open), so the list stays short
-  const sec=(v,i)=>i?'<details class="wns'+(verNum(v)>lo?' nw':'')+'"><summary class="wnh">'+head(v)+'<em>'+WHATS_NEW[v].map(e=>e.h).join(", ")+'</em></summary>'+items(v)+'</details>':'<div class="wns nw"><div class="wnh">'+head(v)+'</div>'+items(v)+'</div>';
+  // New versions open, the older ones folded (tap to open), so the list stays short
+  const sec=(v,i)=>i&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+'<em>'+WHATS_NEW[v].map(e=>e.h).join(", ")+'</em></summary>'+items(v)+'</details>':'<div class="wns nw"><div class="wnh">'+head(v)+'</div>'+items(v)+'</div>';
   $("wnv").textContent=nNew>1?nNew+" neue Versionen seit deinem letzten Besuch":"Neu in Version v"+APP_VER;
   $("wnb").innerHTML=vs.map(sec).join("");
   $("wn").hidden=false;$("wnb").scrollTop=0}
