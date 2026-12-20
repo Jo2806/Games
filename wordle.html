@@ -444,9 +444,9 @@ html.lt #upd{box-shadow:0 10px 30px rgba(40,60,110,.3)}
 <div class="hi"><div class="t m-p">N</div><span>ist zwar im Lösungswort enthalten, aber an einer anderen Stelle.</span></div>
 <div class="hi"><div class="t m-a">U</div><span>ist nicht im Lösungswort enthalten.</span></div>
 <h3>Markierungen in der Tastatur</h3>
-<div class="hi"><div class="k s-pm">E</div><span>ist im Lösungswort mehrfach enthalten, steht aber noch nirgends an der richtigen Stelle.</span></div>
-<div class="hi"><div class="k s-m">E</div><span>steht an der richtigen Stelle, ist aber mehrfach im Lösungswort enthalten.</span></div>
-<div class="hi"><div class="k s-hm">E</div><span>wurde per Hinweis aufgedeckt, ist aber mehrfach im Lösungswort enthalten.</span></div>
+<div class="hi"><div class="k s-pm">E</div><span>kommt im Lösungswort mehrfach vor, steht aber noch nirgends an der richtigen Stelle.</span></div>
+<div class="hi"><div class="k s-m">E</div><span>kommt mehrfach vor. Mindestens ein E steht schon an der richtigen Stelle, aber noch nicht alle. Sind alle E an ihrer Stelle gefunden, wird die Taste ganz grün.</span></div>
+<div class="hi"><div class="k s-hm">E</div><span>wurde per Hinweis aufgedeckt, kommt aber noch an weiteren Stellen vor, die du noch nicht gefunden hast.</span></div>
 <h3>Hinweis</h3>
 <div class="hi"><div class="k w hk"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div><span>Die Hinweis-Taste links unten deckt in der aktuellen Zeile einen Buchstaben des Lösungsworts an der richtigen Stelle auf. Die übrigen leeren Felder bekommen ein „?“, bereits eingegebene Buchstaben werden ganz normal ausgewertet. Der Versuch ist damit verbraucht und es gibt 1 Minute Zeitstrafe.</span></div>
 <div class="hi"><div class="t m-h">E</div><span>wurde per Hinweis aufgedeckt und steht an der richtigen Stelle.</span></div>
@@ -725,10 +725,10 @@ function renderMulti(b){
       else h+='<div class="row fut"><div class="tiles">'+'<div class="t"></div>'.repeat(N)+'</div></div>'}
     h+='</div>'}
   b.innerHTML=h}
-// Keyboard colors: from the rows, with marks for letters that occur more than once in the word (also once all positions are found)
+// Keyboard colors: from the rows, with marks for letters that occur more often than found so far
 function kbMap(rs,sec){const cf=typeof sec==="function"?sec:l=>sec?sec.split(l).length-1:0;const st={},gp={};
   rs.forEach(r=>[...r.g].forEach((c,i)=>{const v=r.m[i];if(v==="q"||v==="n")return;if(v==="c"||v==="h"){(gp[c]=gp[c]||new Set()).add(i);if(v==="c")st[c]="c";else if(st[c]!=="c")st[c]="h"}else if(v==="p"){if(st[c]!=="c"&&st[c]!=="h")st[c]="p"}else if(!st[c])st[c]="a"}));
-  const o={};for(const l in st){const v=st[l],n=cf(l),multi=n>1&&v!=="a";o[l]=multi?(v==="h"?"hm":v==="p"?"pm":"m"):v}return o}
+  const o={};for(const l in st){const v=st[l],n=cf(l),multi=((v==="c"||v==="h")&&n>gp[l].size)||(v==="p"&&n>1);o[l]=multi?(v==="h"?"hm":v==="p"?"pm":"m"):v}return o}
 const KC={c:"var(--gc)",m:"var(--gc)",h:"#a4493d",hm:"#a4493d",p:"var(--gp)",pm:"var(--gp)",a:"var(--ka)"};
 function paintKb(){const keys=document.querySelectorAll("#kb .k[data-l]");
   if(plainKb()){keys.forEach(b=>{b.style.background="";b.className="k"+(xk.has(b.dataset.l)?" s-x":"")});return}
@@ -1001,7 +1001,7 @@ const WN_VER='<div class="wnpic"><div class="wnvp"><span class="wnvt">Bestenlist
 const WN_LIST='<div class="wnpic"><div class="wnw"><b>Was ist neu</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div></div>';
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
-  "2026-12-20.1":[{h:"Fehler behoben",t:"Tasten für doppelte Buchstaben bleiben zweifarbig, auch wenn alle Stellen schon gefunden sind."}],
+  "2026-12-20.1":[{h:"Genauere Anleitung",t:"Die Anleitung erklärt genauer, wann Tasten für doppelte Buchstaben zweifarbig sind: nur solange noch nicht alle Vorkommen an ihrer Stelle gefunden sind."}],
   "2026-12-19.11":[{h:"Fehler behoben",t:"Im Kontrastmodus sind Tasten für doppelte Buchstaben wieder sichtbar."}],
   "2026-12-19.10":[{h:"Fehler behoben",t:"Der Update-Hinweis wird nicht mehr von der Statusleiste verdeckt."}],
   "2026-12-19.9":[{img:WN_PIC.hc,h:"Neuer Modus: Kontrast",t:"Schwarze Schrift auf Weiß und kräftige Farben für alle, die schlechter sehen. Einstellbar über das Zahnrad."},{img:WN_PIC.ltkeys,h:"Hellere Tastatur",t:"Im hellen Modus sind freie Tasten weiß, verbrauchte Buchstaben hellgrau."}],
