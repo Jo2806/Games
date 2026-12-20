@@ -6,6 +6,8 @@
 <meta name="claude:search" content="Battleship Solitaire for iPhone: configure fleet and field size, then find all ships from the row and column counts. Place water, single ships, middle and end pieces. Game types: classic, reefs (rock cells), Tetris ships (bent polyomino ships), hidden counts, sonar numbers, a wrap-around ring world, a daily puzzle with streak, and a duel against the computer. Dark anthracite design with champagne gold, three difficulty levels, installable as a home screen web app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <script>
+// Safari tab on iPhone/iPad (not the home screen app): may report a safe area of 0, so the top line gets a minimum (html.iostab)
+(function(){try{var n=navigator,i=/iP(hone|ad|od)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1);if(i&&!n.standalone)document.documentElement.classList.add("iostab")}catch(e){}})();
 // iPad portrait: lay the app out as on a large phone (about 820 px tall) and let the browser scale it up, so everything grows evenly
 (function(){var m=document.querySelector('meta[name="viewport"]'),cur="";window.UIK=1;
 function vp(){try{var a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),port=matchMedia("(orientation: portrait)").matches,W=port?a:b,H=port?b:a,k=1,
@@ -23,11 +25,13 @@ vp();addEventListener("orientationchange",function(){setTimeout(vp,80)});addEven
 <link rel="icon" id="fav" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
 <style>
-:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
+:root{--sat:env(safe-area-inset-top,0px);--st:calc(var(--sat) + 20px);--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
 html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
-body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--bp);background:transparent}
+html.iostab{--st:max(calc(var(--sat) + 20px),72px)}
+#mo::after,#hs::after,#sp::after,#wn::after,#fz::after,#mdl::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:inherit;pointer-events:none}
+body{padding-top:calc(var(--sat) + 12px);padding-bottom:var(--bp);background:transparent}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 #start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:12px 20px 10px}
@@ -67,6 +71,21 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @keyframes pen{0%{opacity:0;transform:translateY(-14px) scale(.6)}14%{opacity:1;transform:translateY(0) scale(1.12)}26%{transform:translateY(0) scale(1)}70%{opacity:1;transform:translateY(6px) scale(1)}100%{opacity:0;transform:translateY(16px) scale(.96)}}
 @media (prefers-reduced-motion:reduce){#tm.bump{animation:none}#pen.on{animation:penr 1.4s linear forwards}@keyframes penr{0%,80%{opacity:1}100%{opacity:0}}}
 #tm.ib{width:auto;min-width:80px;padding:0 10px;display:flex;align-items:center;justify-content:center}
+/* Pause (as in Wordle): everything below the top bar is blurred and locked; badge at the lower right corner of the clock */
+#app{position:relative}#app .bar{z-index:3}
+#app.pz>:not(.bar):not(#pz){filter:blur(16px);opacity:.55;pointer-events:none;user-select:none;-webkit-user-select:none}
+#tm{position:relative}#tm span{font-variant-numeric:tabular-nums}
+#tm .mi{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3);color:var(--gold)}#tm .mi svg{width:7px;height:8px}
+#app.pz #tm{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#pz{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}#pz[hidden]{display:none}
+#pzb{display:flex;align-items:center;gap:10px;height:56px;padding:0 28px;border-radius:16px;background:var(--gold);color:#1b1c1e;border:0;font-weight:600;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#pz small{color:var(--dim);font:500 13px "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border-radius:14px;background:var(--tile);border:1px solid var(--line);text-align:left;margin-bottom:8px;color:var(--tx)}
+.swr b{display:block;font-size:15px;font-weight:600}.swr small{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.35}
+.swr i{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:var(--line);transition:background .2s}
+.swr i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.swr[aria-checked="true"] i{background:var(--gold)}.swr[aria-checked="true"] i::after{transform:translateX(20px)}
+.thn{font-size:12.5px;color:var(--dim);line-height:1.4;margin:0 0 12px}
 #top,#mid{display:flex}
 #top i,#rh{width:24px;flex:none}
 #ch,#g{flex:1;display:grid}
@@ -107,15 +126,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .pb svg,.ib svg{display:block;flex:none}
 .pr.s .pb{height:44px;flex-direction:row;gap:8px;font-size:13px}
 .pr.s .pb b{height:24px;font-size:18px}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
+#toast{position:fixed;left:50%;top:calc(var(--st) + 44px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#mo,#hs,#sp{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px 16px calc(16px + var(--gapb,0px));z-index:12}
+#mo,#hs,#sp{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:12}
 /* Update banner: appears when a newer version is online; a tap reloads (as in Wordle) */
-#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
+#upd{position:fixed;left:50%;top:var(--st);transform:translate(-50%,calc(-100% - var(--st) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
 #upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
 /* "Was ist neu": every version, newest first; only the list scrolls, the button stays at the bottom */
-#wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:13}
+#wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:13}
 #wn[hidden]{display:none}
 #wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}#wnok{flex:none;margin:12px 0 0}
 #wnv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
@@ -138,6 +157,8 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .wbt{min-width:170px;padding:8px 14px;border-radius:12px;background:var(--gold);color:#1b1c1e;font-size:13px;font-weight:600;text-align:center;line-height:1.25}.wbt small{display:block;font:500 9.5px "Geist Mono",monospace;opacity:.72;margin-top:2px}
 .whs{width:170px;padding:9px 11px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:500 10.5px "Geist Mono",monospace}.whs b{display:flex;align-items:center;gap:6px;font:600 11.5px Geist,sans-serif;margin-bottom:6px;color:var(--gold)}.whs b svg{width:15px;height:15px}
 .whs div{display:flex;justify-content:space-between;padding:2px 0;color:#cfcac0}.whs div.on{color:var(--gold)}
+.wtm{position:relative;font:500 15px "Geist Mono",monospace;color:var(--gold);padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.wtm i{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.wpz{display:flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:12px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:13.5px}
 .wclk{font:500 15px "Geist Mono",monospace;padding:7px 12px;border-radius:10px;background:var(--tile);border:1px solid var(--line)}
 .wdev{border:2px solid #4a4b50;background:#1b1c1e;display:flex;align-items:center;justify-content:center}.wdev.pad{width:96px;height:124px;border-radius:12px}.wdev.ph{width:58px;height:110px;border-radius:12px}
 .wdev.pad .wex svg{width:76px}.wdev.ph .wex svg{width:44px}
@@ -263,7 +284,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #demo.out .dg i>*{opacity:0;transition:opacity .5s}
 @media (prefers-reduced-motion:reduce){#demo .dg u,#demo .dg s{animation:none}}
 /* Short screens (iPhone SE): everything slightly smaller so the start screen fits without scrolling */
-#start .sub+.lbl{padding-top:6px}
+#start .sub+.lbl{padding-top:6px}.sst{font-size:13.5px;line-height:1.55;color:#cfcac0;margin:0 0 10px}.sst b{color:var(--tx);font-weight:600}
 /* Spielart: field in the look of a selected chip, opens a list with a small solved example per game type (as in Brücken and Sudoku) */
 #md{width:100%;height:54px;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;margin-bottom:10px;border-radius:12px;background:var(--gold-d);border:1px solid var(--gold);text-align:left}
 #md .t{flex:1;min-width:0;line-height:1.2}#md b{display:block;font-weight:600;font-size:15px;color:var(--gold)}#md small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -319,16 +340,20 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #flb .t{flex:1;min-width:0;line-height:1.2}#flb b{display:block;font-weight:600;font-size:15px}#flb small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #flb .tag{font-size:11.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 8px;flex:none}
 #flb .chv{color:var(--dim);flex:none}
-#start .acts{margin-top:auto;padding-top:calc(24px + var(--sp,0px));flex:none}
+#start .acts{margin-top:auto;padding-top:calc(10px + var(--sp,0px));flex:none}
 #start .main{height:54px;margin-top:0}
 #start #hs0{margin-top:10px}
 #start #ct:not([hidden])+#go{margin-top:10px;background:var(--panel);border:1px solid var(--line);color:var(--tx)}
 .cont small{display:block;font:500 11.5px "Geist Mono",monospace;opacity:.72;margin-top:3px}#start .main.cont{height:60px}#start.f2 .main.cont,#start.f3 .main.cont{height:54px}
-#start #ver{margin-top:4px}
-#start.f1 .lbl{margin:11px 0 7px}#start.f1 #demo{margin:12px 0 12px}#start.f1 .acts{padding-top:16px}#start.f1 #flb{margin-top:10px}
-#start.f2 h1{font-size:32px;margin:2px 0 0}#start.f2 #md,#start.f2 #flb{height:52px}#start.f2 .len{height:42px}#start.f2 .main{height:48px}#start.f2 #hs0{margin-top:8px}#start.f2 #ver{margin-top:0}
-#start.f3{padding-top:8px}#start.f3 h1{font-size:30px}#start.f3 .lbl{font-size:11px;margin:8px 0 5px}#start.f3 #demo{margin:8px 0 8px}#start.f3 #md,#start.f3 #flb{height:46px}#start.f3 #md small,#start.f3 #flb small{display:none}#start.f3 .len{height:40px}#start.f3 .main{height:46px}#start.f3 .acts{padding-top:12px}
-#fz{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px 16px calc(16px + var(--gapb,0px));z-index:12}
+/* Bottom line of the start screen: settings gear left (as in Sudoku), version right */
+#sft{flex:none;display:flex;align-items:center;justify-content:space-between;margin:18px -10px -8px}
+#xs0{position:relative;width:44px;height:30px;margin:-2px 0;padding:0;background:transparent;border:0;color:var(--tx);opacity:.85;display:flex;align-items:center;justify-content:center;border-radius:10px;-webkit-tap-highlight-color:transparent}
+#xs0::before{content:"";position:absolute;left:0;right:0;top:-14px;bottom:0}#xs0:active{opacity:1;background:var(--panel)}#xs0 svg{width:30px;height:30px}
+#start #ver{margin:0 4px 0 0;padding:8px 6px}#ver:active{opacity:1;background:var(--panel);border-radius:8px}
+#start.f1 .lbl{margin:11px 0 7px}#start.f1 #demo{margin:12px 0 12px}#start.f1 .acts{padding-top:2px}#start.f1 #flb{margin-top:10px}
+#start.f2 h1{font-size:32px;margin:2px 0 0}#start.f2 #md,#start.f2 #flb{height:52px}#start.f2 .len{height:42px}#start.f2 .main{height:48px}#start.f2 #hs0{margin-top:8px}#start.f2 #sft{margin-top:14px}
+#start.f3{padding-top:8px}#start.f3 h1{font-size:30px}#start.f3 .lbl{font-size:11px;margin:8px 0 5px}#start.f3 #demo{margin:8px 0 8px}#start.f3 #md,#start.f3 #flb{height:46px}#start.f3 #md small,#start.f3 #flb small{display:none}#start.f3 .len{height:40px}#start.f3 .main{height:46px}#start.f3 .acts{padding-top:0}#start.f3 #sft{margin-top:16px}
+#fz{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:12}
 #fz .hbox{padding:20px 20px 18px}
 #fz .lbl{margin:4px 0 8px}
 #fz .st{height:46px}#fz .st button{width:46px;height:38px}
@@ -521,10 +546,11 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
   <button class="main" id="go">Spiel starten</button>
   <button class="main ghost" id="hs0">Bestenliste</button>
   </div>
-  <button id="ver" aria-label="Versionsverlauf anzeigen"></button>
+  <div id="sft"><button id="xs0" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button id="ver" aria-label="Versionsverlauf anzeigen"></button></div>
 </section>
 <div id="app" hidden>
-  <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Menü"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
+  <div class="bar"><div><button class="ib" id="bk" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Spiel pausieren">00:00</button></div>
+  <div id="pz" hidden><button id="pzb"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Weiterspielen</button><small>Pause</small></div>
   <div id="top"><i></i><div id="ch"></div></div>
   <div id="mid"><div id="rh"></div><div id="g"></div></div>
   <div id="dz" hidden></div>
@@ -566,7 +592,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-19.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-20.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&window.UIK===1&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -1019,11 +1045,13 @@ function cfgUI(){
   $("mdn").textContent=MD[cfg.md].n;$("mdd").textContent=MD[cfg.md].d;
   if($("md").dataset.m!==cfg.md){$("md").dataset.m=cfg.md;$("mdi").innerHTML=exSVG(cfg.md,"ic");demoInit(cfg.md)}}
 // Game type list: opens over the field, on the right a small solved example per game type
+let stP;function safeTop(){if(!stP){stP=document.createElement("div");stP.style.cssText="position:fixed;visibility:hidden;pointer-events:none;top:0;height:var(--st)";document.body.appendChild(stP)}return stP.offsetHeight||12}
 function mdOpen(){const f=$("md"),r=f.getBoundingClientRect(),l=$("mdl"),b=$("mdb");
   b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfg.md?" on":"")+'" role="option" aria-selected="'+(k===cfg.md)+'" data-m="'+k+'"><span class="t"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+exSVG(k)+"</button>").join("");
-  const cs=getComputedStyle(document.body),top=Math.max(8,parseFloat(cs.paddingTop)||8),bot=Math.max(8,parseFloat(cs.paddingBottom)||0);
+  const cs=getComputedStyle(document.body),top=safeTop(),bot=Math.max(8,parseFloat(cs.paddingBottom)||0);
   b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
-  if(innerHeight-r.bottom-6-bot>=b.offsetHeight)b.style.top=(r.bottom+6)+"px";else if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6)+"px";else{b.style.top=top+"px";b.style.maxHeight=(innerHeight-top-bot)+"px"}
+  // Below the field if it fits, else above; otherwise centered between the safe top line and the bottom edge (never above the safe top line)
+  const room=innerHeight-top-bot;if(innerHeight-r.bottom-6-bot>=b.offsetHeight)b.style.top=(r.bottom+6)+"px";else if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
   f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on)on.focus({preventScroll:true})}
 function mdClose(){$("mdl").hidden=true;$("md").classList.remove("open");$("md").setAttribute("aria-expanded","false")}
 $("mdl").onclick=e=>{const o=e.target.closest(".mo");if(o){cfg.md=o.dataset.m;saveCfg();cfgUI()}mdClose()};
@@ -1049,16 +1077,16 @@ function showStart(){clearTimeout(finT);save();$("app").hidden=true;$("start").h
 // The clock pauses while the start screen is shown or the app is closed.
 const SAVE_K="sv-game";
 function save(){if(DU){duSave();return}if(!g||won||!S||$("app").hidden)return;
-  ls.set(SAVE_K,JSON.stringify({v:1,daily:gameDaily,md:gameMd,sz:gameSz,diff:gameDiff,z:Z,S:S.join(""),T,R,C,giv:[...giv],rf:[...RF],son:[...SON],hr:HR,hc:HC,wrap:WRAPX,shp:SHP,fl:FL,uniq:true,g,hist:hist.slice(-150),VAR,el:Date.now()-t0}))}
+  ls.set(SAVE_K,JSON.stringify({v:1,daily:gameDaily,md:gameMd,sz:gameSz,diff:gameDiff,z:Z,S:S.join(""),T,R,C,giv:[...giv],rf:[...RF],son:[...SON],hr:HR,hc:HC,wrap:WRAPX,shp:SHP,fl:FL,uniq:true,g,hist:hist.slice(-150),VAR,el:elT(),pz:pzAt?1:0}))}
 function loadGame(){try{const o=JSON.parse(ls.get(SAVE_K));if(o&&o.v===1&&o.duel&&o.D&&SZ[o.sz]&&Array.isArray(o.D.me))return o;if(o&&o.v===1&&!o.duel&&MD[o.md]&&SZ[o.sz]&&o.z>=5&&o.S.length===o.z*o.z&&Array.isArray(o.g))return o}catch(e){}return null}
 function resume(){const o=loadGame();if(!o)return newGame();closeM();
   if(o.duel){duResume(o);return}
   DU=null;clearTimeout(duT);$("app").classList.remove("duel");$("dz").hidden=true;gameDaily=o.daily||"";
   Z=o.z;S=o.S.split("").map(Number);T=o.T;R=o.R;C=o.C;giv=new Set(o.giv);RF=new Set(o.rf||[]);SON=new Map(o.son||[]);HR=o.hr||Array(Z).fill(false);HC=o.hc||Array(Z).fill(false);WRAPX=!!o.wrap;$("app").classList.toggle("ring",WRAPX);FL=o.fl;FLs=FL.join();gameSz=o.sz;gameMd=o.md;gameDiff=VO.includes(o.diff)?o.diff:"Mittel";TET=gameMd==="tetris";
   SHP=TET?o.shp:[];SHK=SHP.map(pKey);$("app").classList.toggle("tet",TET);gid++;clearTimeout(finT);NEED={};SIZES.forEach(L=>NEED[L]=FL.filter(x=>x===L).length);document.querySelector('#pal [data-t="2"]').disabled=!NEED[1];
-  g=o.g;hist=o.hist||[];VAR=o.VAR||[];lastCyc=-1;errs=new Set();t0=Date.now()-o.el;tEnd=0;won=false;tool=1;
+  g=o.g;hist=o.hist||[];VAR=o.VAR||[];lastCyc=-1;errs=new Set();t0=Date.now()-o.el;pzOff();tEnd=0;won=false;tool=1;
   $("start").hidden=true;$("app").hidden=false;tl();render();tickT()}
-addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else if(g&&!won&&!$("app").hidden){const o=loadGame();if(o)t0=Date.now()-o.el}});
+addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else if((g&&!won||DU&&DU.phase==="play")&&!$("app").hidden){const o=loadGame();if(o){t0=Date.now()-o.el;if(pzAt)pzAt=Date.now()}}});
 
 // ---- Game ----
 let gameDaily="",S,T,R,C,g,giv,NEED,FL,FLs,RF=new Set(),SON=new Map(),HR=[],HC=[],MK=[],SHP=[],SHK=[],gameMd="classic",TET=false,gameSz="mittel",gameDiff="Mittel",finT=0,gid=0,tool=1,hist=[],t0,tEnd,won,errs=new Set(),drag=null,last=-1,snap,moved;
@@ -1080,7 +1108,7 @@ function build(){
   // Tetris: the fleet's shapes, largest first, each in its flattest orientation for the legend
   SHP=TET?p.shp.map(q=>pOrients(q).sort((a,b)=>(Math.max(...a.map(v=>v[0]))-Math.max(...b.map(v=>v[0])))||(Math.max(...a.map(v=>v[1]))-Math.max(...b.map(v=>v[1]))))[0]).sort((a,b)=>b.length-a.length||pKey(a).localeCompare(pKey(b))):[];SHK=SHP.map(pKey);
   $("app").classList.toggle("tet",TET);gameDiff=dk?"Mittel":cfg.diff;gid++;clearTimeout(finT);NEED={};SIZES.forEach(L=>NEED[L]=fl.filter(x=>x===L).length);document.querySelector('#pal [data-t="2"]').disabled=!NEED[1];
-  g=Array(Z*Z).fill(0);hist=[];VAR=[];lastCyc=-1;errs=new Set();t0=Date.now();tEnd=0;won=false;tool=1;
+  g=Array(Z*Z).fill(0);hist=[];VAR=[];lastCyc=-1;errs=new Set();t0=Date.now();pzOff();tEnd=0;won=false;tool=1;
   $("start").hidden=true;$("app").hidden=false;tl();render();tickT();
   toast(p.uniq?"Rätsel bereit":"Hinweis: Eindeutigkeit konnte nicht garantiert werden")}
 // Connected ship groups (d=true: also diagonally), ok = straight line
@@ -1245,7 +1273,7 @@ function duStart(){const fl=fleetOf(cfg.cnt);let z=cfg.size,a=duPlace(z,fl),b=a&
   if(!a||!b){toast("Die Flotte passt nicht aufs Feld. Bitte Feld vergrößern oder Schiffe reduzieren.");return}
   DU={z,fl,sz:cfg.sz,ai:AIS.includes(cfg.ai)?cfg.ai:"Mittel",me:Array(z*z).fill(0),tool:"draw",focus:"me",op:b,ms:Array(z*z).fill(0),os:Array(z*z).fill(0),turn:"me",phase:"setup",shots:0,hits:0,last:-1,lastOp:-1,msg:""};
   if(cfg.md==="duel3")v3Init(DU);$("dz").dataset.ph="";
-  gameMd=DU.v3?"duel3":"duel";gameSz=cfg.sz;g=null;won=false;VAR=[];t0=0;tEnd=0;gid++;clearTimeout(finT);clearTimeout(duT);
+  gameMd=DU.v3?"duel3":"duel";gameSz=cfg.sz;g=null;won=false;VAR=[];t0=0;pzOff();tEnd=0;gid++;clearTimeout(finT);clearTimeout(duT);
   $("start").hidden=true;$("app").hidden=false;$("app").classList.add("duel");$("app").classList.remove("tet","ring");duRender();duSave()}
 const duSunk=(S,shots,z)=>duShips(S,z).filter(cs=>cs.every(i=>shots[i]===2));
 function duMarkSunk(S,shots,z){duSunk(S,shots,z).forEach(cs=>cs.forEach(i=>{const r=i/z|0,c=i%z;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,x=c+b,k=y*z+x;if(y>=0&&y<z&&x>=0&&x<z&&!shots[k])shots[k]=3}}))}
@@ -1345,18 +1373,18 @@ $("dz").addEventListener("click",e=>{const D=DU;if(!D)return;
     if(e.target.closest("#dclr")){D.me=Array(D.z*D.z).fill(0);D.tool="draw";duRender();duSave();return}
     if(e.target.closest("#dtd")){D.tool="draw";duRender();return}
     if(e.target.closest("#dte")){D.tool="erase";duRender();return}
-    if(e.target.closest("#dgo")){const n=duNeed();if(Object.values(n).some(v=>v>0))return toast("Erst alle Schiffe aufstellen");D.phase="play";t0=Date.now();D.msg="";duRender();duSave();tickT();if(D.v3)v3Assist();return}
+    if(e.target.closest("#dgo")){const n=duNeed();if(Object.values(n).some(v=>v>0))return toast("Erst alle Schiffe aufstellen");D.phase="play";t0=Date.now();pzOff();D.msg="";duRender();duSave();tickT();if(D.v3)v3Assist();return}
     return}
   if(D.v3){const b=e.target.closest("button");
     if(b&&b.id==="t3f")return v3Fire();
-    if(b&&b.id==="t3h"){if(!D.asst)return toast("Die Assistenz ist aus (Menü)");D.heat=!D.heat;du3Render();duSave();return}
+    if(b&&b.id==="t3h"){if(!D.asst)return toast("Die Assistenz ist aus (Einstellungen auf der Startseite)");D.heat=!D.heat;du3Render();duSave();return}
     if(b&&/^t3[awse]$/.test(b.id)){D.tool3={t3a:"aim",t3w:"water",t3s:"ship",t3e:"erase"}[b.id];du3Render();return}
     const lg=e.target.closest(".lgi");if(lg){const k=+lg.dataset.l;D.sel=D.sel===k?-1:k;du3Render();return}
     const fb=e.target.closest(".fnum");if(fb)return v3Move(+fb.dataset.k,+fb.dataset.j);
     const c3=e.target.closest("#deb .dc");if(c3)v3Tap(+c3.dataset.i);return}
   const c=e.target.closest("#deb .dc");if(c)duShoot(+c.dataset.i)});
-function duSave(){const D=DU;if(!D||D.phase==="end")return;ls.set(SAVE_K,JSON.stringify({v:1,duel:1,md:"duel",sz:D.sz,z:D.z,D:Object.assign({},D,{t:D.phase==="play"?Date.now()-t0:0}),el:D.phase==="play"?Date.now()-t0:0}))}
-function duResume(o){DU=Object.assign({},o.D);delete DU.t;gameMd=DU.v3?"duel3":"duel";$("dz").dataset.ph="";gameSz=DU.sz;g=null;won=false;VAR=[];gid++;clearTimeout(finT);clearTimeout(duT);t0=DU.phase==="play"?Date.now()-o.el:0;tEnd=0;
+function duSave(){const D=DU;if(!D||D.phase==="end")return;ls.set(SAVE_K,JSON.stringify({v:1,duel:1,md:"duel",sz:D.sz,z:D.z,D:Object.assign({},D,{t:D.phase==="play"?elT():0}),el:D.phase==="play"?elT():0,pz:pzAt?1:0}))}
+function duResume(o){DU=Object.assign({},o.D);delete DU.t;gameMd=DU.v3?"duel3":"duel";$("dz").dataset.ph="";gameSz=DU.sz;g=null;won=false;VAR=[];gid++;clearTimeout(finT);clearTimeout(duT);t0=DU.phase==="play"?Date.now()-o.el:0;pzOff();tEnd=0;
   $("start").hidden=true;$("app").hidden=false;$("app").classList.add("duel");$("app").classList.remove("tet","ring");
   if(DU.v3){DU.aimOp=[];DU.sel=-1}
   if(DU.turn==="op"&&DU.phase==="play"){DU.focus="op";duT=setTimeout(DU.v3?v3Op:duOp,1000)}else DU.focus="me";duRender();tickT();if(DU.v3&&DU.phase==="play")v3Assist()}
@@ -1642,7 +1670,16 @@ function fireworks(done){
 
 function menu(){const st=d=>{const n=ls.get("sv-n-"+d)||0,b=+ls.get("sv-b-"+d);return VG[d]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
   showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Vorgaben (gelten ab dem nächsten Rätsel)</div><div class="df">'+VO.map(d=>'<button class="len'+(d===cfg.diff?" on":"")+'" data-d="'+d+'">'+vl(d)+"</button>").join("")+"</div><p>"+VO.map(st).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main" id="cf" style="background:var(--tile);color:var(--tx);border:1px solid var(--line)">Flotte und Feld ändern</button>')}
-$("mn").onclick=()=>DU?duMenu():menu();$("bk").onclick=showStart;
+// Settings (gear at the bottom left of the start screen, as in Sudoku): clock, opponent, assistance, statistics
+function settings(){const st=d=>{const n=ls.get("sv-n-"+d)||0,b=+ls.get("sv-b-"+d);return VG[d]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")},
+  rec=(k,a)=>{try{const o=JSON.parse(ls.get(k+a))||{};return a+": "+(o.w||0)+" gewonnen, "+(o.l||0)+" verloren"}catch(e){return a}},
+  tg=(id,on,t)=>'<button class="tgl'+(on?" on":"")+'" id="'+id+'" role="switch" aria-checked="'+(on?"true":"false")+'"><span class="sw"></span>'+t+"</button>";
+  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Spiel</div><button class="swr" id="sclk" role="switch" aria-checked="'+(!clkHide)+'"><span><b>Uhr anzeigen</b><small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span><i></i></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p>'+
+    '<div class="lbl">Duell</div><div class="df" style="margin-bottom:10px">'+AIS.map(a=>'<button class="len'+(a===(cfg.ai||"Mittel")?" on":"")+'" data-sai="'+a+'">'+a+"</button>").join("")+"</div>"+
+    '<button class="swr" id="sast" role="switch" aria-checked="'+(cfg.asst!==false)+'"><span><b>Assistenz</b><small>Bei Duell 3 Schüsse: sichere Felder und Wärmekarte.</small></span><i></i></button>'+
+    '<div class="lbl">Statistik</div><p class="sst">'+VO.map(st).join("<br>")+"</p><p class=\"sst\"><b>Duell</b><br>"+AIS.map(a=>rec("sv-duel-",a)).join("<br>")+"</p><p class=\"sst\"><b>Duell 3 Schüsse</b><br>"+AIS.map(a=>rec("sv-duel3-",a)).join("<br>")+"</p>"+(DU&&DU.phase==="play"?'<button class="main ghost" id="dgv" style="margin-top:6px">Laufendes Duell aufgeben</button>':""))}
+$("xs0").onclick=settings;
+$("bk").onclick=showStart;
 // ---- Anleitung: game types first (each with its small example), then rules, pieces and tools with icons ----
 const HV={classic:["Alle Schiffe sind gerade, waagerecht oder senkrecht.","Die Zahlen am Rand zählen die Schiffsfelder jeder Zeile und Spalte."],
   riff:["Felsen stehen von Anfang an fest und lassen sich nicht ändern.","Auf einem Felsen liegt nie ein Schiff, direkt daneben aber schon.","Felsen zählen nicht zu den Zahlen am Rand."],
@@ -1680,7 +1717,7 @@ function helpH(){const cur=DU?(DU.v3?"duel3":"duel"):gameDaily?"daily":gameMd,ic
     tr(ICO.erase,"<b>Löschen</b> entfernt eine Notiz.")+
     '<div class="hsec">Assistenz</div>'+
     tr('<span class="ck s" style="position:static;width:20px;height:20px">'+ICO.check+"</span>","Ein grünes Häkchen heißt: Dieses Feld steht nach allen Antworten sicher fest (helles Häkchen Wasser, kräftiges Schiff). Mit „Zielen“ antippen übernimmt es; ein sicheres Schiffsfeld ohne Schuss wird zum Ziel.")+
-    tr(ICO.heat,"<b>Karte</b> zeigt, wo die übrigen Schiffe am wahrscheinlichsten liegen. Abschalten lässt sich die Assistenz im Menü.")+
+    tr(ICO.heat,"<b>Karte</b> zeigt, wo die übrigen Schiffe am wahrscheinlichsten liegen. Abschalten lässt sich die Assistenz in den Einstellungen auf der Startseite.")+
     '<div class="hsec">Logbuch</div>'+
     tr('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 8h6M10 11h4"/></svg>',"Unter den Werkzeugen stehen deine Züge, der neueste vorn. Antippen zeigt die drei Felder (blau) und die Zugnummer in der Flotte, oben die Antwort; nochmal antippen schaltet zurück.")+
     '<div class="hsec">Felder</div>'+
@@ -1723,14 +1760,29 @@ $("mo").onclick=e=>{const t=e.target;
   else if(t.id==="nw")newGame()
   else if(t.id==="nwd"){closeM();if(cfg.md!=="duel3")cfg.md=DU&&DU.v3?"duel3":"duel";saveCfg();duStart()}
   else if(t.closest("#das")){cfg.asst=cfg.asst===false;saveCfg();if(DU&&DU.v3){DU.asst=cfg.asst;if(!DU.asst)DU.heat=false;v3Assist();du3Render()}duMenu()}
-  else if(t.id==="dgv"){closeM();duEnd(false)}
+  else if(t.id==="dgv"){closeM();$("start").hidden=true;$("app").hidden=false;duEnd(false)}
   else if(t.dataset.ai){cfg.ai=t.dataset.ai;saveCfg();duMenu()}
-  else if(t.id==="cf")showStart()};
+  else if(t.id==="cf")showStart()
+  else if(t.closest("#sclk")){clkHide=!clkHide;ls.set("sv-clk",clkHide?"1":"0");$("tm").dataset.ic="";$("tm").dataset.mi="";tickT();settings()}
+  else if(t.closest("#sast")){cfg.asst=cfg.asst===false;saveCfg();if(DU&&DU.v3){DU.asst=cfg.asst;if(!DU.asst)DU.heat=false;duSave()}settings()}
+  else if(t.dataset.sai){cfg.ai=t.dataset.sai;saveCfg();settings()}};
 // Clock: tap toggles between the running time and a clock symbol (the timer keeps running)
-let clkHide=ls.get("sv-clk")==="1";
-const CLK_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
-function tickT(){const c=$("tm");if(!t0&&!clkHide){c.dataset.ic="";c.textContent="00:00";return}if(clkHide){if(c.dataset.ic!=="1"){c.innerHTML=CLK_SVG;c.dataset.ic="1"}return}c.dataset.ic="";c.textContent=fmt((tEnd||Date.now())-t0)}
-$("tm").onclick=()=>{clkHide=!clkHide;ls.set("sv-clk",clkHide?"1":"0");$("tm").dataset.ic="";tickT()};
+let clkHide=ls.get("sv-clk")==="1",pzAt=0;
+const elT=()=>(tEnd||pzAt||Date.now())-t0;
+function pzOff(){pzAt=0;$("app").classList.remove("pz");$("pz").hidden=true;$("tm").setAttribute("aria-label","Spiel pausieren")}
+const CLK_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg>';
+// Clock (as in Wordle): the running time with a small pause badge, or only a pause symbol if switched off in the settings.
+// Tapping it pauses the game: time stops, board and tools are blurred and locked, the top bar stays usable.
+const PLAY_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const MI_PZ='<svg viewBox="0 0 10 12" width="8" height="10" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg>';
+const MI_PLAY='<svg viewBox="0 0 10 12" width="8" height="10" fill="currentColor" aria-hidden="true"><path d="M1.5 1.3v9.4a.6.6 0 0 0 .9.5l7-4.7a.6.6 0 0 0 0-1L2.4.8a.6.6 0 0 0-.9.5z"/></svg>';
+function tickT(){const c=$("tm"),run=t0&&!tEnd;
+  if(clkHide){const ic=pzAt?"2":"1";if(c.dataset.ic!==ic){c.innerHTML=pzAt?PLAY_SVG:CLK_SVG;c.dataset.ic=ic;c.dataset.mi="-"}return}c.dataset.ic="";
+  const ic=!run?"":pzAt?"p":"z";if(c.dataset.mi!==ic||!c.querySelector("span")){c.innerHTML=(ic?'<i class="mi">'+(ic==="p"?MI_PLAY:MI_PZ)+"</i>":"")+"<span></span>";c.dataset.mi=ic}
+  c.querySelector("span").textContent=t0?fmt(elT()):"00:00"}
+function pzSet(on){if(on){if(pzAt||!t0||tEnd||won||$("app").hidden||DU&&DU.phase!=="play")return;pzAt=Date.now()}else if(pzAt){t0+=Date.now()-pzAt;pzAt=0}
+  $("app").classList.toggle("pz",!!pzAt);$("pz").hidden=!pzAt;$("tm").setAttribute("aria-label",pzAt?"Weiterspielen":"Spiel pausieren");tickT();save()}
+$("tm").onclick=()=>pzSet(!pzAt);$("pzb").onclick=()=>pzSet(false);
 setInterval(()=>{if(t0&&!$("app").hidden)tickT()},500);
 addEventListener("resize",()=>{if(!$("app").hidden)render()});
 if(window.ResizeObserver){let lh=0,lw=0;new ResizeObserver(()=>{if($("app").hidden)return;const f=$("fl"),h=f.clientHeight,w=f.clientWidth;if(h!==lh||w!==lw){lh=h;lw=w;render()}}).observe($("fl"))}
@@ -1764,10 +1816,18 @@ const WN_PIC={
   hint:wP(wPB([[wIc("#hi"),"Tipp"]],0)+'<span class="wclk">01:12 <b style="color:#e08a6a">+30</b></span>'),
   hs:wP('<div class="whs"><b>'+WN_TROPHY+'Bestenliste</b><div class="on"><span>1. 8×8</span><span>02:41</span></div><div><span>2. 8×8</span><span>03:05</span></div><div><span>3. 8×8</span><span>03:52</span></div></div>'),
   first:wP(wX("classic","l")),
+  pause:wP('<span class="wtm">01:12<i>'+'<svg viewBox="0 0 10 12" width="7" height="8" fill="currentColor"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg>'+'</i></span><span class="wpz"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Weiterspielen</span>'),
+  clk:wP('<span class="swr" style="width:230px;margin:0;pointer-events:none" aria-checked="true"><span><b style="font-size:13px">Uhr anzeigen</b><small style="font-size:10.5px">Aus: nur das Pause-Symbol</small></span><i></i></span>'),
+  gear:wP('<div class="wnw" style="width:200px;display:flex;align-items:center;justify-content:space-between;padding:8px 10px"><span style="width:26px;height:26px;color:var(--tx);display:flex">'+'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg>'+'</span><u style="margin:0;color:var(--dim);text-decoration:underline dotted;text-underline-offset:3px;font-size:10px">v2026-12-20.1</u></div>'),
   ver:wP('<div class="wnw" style="width:170px"><b>Bestenliste</b><i></i><i class="s"></i><u style="text-align:right;color:var(--dim);text-decoration:underline dotted;text-underline-offset:3px;font-size:10px">v2026-12-19.3</u></div>')
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-20.1":[
+    {img:WN_PIC.pause,h:"Pause",t:"Tippe oben rechts auf die Uhr, dann hält die Zeit an und das Spielfeld wird verdeckt."},
+    {img:WN_PIC.clk,h:"Einstellung „Uhr anzeigen“",t:"Ausgeschaltet siehst du statt der Zeit nur das Pause-Symbol. Die Zeit läuft trotzdem."},
+    {img:WN_PIC.gear,h:"Einstellungen unten links",t:"Das Zahnrad sitzt jetzt unten links auf der Startseite, mit Uhr, Gegner, Assistenz und Statistik."},
+    {h:"Kleine Anpassungen am Layout"}],
   "2026-12-19.3":[
     {img:WN_PIC.ver,h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, dann siehst du alle Neuerungen."},
     {h:"Fenster bis ganz unten",t:"Der dunkle Hintergrund hinter Fenstern reicht jetzt bis zum unteren Bildschirmrand."}],
