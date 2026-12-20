@@ -90,6 +90,15 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 #tm{font:500 15px "Geist Mono",monospace;color:var(--gold)}
 #tm.ib{width:auto;min-width:80px;padding:0 10px}
 #tm.bump{animation:bump .7s ease-out}
+/* Pause: board, keypad and buttons are blurred so nobody can keep solving; the top bar stays usable */
+#app{position:relative}#app .bar{z-index:3}
+#app.pz #bd,#app.pz #pad,#app.pz #act{filter:blur(16px);opacity:.55;pointer-events:none;user-select:none;-webkit-user-select:none}
+#tm{position:relative}#tm .mi{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}#tm .mi svg{width:7px;height:8px}#tm span{font-variant-numeric:tabular-nums}
+#app.pz #tm{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#pz{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#pz[hidden]{display:none}
+#pzb{display:flex;align-items:center;gap:10px;height:56px;padding:0 28px;border-radius:16px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:18px;border:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#pz small{color:var(--dim);font:500 13px "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
 @keyframes bump{0%{transform:scale(1)}18%{transform:scale(1.14);color:#e08a6a}100%{transform:scale(1)}}
 #pen{position:absolute;right:6px;top:44px;z-index:5;pointer-events:none;opacity:0;font:600 13px "Geist Mono",monospace;color:#e8a283;background:#2a2220;border:1px solid #7a4d3c;border-radius:999px;padding:3px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #pen.on{animation:pen 1.7s cubic-bezier(.2,.8,.3,1) forwards}
@@ -267,6 +276,9 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.2s}
 .tgl.on .sw{background:var(--gold-d);border-color:var(--gold)}
 .tgl.on .sw::after{left:25px;background:var(--gold)}
+/* Switch with a title and a short explanation (Uhr anzeigen) */
+.tgl.tx{height:auto;min-height:40px;padding:6px 0;align-items:center}.tgl.tx span.t{display:block;line-height:1.3}.tgl.tx span.t small{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.35}
+.hbox p.thn{font-size:12.5px;margin:4px 0 6px}
 .hsn{margin-bottom:12px}
 .hsm{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -10px 8px;padding:0 10px}
 .hsm::-webkit-scrollbar{display:none}
@@ -350,9 +362,10 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
   <div id="sft"><button id="xs0" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button id="ver" aria-label="Versionsverlauf anzeigen"></button></div>
 </section>
 <div id="app" hidden>
-  <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Erweiterte Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
+  <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="mn" aria-label="Erweiterte Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Spiel pausieren">00:00</button></div>
   <div id="bd"><div id="bw"><div id="hd"><div id="ttl">Su<span>doku</span></div><div id="info"></div></div><div id="brd"></div></div></div>
   <div id="pad"></div>
+  <div id="pz" hidden><button id="pzb"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Weiterspielen</button><small>Pause</small></div>
   <div class="pr" id="act">
     <button class="pb" id="un"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></b>Zurück</button>
     <button class="pb" id="er"><b><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 4.5h10.8a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H8.7a2.2 2.2 0 0 1-1.6-.7l-5-5.9a1.4 1.4 0 0 1 0-1.8l5-5.9a2.2 2.2 0 0 1 1.6-.7z"/><path d="M12.6 9.3l5.4 5.4M18 9.3l-5.4 5.4"/></svg></b>Löschen</button>
@@ -616,7 +629,7 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-19.4";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-20.1";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -727,16 +740,16 @@ showDemo();
 
 // ---- Game state ----
 // v: digits (givens included), nt: notes as bit masks, hc: cells filled by a hint (fixed like givens)
-let hzOff=false,P,G,N=9,v,nt,ex,hc=new Set(),sel=-1,fdg=0,nmode=false,hist=[],VAR=[],vBusy=false,errs=new Set(),gSz="mittel",gLv="mittel",gMd="classic",XR=new Set(),KS=new Set(),t0=0,tEnd=0,won=false,finT=0,gid=0,hints=0,cells=[],cache=[],vWarnSig="";
+let hzOff=false,P,G,N=9,v,nt,ex,hc=new Set(),sel=-1,fdg=0,nmode=false,hist=[],VAR=[],vBusy=false,errs=new Set(),gSz="mittel",gLv="mittel",gMd="classic",XR=new Set(),KS=new Set(),t0=0,tEnd=0,pzAt=0,won=false,finT=0,gid=0,hints=0,cells=[],cache=[],vWarnSig="";
 const isG=i=>P.giv[i]>0,fixed=i=>isG(i)||hc.has(i);
 let tt;function toast(m,c){const t=$("toast");t.textContent=m;t.classList.toggle("vt",!!c);t.style.setProperty("--tc",c||"");t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)}
 function newGame(){closeM();toast("Rätsel wird erzeugt …");setTimeout(()=>{const m=szOk(cfg.md,cfg.sz)?cfg.md:"classic",s=SZ[cfg.sz],p=SC.generate(s.N,s.br,s.bc,LVN[cfg.lv],null,null,{mode:m});
   if(!p){toast("Rätsel konnte nicht erzeugt werden");return}
   setup({N:p.N,br:p.br,bc:p.bc,giv:p.giv,sol:p.sol,mode:m,reg:p.reg,cages:p.cages},cfg.sz,cfg.lv,null,0,0);toast("Rätsel bereit")},40)}
-function setup(p,sz,lv,st,el,hn){P=p;N=p.N;if(!MD[P.mode])P.mode="classic";G=geoOf(P);gMd=P.mode;gSz=sz;gLv=lv;gid++;clearTimeout(finT);
+function setup(p,sz,lv,st,el,hn,pz){P=p;N=p.N;if(!MD[P.mode])P.mode="classic";G=geoOf(P);gMd=P.mode;gSz=sz;gLv=lv;gid++;clearTimeout(finT);
   XR=xrCells(G);KS=new Set(G.cages?G.cages.map(c=>c.c[0]):[]);
   v=st?st.cur.v.slice():p.giv.slice();nt=st?st.cur.n.slice():new Array(N*N).fill(0);ex=st&&st.cur.x?st.cur.x.slice():new Array(N*N).fill(0);hc=new Set(st?st.cur.h:[]);
-  hist=st?st.hist:[];VAR=st?st.VAR:[];nmode=!!(st&&st.nm);sel=-1;fdg=0;errs=new Set();won=false;tEnd=0;hints=hn||0;t0=Date.now()-(el||0);vWarnSig="";
+  hist=st?st.hist:[];VAR=st?st.VAR:[];nmode=!!(st&&st.nm);sel=-1;fdg=0;errs=new Set();won=false;tEnd=0;hints=hn||0;t0=Date.now()-(el||0);pzAt=pz?Date.now():0;$("app").classList.toggle("pz",!!pzAt);$("pz").hidden=!pzAt;vWarnSig="";
   buildBoard();buildPad();$("start").hidden=true;$("app").hidden=false;fitK="";fit();render();tickT();save()}
 // Board: boxes as groups with a wider gap; jigsaw as one flat grid with the region borders drawn on top
 function buildBoard(){const b=$("brd");let h="";b.classList.toggle("jg",!!P.reg);b.classList.toggle("kl",!!G.cages);b.classList.toggle("dg",G.mode==="diag");
@@ -862,7 +875,7 @@ $("ck").onclick=()=>{if(won||!P)return;errs=new Set();for(let i=0;i<N*N;i++)if(v
 // Own notes stay stored but hidden. A digit crossed out in this mode is remembered as excluded. Switching off shows the own notes again.
 function toggleAuto(){if(won||!P)return;cfg.au=!cfg.au;saveCfg();render();save();toast(cfg.au?"Auto-Notizen an · eigene Notizen sind ausgeblendet":"Auto-Notizen aus · deine eigenen Notizen sind wieder da")}
 // Keyboard (desktop): digits and letters, arrows, Backspace, N for notes, Ctrl+Z
-addEventListener("keydown",e=>{if($("app").hidden||!$("mo").hidden||!$("hs").hidden||!P)return;const k=e.key;
+addEventListener("keydown",e=>{if($("app").hidden||!$("mo").hidden||!$("hs").hidden||!P||pzAt)return;const k=e.key;
   if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==="z"){$("un").onclick();e.preventDefault();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const d=SYM.indexOf(k.toUpperCase())+1;
@@ -937,11 +950,11 @@ const encS=s=>({v:enc(s.v),n:e36(s.n),h:s.h,x:e36(s.x||[])}),decS=o=>({v:dec(o.v
 const geoEnc=p=>{const o={};if(p.reg)o.r=p.reg.map(q=>SYM[q]).join("");if(p.cages)o.c=p.cages.map(c=>c.s+":"+c.c.join(".")).join(";");return o};
 const geoDec=(o,p)=>{if(typeof o.r==="string")p.reg=[...o.r].map(ch=>SYM.indexOf(ch));if(typeof o.c==="string")p.cages=o.c.split(";").map(x=>{const [a,b]=x.split(":");return{s:+a,c:b.split(".").map(Number)}});return p};
 function save(){if(!P||won)return;const H=hist.slice(-80),drop=hist.length-H.length;
-  ls.set("sd-game",JSON.stringify({p:Object.assign({N,br:P.br,bc:P.bc,giv:enc(P.giv),sol:enc(P.sol),mode:gMd},geoEnc(P)),sz:gSz,lv:gLv,cur:encS(snap()),hist:H.map(encS),VAR:VAR.map(x=>({b:encS(x.b),h:Math.max(0,x.h-drop)})),el:Date.now()-t0,k:hints,nm:nmode}))}
+  ls.set("sd-game",JSON.stringify({p:Object.assign({N,br:P.br,bc:P.bc,giv:enc(P.giv),sol:enc(P.sol),mode:gMd},geoEnc(P)),sz:gSz,lv:gLv,cur:encS(snap()),hist:H.map(encS),VAR:VAR.map(x=>({b:encS(x.b),h:Math.max(0,x.h-drop)})),el:(pzAt||Date.now())-t0,k:hints,nm:nmode,pz:pzAt?1:0}))}
 function loadGame(){try{const g=JSON.parse(ls.get("sd-game"));if(g&&g.p&&SZ[g.sz]&&LV[g.lv]&&g.cur&&typeof g.p.giv==="string")return g}catch(e){}return null}
-function resume(){const g=loadGame();if(!g)return newGame();closeM();
+function resume(kp){const g=loadGame();if(!g)return newGame();closeM();
   try{const p=geoDec(g.p,{N:g.p.N,br:g.p.br,bc:g.p.bc,giv:dec(g.p.giv),sol:dec(g.p.sol),mode:MD[g.p.mode]?g.p.mode:"classic"});
-    setup(p,g.sz,g.lv,{cur:decS(g.cur),hist:(g.hist||[]).map(decS),VAR:(g.VAR||[]).map(x=>({b:decS(x.b),h:x.h})),nm:g.nm},g.el,g.k)}
+    setup(p,g.sz,g.lv,{cur:decS(g.cur),hist:(g.hist||[]).map(decS),VAR:(g.VAR||[]).map(x=>({b:decS(x.b),h:x.h})),nm:g.nm},g.el,g.k,kp&&g.pz)}
   catch(e){ls.del("sd-game");newGame()}}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&!$("app").hidden)save()});
 addEventListener("pagehide",()=>{if(!$("app").hidden)save()});
@@ -952,7 +965,7 @@ function closeM(){$("mo").hidden=true}
 // Extended settings (start screen and gear button in the game): the helping highlights and the statistics of the game size
 function settings(){const z=$("app").hidden?cfg.sz:gSz,m=$("app").hidden?cfg.md:gMd,K=hk(m,z),stt=l=>{const n=ls.get("sd-n-"+K+"-"+l)||0,b=+ls.get("sd-b-"+K+"-"+l);return dia(l,11)+" "+LV[l]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
   const tg=(k,t)=>'<button class="tgl'+(cfg[k]?" on":"")+'" data-o="'+k+'" role="switch" aria-checked="'+(cfg[k]?"true":"false")+'"><span class="sw"></span>'+t+"</button>";
-  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Hilfen</div>'+tg("ha","Zeile, Spalte und Box hervorheben")+tg("hz","Gleiche Ziffern hervorheben")+tg("lp","Langes Drücken hebt Ziffer hervor")+tg("cf","Doppelte Ziffern rot markieren")+tg("an","Erledigte Notizen blass zeigen")+'<div class="lbl" style="margin-top:12px">Statistik · '+(m!=="classic"?MD[m].n+" ":"")+SZ[z].n+" "+SZ[z].N+"×"+SZ[z].N+"</div><p class=stt>"+LVK.map(stt).join("<br>")+'</p><button class="main" id="xok">Fertig</button>')}
+  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Hilfen</div>'+tg("ha","Zeile, Spalte und Box hervorheben")+tg("hz","Gleiche Ziffern hervorheben")+tg("lp","Langes Drücken hebt Ziffer hervor")+tg("cf","Doppelte Ziffern rot markieren")+tg("an","Erledigte Notizen blass zeigen")+'<div class="lbl" style="margin-top:12px">Spiel</div><button class="tgl tx'+(clkHide?"":" on")+'" id="clkSw" role="switch" aria-checked="'+!clkHide+'"><span class="sw"></span><span class="t">Uhr anzeigen<small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p><div class="lbl" style="margin-top:12px">Statistik · '+(m!=="classic"?MD[m].n+" ":"")+SZ[z].n+" "+SZ[z].N+"×"+SZ[z].N+"</div><p class=stt>"+LVK.map(stt).join("<br>")+'</p><button class="main" id="xok">Fertig</button>')}
 $("mn").onclick=settings;$("al").onclick=toggleAuto;$("bk").onclick=showStart;
 function helpEx(){try{const p=SC.generate(6,2,3,1,99);return'<div class="ex">'+miniBoard(6,2,3,i=>p.giv[i]?[SYM[p.giv[i]-1],"g"]:[SYM[p.sol[i]-1],""],13)+"</div>"}catch(e){return""}}
 const MDR={classic:"Jede Ziffer steht in jeder Zeile, jeder Spalte und jeder umrandeten Box genau einmal. Bei 12×12 und 16×16 stehen A bis G für 10 bis 16.",diag:"Wie Klassisch, und auch auf den beiden langen Diagonalen steht jede Ziffer genau einmal.",windoku:"Wie Klassisch, dazu enthalten vier champagnerfarbene Zusatzblöcke jede Ziffer einmal. Nur 9×9.",jigsaw:"Statt Boxen gibt es unregelmäßige Bereiche, jeder enthält jede Ziffer genau einmal. 6×6 und 9×9.",killer:"Die Ziffern in einem gestrichelten Käfig ergeben die Zahl in seiner Ecke, ohne doppelte Ziffer im Käfig. Kaum Vorgaben. 6×6 und 9×9."};
@@ -983,6 +996,7 @@ function help(){
   hRow('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l.9-3.8 9.3-9.3a1.8 1.8 0 0 1 2.5 0l.4.4a1.8 1.8 0 0 1 0 2.5l-9.3 9.3L3 21z"/><path d="M11.8 9.3l2.9 2.9"/><path d="M19 2.2v3.6M17.2 4h3.6" stroke-width="1.5"/><path d="M22 8.6v.01M14.6 2.6v.01" stroke-width="2.2"/></svg>',"<b>Auto Notizen</b> zeigt in jedem leeren Feld laufend die möglichen Ziffern. Mit Notizen streichst du einzelne weg. Deine eigenen Notizen kommen zurück, wenn du Auto ausschaltest.",1)+
   hRow('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',"<b>Tipp</b> korrigiert eine falsche Ziffer oder trägt eine ein, die sich mit einem Schritt finden lässt, und sagt warum. Kostet 30 Sekunden.",1)+
   hRow('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>',"<b>Prüfen</b> markiert falsche Ziffern rot.",1)+
+  hRow('<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg>',"<b>Pause</b>: Tippe oben rechts auf die Uhr. Die Zeit hält an und das Spielfeld wird verdeckt, bis du weiterspielst. In den Einstellungen kannst du die Uhr ausblenden.",1)+
   '<h3 class="sc">Variante</h3>'+
   hRow('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10"/><path d="M18 10c0 4-6 3-11.2 7.6"/></svg>',"<b>Variante</b> speichert den Stand, damit du eine Annahme ausprobieren kannst. Neue Einträge erscheinen farbig, oben steht der Zweig.",1)+
   hRow(hDots(),"Bis zu drei Ebenen in Violett, Blau und Rosa. Tippe auf die Ebene, um sie zu verwerfen, zu übernehmen oder weiter zu verzweigen. Ein Widerspruch lässt sie rot blinken.")+
@@ -995,6 +1009,7 @@ function help(){
 $("hp").onclick=help;
 $("mo").onclick=e=>{const t=e.target.closest("button")||e.target;
   if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok"||t.id==="xok")closeM();
+  else if(t.id==="clkSw"){clkHide=!clkHide;ls.set("sd-clk",clkHide?"1":"0");$("tm").dataset.ic="";$("tm").dataset.mi="";settings();tickT()}
   else if(t.dataset&&t.dataset.o){cfg[t.dataset.o]=!cfg[t.dataset.o];saveCfg();settings();if(P)render()}
   else if(t.closest("#vdis"))vDiscard();
   else if(t.closest("#vadp"))vAdopt();
@@ -1051,11 +1066,22 @@ function fireworks(done){
     ps=ps.filter(p=>p.l>0);x.globalAlpha=1;
     if(now-s0<4200||ps.length)requestAnimationFrame(f);else{c.remove();done&&done()}})(s0);
 }
-// Clock: tap toggles between the running time and a clock symbol (the timer keeps running)
+// Clock: shows the running time or, if switched off in the settings (sd-clk = "1"), only a pause symbol; the time keeps running.
+// Tapping it pauses the game: time stops, board, keypad and buttons are blurred, the top bar stays usable.
 let clkHide=ls.get("sd-clk")==="1";
-const CLK_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
-function tickT(){const c=$("tm");if(clkHide){if(c.dataset.ic!=="1"){c.innerHTML=CLK_SVG;c.dataset.ic="1"}return}c.dataset.ic="";c.textContent=fmt((tEnd||Date.now())-t0)}
-$("tm").onclick=()=>{clkHide=!clkHide;ls.set("sd-clk",clkHide?"1":"0");$("tm").dataset.ic="";tickT()};
+const CLK_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg>';
+const PLAY_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const MI_PZ='<svg viewBox="0 0 10 12" width="8" height="10" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg>';
+const MI_PLAY='<svg viewBox="0 0 10 12" width="8" height="10" fill="currentColor" aria-hidden="true"><path d="M1.5 1.3v9.4a.6.6 0 0 0 .9.5l7-4.7a.6.6 0 0 0 0-1L2.4.8a.6.6 0 0 0-.9.5z"/></svg>';
+function tickT(){const c=$("tm");
+  if(clkHide){const ic=pzAt?"2":"1";if(c.dataset.ic!==ic){c.innerHTML=pzAt?PLAY_SVG:CLK_SVG;c.dataset.ic=ic;c.dataset.mi="-"}return}c.dataset.ic="";
+  // Visible clock: a small round badge on the lower right corner shows that tapping pauses (a play sign while paused); gone after the game is solved
+  const ic=won?"":pzAt?"p":"z";if(c.dataset.mi!==ic||!c.querySelector("span")){c.innerHTML=(ic?'<i class="mi">'+(ic==="p"?MI_PLAY:MI_PZ)+"</i>":"")+"<span></span>";c.dataset.mi=ic}
+  c.querySelector("span").textContent=fmt((tEnd||pzAt||Date.now())-t0)}
+function pzSet(on){if(on){if(pzAt||won||!P||$("app").hidden)return;pzAt=Date.now()}else if(pzAt){t0+=Date.now()-pzAt;pzAt=0}else return;
+  $("app").classList.toggle("pz",!!pzAt);$("pz").hidden=!pzAt;$("tm").setAttribute("aria-label",pzAt?"Weiterspielen":"Spiel pausieren");tickT();save()}
+$("tm").onclick=()=>pzSet(!pzAt);
+$("pzb").onclick=()=>pzSet(false);
 setInterval(()=>{if(t0&&!$("app").hidden)tickT()},500);
 addEventListener("resize",()=>{if(!$("app").hidden)fit()});
 $("bd").addEventListener("contextmenu",e=>e.preventDefault());
@@ -1095,6 +1121,8 @@ function wG(n,code,dig){const C=12,W=n*C;let s='<rect width="'+W+'" height="'+W+
   return'<svg viewBox="-1 -1 '+(W+2)+" "+(W+2)+'" width="110" height="110" aria-hidden="true">'+s+'<path d="'+d+'" stroke="#3a3b3f" stroke-width=".6"/><path d="M0 '+W/2+'H'+W+'M'+W/2+' 0V'+W+'" stroke="#66676c" stroke-width="1.1"/><rect x=".3" y=".3" width="'+(W-.6)+'" height="'+(W-.6)+'" rx="2" fill="none" stroke="#5a5b60" stroke-width=".9"/>'+t+"</svg>"}
 const wIcon=()=>{const h=$("icon")&&$("icon").getAttribute("href");return h?'<div class="wapp"><img class="wico" src="'+h+'" alt=""><small>Sudoku</small></div>':""};
 const WN_PIC={
+  pause:wP('<div style="display:flex;align-items:center;gap:14px"><span style="display:flex;align-items:center;justify-content:center;min-width:70px;height:36px;border-radius:11px;background:var(--panel);border:1px solid var(--gold);box-shadow:0 0 0 1px var(--gold);color:var(--gold);font:500 14px Geist Mono,monospace;position:relative">01:23<i style="position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold)"><svg viewBox="0 0 10 12" width="7" height="8" fill="currentColor"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg></i></span><span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:11px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:13px">▶ Weiterspielen</span></div>'),
+  clock:wP('<div class="wtg"><div class="tgl on"><span class="sw"></span>Uhr anzeigen</div><div class="tgl"><span class="sw"></span>Uhr aus: nur Pause-Symbol</div></div>'),
   hist:wP('<div class="wcol"><span class="wver">v2026-12-19.4</span><div class="wnw"><b>Versionsverlauf</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div></div>'),
   types:()=>wP('<div class="wms" style="display:flex;gap:8px">'+["diag","windoku","jigsaw","killer"].map(k=>'<div class="wcol">'+mbSvg(demoP(k),null,{small:1})+'<span class="wtag">'+MD[k].n+'</span></div>').join("")+'</div>'),
   help:()=>wP(hCell(7,"#2e2f33","#f1ece1",0,600)+hCell(4,"#26272a","#c9b17a")+hNotes()+hDots()),
@@ -1109,6 +1137,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-20.1":[{img:WN_PIC.pause,h:"Pause",t:"Tippe im Spiel auf die Uhr (kleines Pause-Zeichen an der Ecke): Die Zeit hält an und das Spielfeld wird verdeckt, bis du weiterspielst."},{img:WN_PIC.clock,h:"Uhr ein oder aus",t:"In den Einstellungen legst du fest, ob oben rechts die laufende Zeit oder nur ein Pause-Symbol zu sehen ist."}],
   "2026-12-19.4":[{img:WN_PIC.hist,h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle bisherigen Versionen zu sehen."}],
   "2026-12-19.3":[
     {h:"Neue Zahl im Blick",t:"Setzt du eine Zahl ein, leuchtet nur dieses Feld auf. Gleiche Zahlen werden erst wieder hervorgehoben, wenn du ein Feld antippst."},
@@ -1180,7 +1209,7 @@ function showWn(since,hist){
   $("wn").hidden=false;$("wnb").scrollTop=0}
 $("ver").onclick=()=>showWn(APP_VER,true);
 $("wn").onclick=e=>{if(e.target.id==="wn"||e.target.id==="wnx"||e.target.id==="wnok")$("wn").hidden=true};
-if(ls.get("sd-upres")){ls.del("sd-upres");if(loadGame()){resume();toast("Spiel wiederhergestellt")}}
+if(ls.get("sd-upres")){ls.del("sd-upres");if(loadGame()){resume(true);toast("Spiel wiederhergestellt")}}
 {const pv=ls.get("sd-ver");if(pv?verNum(pv)<verNum(APP_VER):SD_SEEN)showWn(pv);ls.set("sd-ver",APP_VER)}
 </script>
 </body>
