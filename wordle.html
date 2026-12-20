@@ -304,7 +304,7 @@ header .ttl{flex:1;min-width:0;white-space:nowrap}
 @media (max-height:700px){#start{gap:7px}#start .len{height:52px}#start .lens.tr .len{height:42px}#start .main{margin-top:16px}#start .ghost.sm0,#ct+#go{margin-top:8px}#start .main{height:50px}}
 
 /* Settings: small gear bottom left on the start screen (mirrors the version number bottom right, outside the layout) */
-#cog{position:fixed;left:max(4px,env(safe-area-inset-left));bottom:calc(var(--bp) - 2px);width:40px;height:40px;padding:0;background:transparent;color:var(--dim);opacity:.75;display:flex;align-items:center;justify-content:center;border-radius:10px;z-index:2}
+#cog{position:fixed;left:max(4px,env(safe-area-inset-left));bottom:calc(var(--bp) - 2px);width:40px;height:40px;padding:0;background:transparent;color:var(--tx);opacity:.85;display:flex;align-items:center;justify-content:center;border-radius:10px;z-index:2}
 #cog:active{opacity:1;background:var(--panel)}
 /* Narrow phones: the gear stays left of the buttons; very narrow ones give it a little room below */
 @media (max-width:380px){#cog{left:0}#cog svg{width:23px;height:23px}}
@@ -1012,7 +1012,7 @@ const WN_VER='<div class="wnpic"><div class="wnvp"><span class="wnvt">Bestenlist
 const WN_LIST='<div class="wnpic"><div class="wnw"><b>Was ist neu</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div></div>';
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
-  "2026-12-20.3":[{h:"Kleine Anpassungen am Layout"}],
+  "2026-12-20.3":[{img:wP("<span style=\"color:var(--tx);opacity:.85;display:flex\"><svg viewBox=\"0 0 24 24\" width=\"27\" height=\"27\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/></svg></span>"),h:"Helleres Zahnrad",t:"Das Zahnrad für die Einstellungen unten links ist jetzt hell wie in Sudoku."},{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.2":[{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.1":[{h:"Genauere Anleitung",t:"Die Anleitung erklärt genauer, wann Tasten für doppelte Buchstaben zweifarbig sind: nur solange noch nicht alle Vorkommen an ihrer Stelle gefunden sind."}],
   "2026-12-19.11":[{h:"Fehler behoben",t:"Im Kontrastmodus sind Tasten für doppelte Buchstaben wieder sichtbar."}],
