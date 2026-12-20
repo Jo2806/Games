@@ -66,6 +66,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.2s}
 .tgl.on .sw{background:var(--gold-d);border-color:var(--gold)}
 .tgl.on .sw::after{left:25px;background:var(--gold)}
+/* Schalter wie in Wordle (.swr): Zeile mit Titel und Erklärung, Schalter rechts, Gold wenn an */
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border-radius:14px;background:var(--tile);border:1px solid var(--line);color:var(--tx);text-align:left;margin-bottom:8px}
+.swr b{display:block;font-size:15px;font-weight:600}.swr small{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.35}
+.swr i{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:var(--line);transition:background .2s}
+.swr i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.swr[aria-checked="true"] i{background:var(--gold)}.swr[aria-checked="true"] i::after{transform:translateX(20px)}
+.wtg .swr{pointer-events:none;margin:0;padding:8px 10px}.wtg .swr b{font-size:12.5px}
 .tgl.tx{height:auto;min-height:40px;padding:6px 0;align-items:center}.tgl.tx span.t{display:block;line-height:1.3}.tgl.tx span.t small{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.35}
 .hbox p.thn{font-size:12.5px;margin:4px 0 6px}
 .wtg{width:250px}.wtg .tgl{height:36px;font-size:12.5px;white-space:nowrap;pointer-events:none;margin:0}
@@ -672,7 +679,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 
 </script>
 <script>
-const APP_VER="2026-12-20.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-20.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -1128,7 +1135,7 @@ function showM(h){$("mb").classList.remove("hlp");$("mb").innerHTML=h;$("mo").hi
 function closeM(){$("mo").hidden=true}
 // Einstellungen (Zahnrad unten links auf der Startseite): Uhr anzeigen und Statistik je Schwierigkeit
 function settings(){const stt=l=>{const n=ls.get("hb-n-"+l)||0,b=+ls.get("hb-b-"+l);return dia(l,11)+" "+LV[l]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
-  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Spiel</div><button class="tgl tx'+(clkHide?"":" on")+'" id="clkSw" role="switch" aria-checked="'+!clkHide+'"><span class="sw"></span><span class="t">Uhr anzeigen<small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p><div class="lbl" style="margin-top:12px">Statistik</div><p class="stt">'+LVK.map(stt).join("<br>")+'</p><button class="main" id="xok">Fertig</button>')}
+  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Spiel</div><button class="swr" id="clkSw" role="switch" aria-checked="'+!clkHide+'"><span><b>Uhr anzeigen</b><small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span><i></i></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p><div class="lbl" style="margin-top:12px">Statistik</div><p class="stt">'+LVK.map(stt).join("<br>")+'</p><button class="main" id="xok">Fertig</button>')}
 $("xs0").onclick=settings;$("bk").onclick=showStart;
 function helpEx(){try{const p=fromCore(HashiCore.generate(5,4,"leicht",4711)),m=buildV(p);return'<div class="ex">'+boardSVG(p,m,p.sv,{u:40,ok:new Set(p.islands.map((_,i)=>i))})+"</div>"}catch(e){return""}}
 // Anleitung: kleine Symbole links neben jeder Zeile
@@ -1248,10 +1255,12 @@ const WN_PIC={
   ver:()=>wP('<div class="wnvp"><span class="wnvt">Bestenliste</span><u>v2026-12-19.3</u></div>'),
   first:()=>wP(wBd("classic")),
   pause:()=>wP('<div class="wcol"><span class="ib" style="width:auto;min-width:80px;padding:0 10px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;font:500 15px Geist Mono,monospace;color:var(--gold)"><i class="mi" style="position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center">'+MI_PZ+'</i>03:27</span><span style="display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:12px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:14px">'+PLAY_SVG.replace('width="20" height="20"','width="16" height="16"')+'Weiterspielen</span></div>'),
-  gear:()=>wP('<div class="wcol"><div class="wnvp" style="flex-direction:row;justify-content:space-between;align-items:center"><span style="color:var(--tx);border:1px dashed var(--gold);border-radius:8px;padding:3px;display:flex">'+$("xs0").innerHTML.replace('width="30" height="30"','width="24" height="24"')+'</span><u style="border:0">v'+APP_VER+'</u></div><div class="wtg"><div class="tgl on"><span class="sw"></span>Uhr anzeigen</div></div></div>')
+  clksw:()=>wP('<div class="wtg"><div class="swr" aria-checked="true"><span><b>Uhr anzeigen</b><small>Die Zeit läuft trotzdem.</small></span><i></i></div></div>'),
+  gear:()=>wP('<div class="wcol"><div class="wnvp" style="flex-direction:row;justify-content:space-between;align-items:center"><span style="color:var(--tx);border:1px dashed var(--gold);border-radius:8px;padding:3px;display:flex">'+$("xs0").innerHTML.replace('width="30" height="30"','width="24" height="24"')+'</span><u style="border:0">v2026-12-20.2</u></div><div class="wtg"><div class="swr" aria-checked="true"><span><b>Uhr anzeigen</b></span><i></i></div></div></div>')
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
+  "2026-12-20.3":[{img:"clksw",h:"Neuer Schalter für die Uhr",t:"Der Schalter „Uhr anzeigen“ in den Einstellungen sieht jetzt aus wie in den anderen Spielen."}],
   "2026-12-20.2":[{img:"pause",h:"Pause",t:"Tippe im Spiel oben rechts auf die Uhr, um eine Pause zu machen. Die Zeit steht, das Spielfeld wird verdeckt."},{img:"gear",h:"Einstellungen unten links",t:"Das Zahnrad sitzt jetzt unten links auf der Startseite. Dort blendest du die Uhr aus (die Zeit läuft weiter) und siehst deine Statistik."},{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.1":[{img:"frage",h:"Fragezeichen bleiben neutral",t:"Inseln mit „?“ werden erst gold, wenn das ganze Rätsel richtig gelöst ist. Dann drehen sie sich, bis ihre Zahl erscheint."},{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
   "2026-12-19.3":[{img:"ver",h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."}],
