@@ -118,7 +118,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .is.ok text{fill:var(--gold)}
 .is.ov circle{stroke:var(--red)}
 .is.ov text{fill:#e48a80}
-.is.sel circle{stroke:var(--gold)}
 .bl.cm{stroke:#8db9dc}
 .is.cm circle{fill:#1d2b37;stroke:#8db9dc}
 .is.cm text{fill:#d6e8f6}
@@ -679,7 +678,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 
 </script>
 <script>
-const APP_VER="2026-12-20.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-20.4";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -970,7 +969,7 @@ $("mdl").onclick=e=>{const o=e.target.closest(".mo");if(o){cfg.md=o.dataset.m;sa
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mdl").hidden)mdClose()});
 
 // ---- Board drawing (shared by the game, the start screen example and the help) ----
-// st: bridge count per edge. opt: {ok:Set of complete islands, ov:Set of overfull islands, err, blk, hin: Sets of edges, sel: island}
+// st: bridge count per edge. opt: {ok:Set of complete islands, ov:Set of overfull islands, err, blk, hin: Sets of edges}
 // Drawn in pixel units (u = cell size in px), so that the numbers are rendered sharp at their real size
 let CLIPN=0;
 // Ringwelt: ein Randstreifen um das Brett, in dem Brücken über den Rand sichtbar weiterlaufen und sich setzen lassen
@@ -1006,8 +1005,8 @@ function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u|
   s+='<g class="pvg"></g>';
   const fs=u*.54,r=f(mini?.36:.43);
   // Gelöst: „?“-Inseln zeigen ihre Zahl; direkt nach dem Lösen (opt.rv) dreht spinQ() sie um, bis die Zahl erscheint
-  I.forEach((q,i)=>{const sel=opt.sel===i,rv=opt.won&&opt.rv&&hid.has(i),c="is"+(col[i]?" c1":"")+(hid.has(i)?" q":"")+(rv?" rv":"")+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(sel?" sel":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
-    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'"'+(rv?' class="rn"':"")+'>'+(hid.has(i)&&!opt.won?"?":q[2])+"</text>"+(rv?'<text class="rq" x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">?</text>':""))+"</g>"});
+  I.forEach((q,i)=>{const rv=opt.won&&opt.rv&&hid.has(i),c="is"+(col[i]?" c1":"")+(hid.has(i)?" q":"")+(rv?" rv":"")+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
+    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'"'+(rv?' class="rn"':"")+'>'+(hid.has(i)&&!opt.won?"?":q[2])+"</text>"+(rv?'<text class="rq" x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">?</text>':""))+"</g>"});
   return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'"'+(opt.won?' class="won"':mini?' class="mini"':"")+">"+s+"</svg>"}
 // Klassisches Rätsel aus dem Generator in das gemeinsame Format bringen
 function fromCore(b){const p={w:b.w,h:b.h,islands:b.islands.map(q=>q.slice()),mode:"classic"};p.sv=svOf(buildV(p),b.solution);return p}
@@ -1053,7 +1052,7 @@ function render(){
   // Long press highlight: the group of islands already connected to the pressed island
   let cm=null,cmE=null;if(hl>=0&&!won){cm=new Set([hl]);cmE=new Set();const q=[hl];
     while(q.length){const i=q.pop();for(const e of M.inc[i])if(st[e]>0){cmE.add(e);const j=M.ea[e]===i?M.eb[e]:M.ea[e];if(!cm.has(j)){cm.add(j);q.push(j)}}}}
-  const bd=$("brd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,sel:drag?drag.i:-1,won,rv:won&&Date.now()-tEnd<250,cm,cmE});
+  const bd=$("brd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,won,rv:won&&Date.now()-tEnd<250,cm,cmE});
   const sv=bd.querySelector("svg");const pd=padOf(P);sv.setAttribute("width",Math.round(CS*(P.w+2*pd)));sv.setAttribute("height",Math.round(CS*(P.h+2*pd)));
   // The board stays centered as before; the title block is centered in the free space above it
   $("hd").style.height=Math.max(0,sv.getBoundingClientRect().top-$("bd").getBoundingClientRect().top)+"px";
@@ -1260,6 +1259,7 @@ const WN_PIC={
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
+  "2026-12-20.4":[{h:"Ruhigeres Ziehen",t:"Beim Ziehen einer Brücke wird die Start-Insel nicht mehr gelb umrandet."}],
   "2026-12-20.3":[{img:"clksw",h:"Neuer Schalter für die Uhr",t:"Der Schalter „Uhr anzeigen“ in den Einstellungen sieht jetzt aus wie in den anderen Spielen."}],
   "2026-12-20.2":[{img:"pause",h:"Pause",t:"Tippe im Spiel oben rechts auf die Uhr, um eine Pause zu machen. Die Zeit steht, das Spielfeld wird verdeckt."},{img:"gear",h:"Einstellungen unten links",t:"Das Zahnrad sitzt jetzt unten links auf der Startseite. Dort blendest du die Uhr aus (die Zeit läuft weiter) und siehst deine Statistik."},{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.1":[{img:"frage",h:"Fragezeichen bleiben neutral",t:"Inseln mit „?“ werden erst gold, wenn das ganze Rätsel richtig gelöst ist. Dann drehen sie sich, bis ihre Zahl erscheint."},{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
