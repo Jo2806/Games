@@ -326,7 +326,7 @@ function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u|
   // Felsen: flacher Stein mit Lichtkante
   for(const [rx,ry] of p.rocks||[]){const cx=(rx+.5+pd)*u,cy=(ry+.5+pd)*u,r=u*.34,P=(a,b)=>(cx+a*r).toFixed(1)+" "+(cy+b*r).toFixed(1);
     s+='<path class="rk" stroke-width="'+f(.035)+'" stroke-linejoin="round" d="M'+P(-1,.5)+"L"+P(-.75,-.35)+"L"+P(-.1,-.82)+"L"+P(.62,-.55)+"L"+P(1,.2)+"L"+P(.6,.74)+"L"+P(-.45,.8)+'Z"/>'+(mini?"":'<path class="rk2" stroke-width="'+f(.04)+'" d="M'+P(-.4,-.2)+"L"+P(.25,-.46)+'"/>')}
-  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);const cl=pd*.3;s+='<clipPath id="'+cid+'"><rect x="'+f(cl)+'" y="'+f(cl)+'" width="'+(W-2*cl*u)+'" height="'+(H-2*cl*u)+'"/></clipPath><rect class="rf" x="'+f(pd)+'" y="'+f(pd)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(.2)+'" stroke-width="'+f(mini?.05:.035)+'"/>'}
+  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);const cl=pd*.3;s+='<clipPath id="'+cid+'"><rect x="'+f(cl)+'" y="'+f(cl)+'" width="'+(W-2*cl*u)+'" height="'+(H-2*cl*u)+'"/></clipPath>'+(opt.anim?'<rect class="rf" x="'+f(pd)+'" y="'+f(pd)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(.2)+'" stroke-width="'+f(mini?.05:.035)+'"/>':"")}
   const bw=f(mini?.1:.085),ord=[...Array(m.E).keys()];
   // Kreuzungen: zuerst waagerechte Brücken, darüber die anderen mit schmalem Spalt
   if(p.mode==="kreuz")ord.sort((a,b)=>(m.dir[a][1]!==0)-(m.dir[b][1]!==0));
@@ -570,6 +570,7 @@ const WN_PIC={
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
+  "2026-12-20.1":[{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
   "2026-12-19.3":[{img:"ver",h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."}],
   "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version wird erst geladen, wenn du auf den blauen Hinweis tippst."}],
   "2026-12-19.1":[
