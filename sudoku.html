@@ -22,12 +22,20 @@
 <link rel="apple-touch-icon" id="icon" href="">
 <link rel="icon" id="fav" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap">
+<script>
+// Safari tab on iPhone/iPad (not the home screen app): may report a safe area of 0, so the top line gets a minimum (html.iostab)
+(function(){try{var n=navigator,i=/iP(hone|ad|od)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1);if(i&&!n.standalone)document.documentElement.classList.add("iostab")}catch(e){}})();
+</script>
 <style>
-:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--red:#c0645c;--cu:#7cc4a4;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--red:#c0645c;--cu:#7cc4a4;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--st:calc(var(--sat) + 20px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
 html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
-body{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:var(--bp);background:transparent}
+body{padding-top:calc(var(--sat) + 12px);padding-bottom:var(--bp);background:transparent}
+/* Safe top line (--st): status bar / Dynamic Island + 20px. Banner, lists, popups and toasts at the top edge start there, never higher; the page layout (body) stays at + 12px */
+html.iostab{--st:max(calc(var(--sat) + 20px),72px)}
+/* Backdrops: an extra strip below, so the dimming always reaches the real bottom edge in the iPhone app, even when iOS reports a too short window */
+#mo::after,#hs::after,#sp::after,#wn::after,#mdl::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:inherit;pointer-events:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 /* ---- Start screen ---- */
@@ -57,7 +65,7 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 #md{width:100%;height:54px;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;margin-bottom:12px;border-radius:12px;background:var(--gold-d);border:1px solid var(--gold);text-align:left}
 #md .t{flex:1;min-width:0;line-height:1.2}#md b{display:block;font-weight:600;font-size:15px;color:var(--gold)}#md small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #md .chv{flex:none;color:var(--gold);transition:transform .2s}#md.open .chv{transform:rotate(180deg)}
-#mdl{position:fixed;inset:0;z-index:12;background:rgba(10,10,11,.6);animation:mdf .18s ease-out}
+#mdl{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));z-index:12;background:rgba(10,10,11,.6);animation:mdf .18s ease-out}
 @keyframes mdf{from{opacity:0}}
 .mdb{position:absolute;background:#232427;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow-y:auto;animation:mdu .2s cubic-bezier(.2,.8,.3,1)}
 @keyframes mdu{from{opacity:0;transform:translateY(10px)}}
@@ -232,11 +240,11 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 #va.vo1 b,#va.vo2 b,#va.vo3 b{color:inherit}
 /* ---- Dialogs ---- */
 /* Update banner: appears when a newer version is online; a tap saves the round and reloads */
-#upd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,calc(-100% - env(safe-area-inset-top,0px) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
+#upd{--ut:var(--st);position:fixed;left:50%;top:var(--ut);transform:translate(-50%,calc(-100% - var(--ut) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
 #upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
 /* "Was ist neu": button stays at the bottom, only the list scrolls */
-#wn{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 16px calc(var(--bp) + 16px);z-index:16}
+#wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + var(--gapb,0px) + 16px);z-index:16}
 #wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px;text-align:left}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}
 #wn .wv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
 #wnok{flex:none;width:100%;height:48px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin:12px 0 0}
@@ -259,10 +267,10 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .wtg{width:270px}.wtg .tgl{height:36px;font-size:12.5px;white-space:nowrap;pointer-events:none}
 .wver{font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;color:var(--dim);text-decoration:underline dotted;text-underline-offset:3px;padding:4px 0 6px}
 .wapp{display:flex;flex-direction:column;align-items:center;gap:4px}.wapp small{font-size:10px;color:var(--tx)}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
+#toast{position:fixed;left:50%;top:calc(var(--st) + 44px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast.vt{border-color:var(--tc)}
-#mo,#hs,#sp{position:fixed;inset:0;background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:12}
+#mo,#hs,#sp{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + var(--gapb,0px) + 16px);z-index:12}
 #sp{z-index:15}
 .hbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:440px;max-height:100%;overflow-y:auto}
 .hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
@@ -685,11 +693,14 @@ $("start").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.s)cfg.sz=b.dataset.s;else if(b.dataset.l)cfg.lv=b.dataset.l;else return;
   saveCfg();cfgUI()};
 // Game type list: opens above the field (it sits low on the screen), a small preview board on the right of every type
+// Safe top line in px, measured from --st (for elements placed by script)
+let stP;function safeTop(){if(!stP){stP=document.createElement("div");stP.style.cssText="position:fixed;visibility:hidden;pointer-events:none;top:0;height:var(--st)";document.body.appendChild(stP)}return stP.offsetHeight||0}
 function mdOpen(){const f=$("md"),r=f.getBoundingClientRect(),l=$("mdl"),b=$("mdb");
   b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfg.md?" on":"")+'" role="option" aria-selected="'+(k===cfg.md)+'" data-m="'+k+'"><span class="t"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+mbSvg(demoP(k),null,{small:1})+"</button>").join("");
-  const top=Math.max(8,parseFloat(getComputedStyle(document.body).paddingTop)||8);
+  // Opens above the field when it fits; otherwise centered between the safe top line and the bottom edge (never above the safe top line)
+  const top=safeTop(),bot=Math.max(8,parseFloat(getComputedStyle(document.body).paddingBottom)||0),gb=parseFloat(document.documentElement.style.getPropertyValue("--gapb"))||0;
   b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
-  if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6)+"px";else{b.style.top=top+"px";b.style.maxHeight=(innerHeight-2*top)+"px"}
+  const room=innerHeight-top-bot;if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6+gb)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
   f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on)on.focus({preventScroll:true})}
 function mdClose(){$("mdl").hidden=true;$("md").classList.remove("open");$("md").setAttribute("aria-expanded","false")}
 $("mdl").onclick=e=>{const o=e.target.closest(".mo");if(o){cfg.md=o.dataset.m;if(!szOk(cfg.md,cfg.sz))cfg.sz=szOk(cfg.md,"mittel")?"mittel":mdSz(cfg.md)[0];saveCfg();cfgUI();showDemo()}mdClose()};
@@ -1137,7 +1148,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
-  "2026-12-20.2":[{h:"Einstellungen nur auf der Startseite",t:"Das Zahnrad oben im Spiel ist weg. Die Einstellungen findest du unten links auf der Startseite."}],
+  "2026-12-20.2":[{h:"Einstellungen nur auf der Startseite",t:"Das Zahnrad oben im Spiel ist weg. Die Einstellungen findest du unten links auf der Startseite."},{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.1":[{img:WN_PIC.pause,h:"Pause",t:"Tippe im Spiel auf die Uhr (kleines Pause-Zeichen an der Ecke): Die Zeit hält an und das Spielfeld wird verdeckt, bis du weiterspielst."},{img:WN_PIC.clock,h:"Uhr ein oder aus",t:"In den Einstellungen legst du fest, ob oben rechts die laufende Zeit oder nur ein Pause-Symbol zu sehen ist."}],
   "2026-12-19.4":[{img:WN_PIC.hist,h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle bisherigen Versionen zu sehen."}],
   "2026-12-19.3":[
