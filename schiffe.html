@@ -72,7 +72,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#tm.bump{animation:none}#pen.on{animation:penr 1.4s linear forwards}@keyframes penr{0%,80%{opacity:1}100%{opacity:0}}}
 #tm.ib{width:auto;min-width:80px;padding:0 10px;display:flex;align-items:center;justify-content:center}
 /* Pause (as in Wordle): everything below the top bar is blurred and locked; badge at the lower right corner of the clock */
-#app{position:relative}#app .bar{z-index:3}
+/* Game screen starts a little lower (safe area + 20px), clear of the translucent status bar; only the board gives up the space */
+#app{position:relative;padding-top:8px}#app .bar{z-index:3}
 #app.pz>:not(.bar):not(#pz){filter:blur(16px);opacity:.55;pointer-events:none;user-select:none;-webkit-user-select:none}
 #tm{position:relative}#tm span{font-variant-numeric:tabular-nums}
 #tm .mi{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3);color:var(--gold)}#tm .mi svg{width:7px;height:8px}
@@ -592,7 +593,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-20.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-20.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&window.UIK===1&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -1050,8 +1051,8 @@ function mdOpen(){const f=$("md"),r=f.getBoundingClientRect(),l=$("mdl"),b=$("md
   b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfg.md?" on":"")+'" role="option" aria-selected="'+(k===cfg.md)+'" data-m="'+k+'"><span class="t"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+exSVG(k)+"</button>").join("");
   const cs=getComputedStyle(document.body),top=safeTop(),bot=Math.max(8,parseFloat(cs.paddingBottom)||0);
   b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
-  // Below the field if it fits, else above; otherwise centered between the safe top line and the bottom edge (never above the safe top line)
-  const room=innerHeight-top-bot;if(innerHeight-r.bottom-6-bot>=b.offsetHeight)b.style.top=(r.bottom+6)+"px";else if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
+  // Above the field if it fits; otherwise centered between the safe top line and the bottom edge (never above the safe top line)
+  const room=innerHeight-top-bot;if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
   f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on)on.focus({preventScroll:true})}
 function mdClose(){$("mdl").hidden=true;$("md").classList.remove("open");$("md").setAttribute("aria-expanded","false")}
 $("mdl").onclick=e=>{const o=e.target.closest(".mo");if(o){cfg.md=o.dataset.m;saveCfg();cfgUI()}mdClose()};
@@ -1096,7 +1097,7 @@ const fx=i=>RF.has(i)||SON.has(i);
 const dt=i=>giv.has(i)?T[i]:g[i];
 const fmt=ms=>{const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
 let tt;function toast(m,c){const t=$("toast");t.textContent=m;t.classList.toggle("vt",!!c);t.style.setProperty("--tc",c||"");t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
-function newGame(){closeM();if(cfg.md!=="duel")toast("Rätsel wird erzeugt …");setTimeout(build,40)}
+function newGame(){closeM();if(cfg.md!=="duel"&&cfg.md!=="duel3")toast("Rätsel wird erzeugt …");setTimeout(build,40)}
 function build(){
   if(cfg.md==="duel"||cfg.md==="duel3"){duStart();return}
   DU=null;clearTimeout(duT);$("app").classList.remove("duel");$("dz").hidden=true;
@@ -1823,6 +1824,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-20.2":[{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.1":[
     {img:WN_PIC.pause,h:"Pause",t:"Tippe oben rechts auf die Uhr, dann hält die Zeit an und das Spielfeld wird verdeckt."},
     {img:WN_PIC.clk,h:"Einstellung „Uhr anzeigen“",t:"Ausgeschaltet siehst du statt der Zeit nur das Pause-Symbol. Die Zeit läuft trotzdem."},
