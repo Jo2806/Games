@@ -170,11 +170,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .bl.c1{stroke:#b6a3da}
 .is.q text{fill:#b9ad93}
 .won .is.q text{fill:#1b1c1e}
-.is.rv{transform-box:fill-box;transform-origin:center;animation:flip 1.4s ease-in-out var(--d) both}
-.is.rv .rn{animation:rvn 1.4s var(--d) both}.is.rv .rq{animation:rvq 1.4s var(--d) both}
-@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
-@keyframes rvn{0%,49.9%{opacity:0}50%,100%{opacity:1}}@keyframes rvq{0%,49.9%{opacity:1}50%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.is.rv,.is.rv .rn{animation:none}.is.rv .rq{display:none}}
+.is.rv{transform-box:fill-box;transform-origin:center}.is.rv .rn{opacity:0}
+@media (prefers-reduced-motion:reduce){.is.rv .rn{opacity:1}.is.rv .rq{display:none}}
 .wnq{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--dim)}
 .rf{fill:none;stroke:rgba(201,177,122,.42)}
 .gl.gr{stroke:#2a2b2f;stroke-dasharray:3 4}
@@ -965,10 +962,9 @@ function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u|
     s+=m.wr[e]?'<g clip-path="url(#'+cid+')">'+g+"</g>":g}
   s+='<g class="pvg"></g>';
   const fs=u*.54,r=f(mini?.36:.43);
-  // Gelöst: „?“-Inseln zeigen ihre Zahl; direkt nach dem Lösen drehen sie sich nacheinander langsam um (opt.rv)
-  const rvL=[...hid],rvS=Math.min(.3,2/Math.max(1,rvL.length));
+  // Gelöst: „?“-Inseln zeigen ihre Zahl; direkt nach dem Lösen (opt.rv) dreht spinQ() sie um, bis die Zahl erscheint
   I.forEach((q,i)=>{const sel=opt.sel===i,rv=opt.won&&opt.rv&&hid.has(i),c="is"+(col[i]?" c1":"")+(hid.has(i)?" q":"")+(rv?" rv":"")+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(sel?" sel":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
-    s+='<g class="'+c+'"'+(rv?' style="--d:'+(.4+rvL.indexOf(i)*rvS).toFixed(2)+'s"':"")+'><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'"'+(rv?' class="rn"':"")+'>'+(hid.has(i)&&!opt.won?"?":q[2])+"</text>"+(rv?'<text class="rq" x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">?</text>':""))+"</g>"});
+    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'"'+(rv?' class="rn"':"")+'>'+(hid.has(i)&&!opt.won?"?":q[2])+"</text>"+(rv?'<text class="rq" x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">?</text>':""))+"</g>"});
   return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'"'+(opt.won?' class="won"':mini?' class="mini"':"")+">"+s+"</svg>"}
 // Klassisches Rätsel aus dem Generator in das gemeinsame Format bringen
 function fromCore(b){const p={w:b.w,h:b.h,islands:b.islands.map(q=>q.slice()),mode:"classic"};p.sv=svOf(buildV(p),b.solution);return p}
@@ -1069,7 +1065,16 @@ function penFx(){const p=$("pen"),t=$("tm");[p,t].forEach(e=>e.classList.remove(
 // Check: marks bridges that are not part of the solution (too many bridges between two islands)
 $("ck").onclick=()=>{if(won)return;errs=new Set();for(let e=0;e<M.E;e++)if(st[e]>SOL[e])errs.add(e);render();
   toast(errs.size?errs.size+(errs.size===1?" falsche Brücke markiert":" falsche Brücken markiert"):"Bisher alles korrekt")};
-function fin(){if(won||!solved())return;won=true;tEnd=Date.now();drag=null;render();ls.del("hb-game");
+// „?“-Inseln drehen sich nach dem Lösen mehrfach um die eigene Achse, erst schnell, dann immer langsamer, und bleiben auf ihrer Zahl stehen
+function spinQ(){const gs=[...document.querySelectorAll("#brd .is.rv")];if(!gs.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const D=3000,HT=9,st0=performance.now(),dl=Math.min(250,1000/gs.length);
+  (function f(now){let live=false;gs.forEach((g,k)=>{const t=Math.min(1,Math.max(0,(now-st0-300-k*dl)/D));if(t<1)live=true;
+    const a=HT*Math.PI*(1-Math.pow(1-t,3)),back=Math.floor(a/Math.PI+.5)%2===1;
+    g.style.transform=t<1?"scaleX("+Math.max(.02,Math.abs(Math.cos(a))).toFixed(3)+")":"";
+    g.querySelector(".rn").style.opacity=back?1:0;g.querySelector(".rq").style.opacity=back?0:1});
+    if(live&&g0())requestAnimationFrame(f)})(st0);
+  function g0(){return gs[0].isConnected}}
+function fin(){if(won||!solved())return;won=true;tEnd=Date.now();drag=null;render();spinQ();ls.del("hb-game");
   const ms=tEnd-t0,k="hb-n-"+gLv,b="hb-b-"+gLv;ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
   const hkey=hk(gMd,gSz),rank=hsAdd({l:gLv,w:P.w,h:P.h,t:ms,d:Date.now(),k:hints},hkey);hsCur=gSz;hsMd=gMd;
   const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Inseln verbunden ('+(gMd!=="classic"?MD[gMd].n+', ':'')+SZ[gSz].n+' '+P.w+'×'+P.h+', Stufe '+LV[gLv]+') in <b>'+fm1(ms)+'</b>'+(hints?' mit '+hints+(hints===1?' Tipp':' Tipps'):'')+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName(gMd,gSz)+'</div>'+hsTable(hkey,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>';
@@ -1196,7 +1201,7 @@ const WN_PIC={
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
-  "2026-12-20.1":[{img:"frage",h:"Fragezeichen bleiben neutral",t:"Inseln mit „?“ werden erst gold, wenn das ganze Rätsel richtig gelöst ist. Dann drehen sie sich um und zeigen ihre Zahl."},{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
+  "2026-12-20.1":[{img:"frage",h:"Fragezeichen bleiben neutral",t:"Inseln mit „?“ werden erst gold, wenn das ganze Rätsel richtig gelöst ist. Dann drehen sie sich, bis ihre Zahl erscheint."},{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
   "2026-12-19.3":[{img:"ver",h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."}],
   "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version wird erst geladen, wenn du auf den blauen Hinweis tippst."}],
   "2026-12-19.1":[
