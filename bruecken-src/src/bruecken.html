@@ -18,9 +18,9 @@
 <link rel="icon" id="fav" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
 <style>
-:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--br:#cdbf9c;--red:#c0645c;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)));--sat:env(safe-area-inset-top,0px);--st:calc(var(--sat) + 12px)}
-/* Sichere Oberkante (--st): Statusleiste/Dynamic Island + 12px, dieselbe Linie wie der Seitenanfang. Banner, Listen und Fenster oben beginnen dort */
-html.iostab{--st:max(calc(var(--sat) + 12px),64px)}
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--br:#cdbf9c;--red:#c0645c;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)));--sat:env(safe-area-inset-top,0px);--st:calc(var(--sat) + 20px)}
+/* Sichere Oberkante (--st): Statusleiste/Dynamic Island + 20px. Alles, was oben eingeblendet wird (Banner, Listen, Fenster), beginnt dort; das Seitenlayout (body) bleibt bei + 12px */
+html.iostab{--st:max(calc(var(--sat) + 20px),72px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
 html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -66,6 +66,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.2s}
 .tgl.on .sw{background:var(--gold-d);border-color:var(--gold)}
 .tgl.on .sw::after{left:25px;background:var(--gold)}
+.tgl.tx{height:auto;min-height:40px;padding:6px 0;align-items:center}.tgl.tx span.t{display:block;line-height:1.3}.tgl.tx span.t small{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.35}
+.hbox p.thn{font-size:12.5px;margin:4px 0 6px}
 .wtg{width:250px}.wtg .tgl{height:36px;font-size:12.5px;white-space:nowrap;pointer-events:none;margin:0}
 #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:0 16px 10px}
 .bar{display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;position:relative}
@@ -75,6 +77,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #tm{font:500 15px "Geist Mono",monospace;color:var(--gold)}
 #tm.ib{width:auto;min-width:80px;padding:0 10px}
 #tm.bump{animation:bump .7s ease-out}
+/* Pause: Spielfeld, Fortschritt und Tasten weichgezeichnet und gesperrt, die obere Leiste bleibt bedienbar */
+#app{position:relative}#app .bar{z-index:3}
+#app.pz #brd,#app.pz #info,#app.pz #pal{filter:blur(16px);opacity:.55;pointer-events:none;user-select:none;-webkit-user-select:none}
+#tm{position:relative}#tm .mi{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}#tm .mi svg{width:7px;height:8px}#tm span{font-variant-numeric:tabular-nums}
+#app.pz #tm{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#pz{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#pz[hidden]{display:none}
+#pzb{display:flex;align-items:center;gap:10px;height:56px;padding:0 28px;border-radius:16px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:18px;border:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#pz small{color:var(--dim);font:500 13px "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
 @keyframes bump{0%{transform:scale(1)}18%{transform:scale(1.14);color:#e08a6a}100%{transform:scale(1)}}
 #pen{position:absolute;right:6px;top:44px;z-index:5;pointer-events:none;opacity:0;font:600 13px "Geist Mono",monospace;color:#e8a283;background:#2a2220;border:1px solid #7a4d3c;border-radius:999px;padding:3px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #pen.on{animation:pen 1.7s cubic-bezier(.2,.8,.3,1) forwards}
@@ -115,7 +126,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:calc(var(--bp) + 72px);transform:translate(-50%,10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* Hintergründe reichen in der iPhone-App bis zum echten unteren Rand (--gapb), das Fenster bleibt zwischen den sicheren Linien */
-#mo,#hs,#wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 16px) 16px calc(var(--bp) + var(--gapb,0px) + 16px);z-index:12}
+#mo,#hs,#wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + var(--gapb,0px) + 16px);z-index:12}
+/* Streifen unter jedem Hintergrund: füllt in der iPhone-App den Rand unten, auch wenn --gapb ihn nicht erfasst */
+#mo::after,#hs::after,#wn::after,#mdl::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:inherit;pointer-events:none}
 .hbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:440px;max-height:100%;overflow-y:auto}
 .hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .hh h2{margin:0;font-size:24px}
@@ -253,7 +266,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
   </div>
 </section>
 <div id="app" hidden>
-  <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Uhr ein- oder ausblenden">00:00</button></div>
+  <div class="bar"><div><button class="ib" id="bk" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Spiel pausieren">00:00</button></div>
   <!-- Title and info are centered in the free space above the board (depends on the board size) -->
   <div id="bd"><div id="hd"><div id="ttl">Brücken</div><div id="info"></div></div><div id="brd"></div></div>
   <div id="pal">
@@ -261,6 +274,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
     <button class="pb" id="hi"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></b>Tipp</button>
     <button class="pb" id="ck"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></b>Prüfen</button>
   </div>
+  <div id="pz" hidden><button id="pzb"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Weiterspielen</button><small>Pause</small></div>
 </div>
 <button id="upd" aria-live="polite"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></button>
 <div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div class="wv" id="wnv"></div><div id="wnb"></div><button id="wnok">Los geht’s</button></div></div>
@@ -321,9 +335,10 @@ function mini(m){const p=exP(m),M=buildV(p);return boardSVG(p,M,p.sv,{u:12,mini:
 function mdOpen(){const f=$("md"),r=f.getBoundingClientRect(),l=$("mdl"),b=$("mdb");
   b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfg.md?" on":"")+'" role="option" aria-selected="'+(k===cfg.md)+'" data-m="'+k+'"><span class="t"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+mini(k)+"</button>").join("");
   // Abstand oben und unten wie der Seiteninhalt (enthält Notch/Statusleiste und Home-Balken), damit nichts verdeckt wird
-  const cs=getComputedStyle(document.body),top=safeTop(),bot=Math.max(8,parseFloat(cs.paddingBottom)||0);
+  // Passt die Liste über das Feld, öffnet sie direkt darüber; sonst mittig zwischen der sicheren Oberkante und dem unteren Rand
+  const cs=getComputedStyle(document.body),top=safeTop(),bot=Math.max(8,parseFloat(cs.paddingBottom)||0),gb=parseFloat(document.documentElement.style.getPropertyValue("--gapb"))||0;
   b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
-  if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6)+"px";else{b.style.top=top+"px";b.style.maxHeight=(innerHeight-top-bot)+"px"}
+  const room=innerHeight-top-bot;if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6+gb)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
   f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on)on.focus({preventScroll:true})}
 // Sichere Oberkante in px (--st), für per Skript platzierte Popups
 let stP;function safeTop(){if(!stP){stP=document.createElement("div");stP.style.cssText="position:fixed;visibility:hidden;pointer-events:none;top:0;height:var(--st)";document.body.appendChild(stP)}return stP.offsetHeight||12}
@@ -385,7 +400,7 @@ addEventListener("resize",fitDemo);
 showDemo();
 
 // ---- Game ----
-let P,M,SOL,st,hist=[],errs=new Set(),blk=new Set(),hin=new Set(),gSz="mittel",gLv="mittel",gMd="classic",t0=0,tEnd=0,won=false,finT=0,gid=0,hints=0,NB,POS;
+let P,M,SOL,st,hist=[],errs=new Set(),blk=new Set(),hin=new Set(),gSz="mittel",gLv="mittel",gMd="classic",t0=0,tEnd=0,pzAt=0,won=false,finT=0,gid=0,hints=0,NB,POS;
 const fmt=ms=>{const t=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
 function newGame(){closeM();toast(cfg.lv==="schwer"?"Schweres Rätsel wird gesucht …":"Rätsel wird erzeugt …");setTimeout(()=>{
@@ -397,13 +412,13 @@ function newGame(){closeM();toast(cfg.lv==="schwer"?"Schweres Rätsel wird gesuc
   for(let k=0;k<6&&!p;k++){try{p=make()}catch(e){}}
   if(!p){toast("Kein Rätsel gefunden, bitte nochmal versuchen");return}
   setup(p,cfg.sz,cfg.lv,null,0,0);toast("Rätsel bereit")},40)}
-function setup(p,sz,lv,state,el,hn){
+function setup(p,sz,lv,state,el,hn,pz){
   if(!p.sv&&p.solution)p=fromCore(p);
   P=p;gSz=sz;gLv=lv;gMd=MD[p.mode]?p.mode:"classic";M=buildV(p);SOL=Int8Array.from(p.sv);
   st=new Int8Array(M.E);if(state&&state.length===M.E)state.forEach((v,e)=>st[e]=v);
   // Neighbors per island and direction (edge index), and island lookup by cell
   POS=new Map();p.islands.forEach((q,i)=>POS.set(q[1]*p.w+q[0],i));
-  hist=[];errs=new Set();blk=new Set();hin=new Set();won=false;hl=-1;fitK="";tEnd=0;t0=Date.now()-(el||0);hints=hn||0;gid++;clearTimeout(finT);
+  hist=[];errs=new Set();blk=new Set();hin=new Set();won=false;hl=-1;fitK="";tEnd=0;t0=Date.now()-(el||0);pzAt=pz?Date.now():0;$("app").classList.toggle("pz",!!pzAt);$("pz").hidden=!pzAt;hints=hn||0;gid++;clearTimeout(finT);
   $("start").hidden=true;$("app").hidden=false;if(ANDROID&&!(history.state&&history.state.bg))try{history.pushState({bg:1},"")}catch(e){}render();tickT();save()}
 const deg=i=>M.inc[i].reduce((a,e)=>a+st[e],0);
 function connected(){const n=M.n,p=Array.from({length:n},(_,i)=>i),f=x=>{while(p[x]!==x)x=p[x]=p[p[x]];return x};let c=n;
@@ -443,7 +458,7 @@ function preview(){const g=$("brd").querySelector(".pvg");if(!g)return;
 // Wischrichtung: die Brücke der Insel, deren Richtung am besten zur Fingerbewegung passt
 function edgeDir(i,dx,dy){const L=Math.hypot(dx,dy);let best=-1,bd=gMd==="diag"?.9:.7;
   for(const e of M.inc[i]){const [ux,uy]=M.dir[e],s=M.ea[e]===i?1:-1,k=(ux*dx+uy*dy)*s/(L*Math.hypot(ux,uy));if(k>bd){bd=k;best=e}}return best}
-$("bd").addEventListener("pointerdown",e=>{if(won||!P||!$("brd").querySelector("svg"))return;const [x,y]=pt(e),i=islandAt(x,y);tapE=-1;
+$("bd").addEventListener("pointerdown",e=>{if(won||pzAt||!P||!$("brd").querySelector("svg"))return;const [x,y]=pt(e),i=islandAt(x,y);tapE=-1;
   clearTimeout(lpT);
   if(i>=0){drag={i,e:-1,far:false};render();try{$("bd").setPointerCapture(e.pointerId)}catch(_){}
     lpT=setTimeout(()=>{if(!drag||drag.i!==i||drag.far)return;drag=null;hl=i;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}render()},450);return}
@@ -487,7 +502,7 @@ function fin(){if(won||!solved())return;won=true;tEnd=Date.now();drag=null;rende
   fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;showM(html);
     if(rank){const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst");p.scrollTop=Math.max(0,h.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-p.clientHeight/2+17)}}},350)})}
 // ---- Saving the running game ----
-function save(){if(!P||won)return;ls.set("hb-game",JSON.stringify({p:{w:P.w,h:P.h,islands:P.islands,mode:P.mode,rocks:P.rocks,col:P.col,hid:P.hid,sv:P.sv},sz:gSz,lv:gLv,st:Array.from(st),el:Date.now()-t0,k:hints}))}
+function save(){if(!P||won)return;ls.set("hb-game",JSON.stringify({p:{w:P.w,h:P.h,islands:P.islands,mode:P.mode,rocks:P.rocks,col:P.col,hid:P.hid,sv:P.sv},sz:gSz,lv:gLv,st:Array.from(st),el:(pzAt||Date.now())-t0,k:hints,pz:pzAt?1:0}))}
 function loadGame(){try{const g=JSON.parse(ls.get("hb-game"));if(g&&g.p&&SZ[g.sz]&&LV[g.lv]&&Array.isArray(g.st))return g}catch(e){}return null}
 function resume(){const g=loadGame();if(!g)return newGame();closeM();setup(g.p,g.sz,g.lv,g.st,g.el,g.k)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&!$("app").hidden)save()});
@@ -495,9 +510,9 @@ addEventListener("pagehide",()=>{if(!$("app").hidden)save()});
 // ---- Dialogs ----
 function showM(h){$("mb").classList.remove("hlp");$("mb").innerHTML=h;$("mo").hidden=false}
 function closeM(){$("mo").hidden=true}
-// Einstellungen (Zahnrad unten links auf der Startseite): Uhr ein/aus und Statistik je Schwierigkeit
+// Einstellungen (Zahnrad unten links auf der Startseite): Uhr anzeigen und Statistik je Schwierigkeit
 function settings(){const stt=l=>{const n=ls.get("hb-n-"+l)||0,b=+ls.get("hb-b-"+l);return dia(l,11)+" "+LV[l]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
-  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Anzeige</div><button class="tgl'+(clkHide?"":" on")+'" id="xclk" role="switch" aria-checked="'+(clkHide?"false":"true")+'"><span class="sw"></span>Uhr im Spiel anzeigen</button><div class="lbl" style="margin-top:12px">Statistik</div><p class="stt">'+LVK.map(stt).join("<br>")+'</p><button class="main" id="xok">Fertig</button>')}
+  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Spiel</div><button class="tgl tx'+(clkHide?"":" on")+'" id="clkSw" role="switch" aria-checked="'+!clkHide+'"><span class="sw"></span><span class="t">Uhr anzeigen<small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p><div class="lbl" style="margin-top:12px">Statistik</div><p class="stt">'+LVK.map(stt).join("<br>")+'</p><button class="main" id="xok">Fertig</button>')}
 $("xs0").onclick=settings;$("bk").onclick=showStart;
 function helpEx(){try{const p=fromCore(HashiCore.generate(5,4,"leicht",4711)),m=buildV(p);return'<div class="ex">'+boardSVG(p,m,p.sv,{u:40,ok:new Set(p.islands.map((_,i)=>i))})+"</div>"}catch(e){return""}}
 // Anleitung: kleine Symbole links neben jeder Zeile
@@ -526,7 +541,7 @@ function help(){const m=MD[gMd]&&gMd!=="classic"?gMd:"";
 $("hp").onclick=help;
 $("mo").onclick=e=>{const t=e.target.closest("button")||e.target;
   if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok"||t.id==="xok")closeM();
-  else if(t.id==="xclk"){clkHide=!clkHide;ls.set("hb-clk",clkHide?"1":"0");$("tm").dataset.ic="";tickT();settings()}
+  else if(t.id==="clkSw"){clkHide=!clkHide;ls.set("hb-clk",clkHide?"1":"0");$("tm").dataset.ic="";$("tm").dataset.mi="";settings();if(P)tickT()}
   else if(t.id==="nw")newGame();
   else if(t.id==="cf")showStart()};
 // ---- Highscores (stored locally): one list of 20 places per game size, ranked by time ----
@@ -572,9 +587,21 @@ function fireworks(done){
 }
 // Clock: tap toggles between the running time and a clock symbol (the timer keeps running)
 let clkHide=ls.get("hb-clk")==="1";
-const CLK_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
-function tickT(){const c=$("tm");if(clkHide){if(c.dataset.ic!=="1"){c.innerHTML=CLK_SVG;c.dataset.ic="1"}return}c.dataset.ic="";c.textContent=fmt((tEnd||Date.now())-t0)}
-$("tm").onclick=()=>{clkHide=!clkHide;ls.set("hb-clk",clkHide?"1":"0");$("tm").dataset.ic="";tickT()};
+// Uhr: zeigt die laufende Zeit oder, in den Einstellungen abgeschaltet (hb-clk = "1"), nur ein Pause-Symbol; die Zeit läuft trotzdem.
+// Antippen pausiert das Spiel: Zeit steht, Spielfeld und Tasten weichgezeichnet, obere Leiste bleibt bedienbar.
+const CLK_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg>';
+const PLAY_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const MI_PZ='<svg viewBox="0 0 10 12" width="8" height="10" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg>';
+const MI_PLAY='<svg viewBox="0 0 10 12" width="8" height="10" fill="currentColor" aria-hidden="true"><path d="M1.5 1.3v9.4a.6.6 0 0 0 .9.5l7-4.7a.6.6 0 0 0 0-1L2.4.8a.6.6 0 0 0-.9.5z"/></svg>';
+function tickT(){const c=$("tm");
+  if(clkHide){const ic=pzAt?"2":"1";if(c.dataset.ic!==ic){c.innerHTML=pzAt?PLAY_SVG:CLK_SVG;c.dataset.ic=ic;c.dataset.mi="-"}return}c.dataset.ic="";
+  // Sichtbare Uhr: kleiner runder Aufkleber unten rechts zeigt, dass Antippen pausiert (in der Pause ein Abspiel-Dreieck); nach dem Lösen weg
+  const ic=won?"":pzAt?"p":"z";if(c.dataset.mi!==ic||!c.querySelector("span")){c.innerHTML=(ic?'<i class="mi">'+(ic==="p"?MI_PLAY:MI_PZ)+"</i>":"")+"<span></span>";c.dataset.mi=ic}
+  c.querySelector("span").textContent=fmt((tEnd||pzAt||Date.now())-t0)}
+function pzSet(on){if(on){if(pzAt||won||!P||$("app").hidden)return;pzAt=Date.now();drag=null;render()}else if(pzAt){t0+=Date.now()-pzAt;pzAt=0}else return;
+  $("app").classList.toggle("pz",!!pzAt);$("pz").hidden=!pzAt;$("tm").setAttribute("aria-label",pzAt?"Weiterspielen":"Spiel pausieren");tickT();save()}
+$("tm").onclick=()=>pzSet(!pzAt);
+$("pzb").onclick=()=>pzSet(false);
 setInterval(()=>{if(t0&&!$("app").hidden)tickT()},500);
 addEventListener("resize",()=>{if(!$("app").hidden)fit()});
 $("bd").addEventListener("contextmenu",e=>e.preventDefault());
@@ -604,11 +631,12 @@ const WN_PIC={
   count:()=>wP('<div class="winfo">'+dia("mittel",11)+'<span>Mittel · 9×9 · <b>7</b>/18 fertige Zahlen</span></div>'),
   ver:()=>wP('<div class="wnvp"><span class="wnvt">Bestenliste</span><u>v2026-12-19.3</u></div>'),
   first:()=>wP(wBd("classic")),
-  gear:()=>wP('<div class="wcol"><div class="wnvp" style="flex-direction:row;justify-content:space-between;align-items:center"><span style="color:var(--tx);border:1px dashed var(--gold);border-radius:8px;padding:3px;display:flex">'+$("xs0").innerHTML.replace('width="30" height="30"','width="24" height="24"')+'</span><u style="border:0">v'+APP_VER+'</u></div><div class="wtg"><div class="tgl on"><span class="sw"></span>Uhr im Spiel anzeigen</div></div></div>')
+  pause:()=>wP('<div class="wcol"><span class="ib" style="width:auto;min-width:80px;padding:0 10px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;font:500 15px Geist Mono,monospace;color:var(--gold)"><i class="mi" style="position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center">'+MI_PZ+'</i>03:27</span><span style="display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:12px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:14px">'+PLAY_SVG.replace('width="20" height="20"','width="16" height="16"')+'Weiterspielen</span></div>'),
+  gear:()=>wP('<div class="wcol"><div class="wnvp" style="flex-direction:row;justify-content:space-between;align-items:center"><span style="color:var(--tx);border:1px dashed var(--gold);border-radius:8px;padding:3px;display:flex">'+$("xs0").innerHTML.replace('width="30" height="30"','width="24" height="24"')+'</span><u style="border:0">v'+APP_VER+'</u></div><div class="wtg"><div class="tgl on"><span class="sw"></span>Uhr anzeigen</div></div></div>')
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
-  "2026-12-20.2":[{img:"gear",h:"Einstellungen unten links",t:"Das Zahnrad sitzt jetzt unten links auf der Startseite. Dort schaltest du die Uhr ein oder aus und siehst deine Statistik."},{h:"Kleine Anpassungen am Layout"}],
+  "2026-12-20.2":[{img:"pause",h:"Pause",t:"Tippe im Spiel oben rechts auf die Uhr, um eine Pause zu machen. Die Zeit steht, das Spielfeld wird verdeckt."},{img:"gear",h:"Einstellungen unten links",t:"Das Zahnrad sitzt jetzt unten links auf der Startseite. Dort blendest du die Uhr aus (die Zeit läuft weiter) und siehst deine Statistik."},{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.1":[{img:"frage",h:"Fragezeichen bleiben neutral",t:"Inseln mit „?“ werden erst gold, wenn das ganze Rätsel richtig gelöst ist. Dann drehen sie sich, bis ihre Zahl erscheint."},{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
   "2026-12-19.3":[{img:"ver",h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."}],
   "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version wird erst geladen, wenn du auf den blauen Hinweis tippst."}],
