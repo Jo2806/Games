@@ -169,6 +169,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .is.c1.ok circle{fill:#2d2541;stroke:#b39ddb}.is.c1.ok text{fill:#cbb6f2}
 .bl.c1{stroke:#b6a3da}
 .is.q text{fill:#b9ad93}
+.won .is.q text{fill:#1b1c1e}
+.is.rv{transform-box:fill-box;transform-origin:center}.is.rv .rn{opacity:0}
+@media (prefers-reduced-motion:reduce){.is.rv .rn{opacity:1}.is.rv .rq{display:none}}
+.wnq{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--dim)}
 .rf{fill:none;stroke:rgba(201,177,122,.42)}
 .gl.gr{stroke:#2a2b2f;stroke-dasharray:3 4}
 .won .bl.c1{stroke:var(--gold)}
@@ -635,7 +639,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 
 </script>
 <script>
-const APP_VER="2026-12-19.3";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-20.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -942,7 +946,7 @@ function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u|
   // Felsen: flacher Stein mit Lichtkante
   for(const [rx,ry] of p.rocks||[]){const cx=(rx+.5+pd)*u,cy=(ry+.5+pd)*u,r=u*.34,P=(a,b)=>(cx+a*r).toFixed(1)+" "+(cy+b*r).toFixed(1);
     s+='<path class="rk" stroke-width="'+f(.035)+'" stroke-linejoin="round" d="M'+P(-1,.5)+"L"+P(-.75,-.35)+"L"+P(-.1,-.82)+"L"+P(.62,-.55)+"L"+P(1,.2)+"L"+P(.6,.74)+"L"+P(-.45,.8)+'Z"/>'+(mini?"":'<path class="rk2" stroke-width="'+f(.04)+'" d="M'+P(-.4,-.2)+"L"+P(.25,-.46)+'"/>')}
-  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);const cl=pd*.3;s+='<clipPath id="'+cid+'"><rect x="'+f(cl)+'" y="'+f(cl)+'" width="'+(W-2*cl*u)+'" height="'+(H-2*cl*u)+'"/></clipPath><rect class="rf" x="'+f(pd)+'" y="'+f(pd)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(.2)+'" stroke-width="'+f(mini?.05:.035)+'"/>'}
+  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);const cl=pd*.3;s+='<clipPath id="'+cid+'"><rect x="'+f(cl)+'" y="'+f(cl)+'" width="'+(W-2*cl*u)+'" height="'+(H-2*cl*u)+'"/></clipPath>'+(opt.anim?'<rect class="rf" x="'+f(pd)+'" y="'+f(pd)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(.2)+'" stroke-width="'+f(mini?.05:.035)+'"/>':"")}
   const bw=f(mini?.1:.085),ord=[...Array(m.E).keys()];
   // Kreuzungen: zuerst waagerechte Brücken, darüber die anderen mit schmalem Spalt
   if(p.mode==="kreuz")ord.sort((a,b)=>(m.dir[a][1]!==0)-(m.dir[b][1]!==0));
@@ -958,8 +962,9 @@ function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u|
     s+=m.wr[e]?'<g clip-path="url(#'+cid+')">'+g+"</g>":g}
   s+='<g class="pvg"></g>';
   const fs=u*.54,r=f(mini?.36:.43);
-  I.forEach((q,i)=>{const sel=opt.sel===i,c="is"+(col[i]?" c1":"")+(hid.has(i)?" q":"")+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(sel?" sel":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
-    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">'+(hid.has(i)?"?":q[2])+"</text>")+"</g>"});
+  // Gelöst: „?“-Inseln zeigen ihre Zahl; direkt nach dem Lösen (opt.rv) dreht spinQ() sie um, bis die Zahl erscheint
+  I.forEach((q,i)=>{const sel=opt.sel===i,rv=opt.won&&opt.rv&&hid.has(i),c="is"+(col[i]?" c1":"")+(hid.has(i)?" q":"")+(rv?" rv":"")+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(sel?" sel":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
+    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(sel?.085:mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'"'+(rv?' class="rn"':"")+'>'+(hid.has(i)&&!opt.won?"?":q[2])+"</text>"+(rv?'<text class="rq" x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">?</text>':""))+"</g>"});
   return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'"'+(opt.won?' class="won"':mini?' class="mini"':"")+">"+s+"</svg>"}
 // Klassisches Rätsel aus dem Generator in das gemeinsame Format bringen
 function fromCore(b){const p={w:b.w,h:b.h,islands:b.islands.map(q=>q.slice()),mode:"classic"};p.sv=svOf(buildV(p),b.solution);return p}
@@ -1001,11 +1006,11 @@ function connected(){const n=M.n,p=Array.from({length:n},(_,i)=>i),f=x=>{while(p
 function solved(){return solvedV(P,M,st,deg)}
 let CS=30;
 function render(){
-  const ok=new Set(),ov=new Set(),hd=new Set(P.hid||[]);for(let i=0;i<M.n;i++){const d=deg(i),n=P.islands[i][2];if(hd.has(i)){if(d>0)ok.add(i)}else if(d===n)ok.add(i);else if(d>n)ov.add(i)}
+  const ok=new Set(),ov=new Set(),hd=new Set(P.hid||[]);for(let i=0;i<M.n;i++){const d=deg(i),n=P.islands[i][2];if(hd.has(i)){if(won)ok.add(i)}else if(d===n)ok.add(i);else if(d>n)ov.add(i)}
   // Long press highlight: the group of islands already connected to the pressed island
   let cm=null,cmE=null;if(hl>=0&&!won){cm=new Set([hl]);cmE=new Set();const q=[hl];
     while(q.length){const i=q.pop();for(const e of M.inc[i])if(st[e]>0){cmE.add(e);const j=M.ea[e]===i?M.eb[e]:M.ea[e];if(!cm.has(j)){cm.add(j);q.push(j)}}}}
-  const bd=$("brd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,sel:drag?drag.i:-1,won,cm,cmE});
+  const bd=$("brd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,sel:drag?drag.i:-1,won,rv:won&&Date.now()-tEnd<250,cm,cmE});
   const sv=bd.querySelector("svg");const pd=padOf(P);sv.setAttribute("width",Math.round(CS*(P.w+2*pd)));sv.setAttribute("height",Math.round(CS*(P.h+2*pd)));
   // The board stays centered as before; the title block is centered in the free space above it
   $("hd").style.height=Math.max(0,sv.getBoundingClientRect().top-$("bd").getBoundingClientRect().top)+"px";
@@ -1060,7 +1065,16 @@ function penFx(){const p=$("pen"),t=$("tm");[p,t].forEach(e=>e.classList.remove(
 // Check: marks bridges that are not part of the solution (too many bridges between two islands)
 $("ck").onclick=()=>{if(won)return;errs=new Set();for(let e=0;e<M.E;e++)if(st[e]>SOL[e])errs.add(e);render();
   toast(errs.size?errs.size+(errs.size===1?" falsche Brücke markiert":" falsche Brücken markiert"):"Bisher alles korrekt")};
-function fin(){if(won||!solved())return;won=true;tEnd=Date.now();drag=null;render();ls.del("hb-game");
+// „?“-Inseln drehen sich nach dem Lösen mehrfach um die eigene Achse, erst schnell, dann immer langsamer, und bleiben auf ihrer Zahl stehen
+function spinQ(){const gs=[...document.querySelectorAll("#brd .is.rv")];if(!gs.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const D=3000,HT=9,st0=performance.now(),dl=Math.min(250,1000/gs.length);
+  (function f(now){let live=false;gs.forEach((g,k)=>{const t=Math.min(1,Math.max(0,(now-st0-300-k*dl)/D));if(t<1)live=true;
+    const a=HT*Math.PI*(1-Math.pow(1-t,3)),back=Math.floor(a/Math.PI+.5)%2===1;
+    g.style.transform=t<1?"scaleX("+Math.max(.02,Math.abs(Math.cos(a))).toFixed(3)+")":"";
+    g.querySelector(".rn").style.opacity=back?1:0;g.querySelector(".rq").style.opacity=back?0:1});
+    if(live&&g0())requestAnimationFrame(f)})(st0);
+  function g0(){return gs[0].isConnected}}
+function fin(){if(won||!solved())return;won=true;tEnd=Date.now();drag=null;render();spinQ();ls.del("hb-game");
   const ms=tEnd-t0,k="hb-n-"+gLv,b="hb-b-"+gLv;ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
   const hkey=hk(gMd,gSz),rank=hsAdd({l:gLv,w:P.w,h:P.h,t:ms,d:Date.now(),k:hints},hkey);hsCur=gSz;hsMd=gMd;
   const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Inseln verbunden ('+(gMd!=="classic"?MD[gMd].n+', ':'')+SZ[gSz].n+' '+P.w+'×'+P.h+', Stufe '+LV[gLv]+') in <b>'+fm1(ms)+'</b>'+(hints?' mit '+hints+(hints===1?' Tipp':' Tipps'):'')+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName(gMd,gSz)+'</div>'+hsTable(hkey,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>';
@@ -1179,6 +1193,7 @@ const WN_PIC={
   help:()=>wP('<div class="wnw"><b>Anleitung</b><div class="wg"><i></i><i class="s"></i></div><div class="wr">'+hIs(3)+'<i></i></div><div class="wr">'+hIs(2,"ok")+'<i class="s"></i></div></div>'),
   install:()=>wP('<div class="wapp"><img src="'+$("icon").href+'" alt=""><small>Brücken</small></div>'),
   ring:()=>wP(wBd("ring")),
+  frage:()=>wP('<div class="wnq">'+hIs("?")+'<span>→</span>'+hIs("?","ok")+'</div>'),
   modes:()=>wP('<div class="wmenu">'+["felsen","drei","ring"].map((m,i)=>'<div'+(i===1?' class="on"':"")+'>'+wMn(m)+'<span><b>'+MD[m].n+'</b><small>'+MD[m].d+'</small></span></div>').join("")+'</div>'),
   count:()=>wP('<div class="winfo">'+dia("mittel",11)+'<span>Mittel · 9×9 · <b>7</b>/18 fertige Zahlen</span></div>'),
   ver:()=>wP('<div class="wnvp"><span class="wnvt">Bestenliste</span><u>v2026-12-19.3</u></div>'),
@@ -1186,6 +1201,7 @@ const WN_PIC={
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
+  "2026-12-20.1":[{img:"frage",h:"Fragezeichen bleiben neutral",t:"Inseln mit „?“ werden erst gold, wenn das ganze Rätsel richtig gelöst ist. Dann drehen sie sich, bis ihre Zahl erscheint."},{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
   "2026-12-19.3":[{img:"ver",h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."}],
   "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version wird erst geladen, wenn du auf den blauen Hinweis tippst."}],
   "2026-12-19.1":[
