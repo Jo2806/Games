@@ -169,6 +169,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .is.c1.ok circle{fill:#2d2541;stroke:#b39ddb}.is.c1.ok text{fill:#cbb6f2}
 .bl.c1{stroke:#b6a3da}
 .is.q text{fill:#b9ad93}
+.wnq{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--dim)}
 .rf{fill:none;stroke:rgba(201,177,122,.42)}
 .gl.gr{stroke:#2a2b2f;stroke-dasharray:3 4}
 .won .bl.c1{stroke:var(--gold)}
@@ -385,7 +386,7 @@ function connected(){const n=M.n,p=Array.from({length:n},(_,i)=>i),f=x=>{while(p
 function solved(){return solvedV(P,M,st,deg)}
 let CS=30;
 function render(){
-  const ok=new Set(),ov=new Set(),hd=new Set(P.hid||[]);for(let i=0;i<M.n;i++){const d=deg(i),n=P.islands[i][2];if(hd.has(i)){if(d>0)ok.add(i)}else if(d===n)ok.add(i);else if(d>n)ov.add(i)}
+  const ok=new Set(),ov=new Set(),hd=new Set(P.hid||[]);for(let i=0;i<M.n;i++){const d=deg(i),n=P.islands[i][2];if(hd.has(i)){if(won)ok.add(i)}else if(d===n)ok.add(i);else if(d>n)ov.add(i)}
   // Long press highlight: the group of islands already connected to the pressed island
   let cm=null,cmE=null;if(hl>=0&&!won){cm=new Set([hl]);cmE=new Set();const q=[hl];
     while(q.length){const i=q.pop();for(const e of M.inc[i])if(st[e]>0){cmE.add(e);const j=M.ea[e]===i?M.eb[e]:M.ea[e];if(!cm.has(j)){cm.add(j);q.push(j)}}}}
@@ -563,6 +564,7 @@ const WN_PIC={
   help:()=>wP('<div class="wnw"><b>Anleitung</b><div class="wg"><i></i><i class="s"></i></div><div class="wr">'+hIs(3)+'<i></i></div><div class="wr">'+hIs(2,"ok")+'<i class="s"></i></div></div>'),
   install:()=>wP('<div class="wapp"><img src="'+$("icon").href+'" alt=""><small>Brücken</small></div>'),
   ring:()=>wP(wBd("ring")),
+  frage:()=>wP('<div class="wnq">'+hIs("?")+'<span>→</span>'+hIs("?","ok")+'</div>'),
   modes:()=>wP('<div class="wmenu">'+["felsen","drei","ring"].map((m,i)=>'<div'+(i===1?' class="on"':"")+'>'+wMn(m)+'<span><b>'+MD[m].n+'</b><small>'+MD[m].d+'</small></span></div>').join("")+'</div>'),
   count:()=>wP('<div class="winfo">'+dia("mittel",11)+'<span>Mittel · 9×9 · <b>7</b>/18 fertige Zahlen</span></div>'),
   ver:()=>wP('<div class="wnvp"><span class="wnvt">Bestenliste</span><u>v2026-12-19.3</u></div>'),
@@ -570,7 +572,7 @@ const WN_PIC={
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
-  "2026-12-20.1":[{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
+  "2026-12-20.1":[{img:"frage",h:"Fragezeichen bleiben neutral",t:"Inseln mit „?“ werden erst gold, wenn das ganze Rätsel richtig gelöst ist."},{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
   "2026-12-19.3":[{img:"ver",h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."}],
   "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version wird erst geladen, wenn du auf den blauen Hinweis tippst."}],
   "2026-12-19.1":[
