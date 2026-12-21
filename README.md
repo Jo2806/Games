@@ -102,6 +102,8 @@ Sudoku in four sizes (6×6, 9×9, 12×12, 16×16) and three levels graded by sol
 
 `bruecken.html` uses the same technique for every portrait screen from 700 px width (`setZ` in the source); the safe-area variables are divided by `--z`, and the cell size limit is raised so small boards fill the width too.
 
+`sudoku.html` does the same (`setZ()`) on upright screens at least 700 px wide. Safe areas are divided by the scale, the spacing around the board is slightly tighter and the notes may grow larger, so the board fills more of the screen.
+
 ## Versioning and diagnostics
 
 - The version (`vYYYY-MM-DD.N`) is shown at the bottom right of each start screen and is defined by the `APP_VER` constant in the script.

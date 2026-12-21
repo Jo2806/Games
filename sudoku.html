@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sudoku</title>
-<meta name="claude:search" content="Sudoku for iPhone: fill the grid so that every digit appears once in each row, column and box. Five game types (classic, diagonal, Windoku, jigsaw, killer with cage sums), four sizes (6x6, 9x9, 12x12, 16x16), three difficulty levels graded by solving techniques, notes, variants to try out assumptions, local highscores. Dark anthracite design with champagne gold, installable as a home screen web app.">
+<meta name="claude:search" content="Sudoku for iPhone and iPad (portrait): fill the grid so that every digit appears once in each row, column and box. Five game types (classic, diagonal, Windoku, jigsaw, killer with cage sums), four sizes (6x6, 9x9, 12x12, 16x16), three difficulty levels graded by solving techniques, notes, variants to try out assumptions, local highscores. Dark anthracite design with champagne gold, installable as a home screen web app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="description" content="Sudoku von 6×6 bis 16×16 mit Varianten, Notizen und Bestenliste.">
 <meta property="og:title" content="Sudoku">
@@ -27,13 +27,15 @@
 (function(){try{var n=navigator,i=/iP(hone|ad|od)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1);if(i&&!n.standalone)document.documentElement.classList.add("iostab")}catch(e){}})();
 </script>
 <style>
-:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--red:#c0645c;--cu:#7cc4a4;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);--st:calc(var(--sat) + 20px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--red:#c0645c;--cu:#7cc4a4;color-scheme:dark;box-sizing:border-box;--z:1;--sab:calc(env(safe-area-inset-bottom,0px) / var(--z));--sat:calc(env(safe-area-inset-top,0px) / var(--z));--st:calc(var(--sat) + 20px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
 html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 body{padding-top:calc(var(--sat) + 12px);padding-bottom:var(--bp);background:transparent}
+/* iPad portrait: the whole phone layout is drawn larger (scale --z, set by setZ()), the iPhone stays as it is */
+body.zm{width:calc(100% / var(--z));height:calc(100% / var(--z));transform:scale(var(--z));transform-origin:0 0}
 /* Safe top line (--st): status bar / Dynamic Island + 20px. Banner, lists, popups and toasts at the top edge start there, never higher; the page layout (body) stays at + 12px */
-html.iostab{--st:max(calc(var(--sat) + 20px),72px)}
+html.iostab:not(.zm){--st:max(calc(var(--sat) + 20px),72px)}
 /* Backdrops: an extra strip below, so the dimming always reaches the real bottom edge in the iPhone app, even when iOS reports a too short window */
 #mo::after,#hs::after,#sp::after,#wn::after,#mdl::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:inherit;pointer-events:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
@@ -120,6 +122,8 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 #info{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;height:26px;flex:none;font:500 12.5px "Geist Mono",monospace;color:var(--dim)}
 #info b{color:var(--gold);font-weight:500}
 #bw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 0 48px}
+/* iPad: slightly tighter around the board, so the board itself gets larger */
+body.zm #hd{min-height:88px;padding-bottom:12px}body.zm #bw{padding-bottom:34px}
 /* Board: boxes with a wider gap than the cells, so the box borders stand out */
 #brd{position:relative;display:grid;gap:2px;padding:2px;background:#5a5b60;border-radius:5px;touch-action:none;--cs:36px}
 /* Jigsaw: one flat grid, the region borders are drawn on top */
@@ -262,6 +266,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .wnw u{display:block;text-decoration:none;font:500 9px "Geist Mono",monospace;color:var(--gold);margin-top:7px}
 /* Pictures in "Was ist neu", built from the game's own cells, boards and buttons */
 .wms svg.ms{width:56px}.wms.big svg.ms{width:130px}
+.wdev{border:2px solid #4a4b50;background:#1b1c1e;display:flex;align-items:center;justify-content:center}.wdev.pad{width:96px;height:124px;border-radius:12px}.wdev.ph{width:58px;height:110px;border-radius:12px}.wdev.pad svg.ms{width:76px}.wdev.ph svg.ms{width:44px}
 .wcol{display:flex;flex-direction:column;gap:4px;align-items:center}.wtag{font:500 10px "Geist Mono",monospace;color:var(--gold)}
 .wpb{display:flex;gap:6px;width:150px}.wpb .pb{height:54px}.wpb .nb{flex:1;height:48px}
 .wtg{width:270px}.wtg .tgl{height:36px;font-size:12.5px;white-space:nowrap;pointer-events:none}
@@ -637,8 +642,13 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-20.2";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
-function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
+const APP_VER="2026-12-21.1";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+// iPad portrait (wide and upright screen): scale the layout so it fills the screen; 1 on the iPhone and in landscape.
+// Rects and innerWidth/innerHeight are screen px, everything placed by script is layout px: divide by Z
+let Z=1;function setZ(){const w=innerWidth,h=innerHeight;Z=w>=700&&h>w?Math.max(1,Math.min(w/520,h/820)):1;
+  document.documentElement.style.setProperty("--z",Z);document.documentElement.classList.toggle("zm",Z>1);document.body.classList.toggle("zm",Z>1)}
+setZ();addEventListener("resize",setZ);
+function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=(screen.height-innerHeight)/Z}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -695,12 +705,12 @@ $("start").onclick=e=>{const b=e.target.closest("button");if(!b)return;
 // Game type list: opens above the field (it sits low on the screen), a small preview board on the right of every type
 // Safe top line in px, measured from --st (for elements placed by script)
 let stP;function safeTop(){if(!stP){stP=document.createElement("div");stP.style.cssText="position:fixed;visibility:hidden;pointer-events:none;top:0;height:var(--st)";document.body.appendChild(stP)}return stP.offsetHeight||0}
-function mdOpen(){const f=$("md"),r=f.getBoundingClientRect(),l=$("mdl"),b=$("mdb");
+function mdOpen(){const f=$("md"),q=f.getBoundingClientRect(),r={left:q.left/Z,top:q.top/Z,width:q.width/Z},VH=innerHeight/Z,l=$("mdl"),b=$("mdb");
   b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfg.md?" on":"")+'" role="option" aria-selected="'+(k===cfg.md)+'" data-m="'+k+'"><span class="t"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+mbSvg(demoP(k),null,{small:1})+"</button>").join("");
   // Opens above the field when it fits; otherwise centered between the safe top line and the bottom edge (never above the safe top line)
   const top=safeTop(),bot=Math.max(8,parseFloat(getComputedStyle(document.body).paddingBottom)||0),gb=parseFloat(document.documentElement.style.getPropertyValue("--gapb"))||0;
   b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
-  const room=innerHeight-top-bot;if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6+gb)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
+  const room=VH-top-bot;if(b.offsetHeight<=r.top-6-top)b.style.bottom=(VH-r.top+6+gb)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
   f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on)on.focus({preventScroll:true})}
 function mdClose(){$("mdl").hidden=true;$("md").classList.remove("open");$("md").setAttribute("aria-expanded","false")}
 $("mdl").onclick=e=>{const o=e.target.closest(".mo");if(o){cfg.md=o.dataset.m;if(!szOk(cfg.md,cfg.sz))cfg.sz=szOk(cfg.md,"mittel")?"mittel":mdSz(cfg.md)[0];saveCfg();cfgUI();showDemo()}mdClose()};
@@ -784,10 +794,10 @@ function drawOv(){const o=$("ov");if(!o||!P)return;const b=$("brd"),W=b.clientWi
 function buildPad(){const p=$("pad"),cols=N<=9?N:N/2;p.style.gridTemplateColumns="repeat("+cols+",1fr)";p.classList.toggle("two",N>9);
   let h="";for(let d=1;d<=N;d++)h+='<button class="nb" data-d="'+d+'"><b>'+SYM[d-1]+"</b><small></small></button>";p.innerHTML=h}
 // Board size: as large as the free space allows, square
-let fitK="";function fit(){if(!P)return;const w=$("bw"),k=w.clientWidth+"x"+w.clientHeight;if(k===fitK)return;fitK=k;
-  const s=Math.max(120,Math.floor(Math.min(w.clientWidth-8,w.clientHeight-48-104))),b=$("brd");b.style.width=b.style.height=s+"px";
+let fitK="";function fit(){if(!P)return;const w=$("bw"),k=w.clientWidth+"x"+w.clientHeight+"x"+(Z>1);if(k===fitK)return;fitK=k;
+  const s=Math.max(120,Math.floor(Math.min(w.clientWidth-8,w.clientHeight-(Z>1?34+88:48+104)))),b=$("brd");b.style.width=b.style.height=s+"px";
   const cs=P.reg?(s-4-(N-1))/N:(s-4-2*(N/P.bc-1)-(N-N/P.bc))/N;b.style.setProperty("--cs",cs.toFixed(1)+"px");
-  b.style.setProperty("--nf",Math.max(5.5,Math.min(11,cs/Math.max(P.br,P.bc)*.82)).toFixed(1)+"px");drawOv()}
+  b.style.setProperty("--nf",Math.max(5.5,Math.min(Z>1?16:11,cs/Math.max(P.br,P.bc)*.82)).toFixed(1)+"px");drawOv()}
 // Cells that share a row, column or box with another cell holding the same digit
 // Killer: also two equal digits in a cage, and a full cage with the wrong sum
 function conflicts(){const s=new Set(),gs=G.cages?G.units.concat(G.cages.map(c=>c.c)):G.units;for(const u of gs){const seen=new Map();for(const i of u)if(v[i]){const j=seen.get(v[i]);if(j!==undefined){s.add(i);s.add(j)}else seen.set(v[i],i)}}
@@ -1065,7 +1075,7 @@ $("hsbody").onclick=e=>{const id=e.target.id;
 $("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
 function fireworks(done){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
-  const c=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+  const c=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2)*Z,W=innerWidth/Z,H=innerHeight/Z;
   c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30";c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
   const x=c.getContext("2d");x.scale(dpr,dpr);
   const cols=["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
@@ -1132,6 +1142,7 @@ function wG(n,code,dig){const C=12,W=n*C;let s='<rect width="'+W+'" height="'+W+
   return'<svg viewBox="-1 -1 '+(W+2)+" "+(W+2)+'" width="110" height="110" aria-hidden="true">'+s+'<path d="'+d+'" stroke="#3a3b3f" stroke-width=".6"/><path d="M0 '+W/2+'H'+W+'M'+W/2+' 0V'+W+'" stroke="#66676c" stroke-width="1.1"/><rect x=".3" y=".3" width="'+(W-.6)+'" height="'+(W-.6)+'" rx="2" fill="none" stroke="#5a5b60" stroke-width=".9"/>'+t+"</svg>"}
 const wIcon=()=>{const h=$("icon")&&$("icon").getAttribute("href");return h?'<div class="wapp"><img class="wico" src="'+h+'" alt=""><small>Sudoku</small></div>':""};
 const WN_PIC={
+  ipad:()=>wP('<div class="wms wdev ph">'+mbSvg(demoP("classic"),null,{small:1})+'</div><div class="wms wdev pad">'+mbSvg(demoP("classic"),null,{small:1})+'</div>'),
   pause:wP('<div style="display:flex;align-items:center;gap:14px"><span style="display:flex;align-items:center;justify-content:center;min-width:70px;height:36px;border-radius:11px;background:var(--panel);border:1px solid var(--gold);box-shadow:0 0 0 1px var(--gold);color:var(--gold);font:500 14px Geist Mono,monospace;position:relative">01:23<i style="position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold)"><svg viewBox="0 0 10 12" width="7" height="8" fill="currentColor"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg></i></span><span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:11px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:13px">▶ Weiterspielen</span></div>'),
   clock:wP('<div class="wtg"><div class="tgl on"><span class="sw"></span>Uhr anzeigen</div><div class="tgl"><span class="sw"></span>Uhr aus: nur Pause-Symbol</div></div>'),
   hist:wP('<div class="wcol"><span class="wver">v2026-12-19.4</span><div class="wnw"><b>Versionsverlauf</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div></div>'),
@@ -1148,6 +1159,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-21.1":[{img:WN_PIC.ipad,h:"iPad: alles größer",t:"Im Hochformat füllen Startseite, Spielfeld und Tasten jetzt den ganzen Bildschirm."}],
   "2026-12-20.2":[{h:"Einstellungen nur auf der Startseite",t:"Das Zahnrad oben im Spiel ist weg. Die Einstellungen findest du unten links auf der Startseite."},{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.1":[{img:WN_PIC.pause,h:"Pause",t:"Tippe im Spiel auf die Uhr (kleines Pause-Zeichen an der Ecke): Die Zeit hält an und das Spielfeld wird verdeckt, bis du weiterspielst."},{img:WN_PIC.clock,h:"Uhr ein oder aus",t:"In den Einstellungen legst du fest, ob oben rechts die laufende Zeit oder nur ein Pause-Symbol zu sehen ist."}],
   "2026-12-19.4":[{img:WN_PIC.hist,h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle bisherigen Versionen zu sehen."}],
@@ -1212,7 +1224,7 @@ function showWn(since,hist){
   // All versions are listed, newest first. The ones since the last version this player saw are marked "Neu".
   const lo=since?verNum(since):verNum(APP_VER)-1,hi=verNum(APP_VER);
   const vs=Object.keys(WHATS_NEW).filter(v=>verNum(v)<=hi).sort((a,b)=>verNum(b)-verNum(a)),nNew=vs.filter(v=>verNum(v)>lo).length;
-  const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b><p>'+e.t+'</p></div>').join("");
+  const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b>'+(e.t?'<p>'+e.t+'</p>':'')+'</div>').join("");
   const head=v=>'<span>v'+v+'</span><small>'+wnDate(v)+'</small>'+(verNum(v)>lo?'<strong>Neu</strong>':'');
   // New versions open, the older ones folded (tap to open), so the list stays short
   const sec=(v,i)=>(i||hist)&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+'<em>'+WHATS_NEW[v].map(e=>e.h).join(", ")+'</em></summary>'+items(v)+'</details>':'<div class="wns nw"><div class="wnh">'+head(v)+'</div>'+items(v)+'</div>';
