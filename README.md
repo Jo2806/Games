@@ -100,6 +100,8 @@ Sudoku in four sizes (6×6, 9×9, 12×12, 16×16) and three levels graded by sol
 
 `wordle.html` scales its whole phone layout up on wide and tall screens (iPad portrait: at least 700×900): the body is drawn with `transform: scale(--z)`, where `--z` = min(width/520, height/820). The iPhone and landscape screens keep scale 1 and are unchanged.
 
+`sudoku.html` does the same (`setZ()`) on upright screens at least 700 px wide. Safe areas are divided by the scale, the spacing around the board is slightly tighter and the notes may grow larger, so the board fills more of the screen.
+
 ## Versioning and diagnostics
 
 - The version (`vYYYY-MM-DD.N`) is shown at the bottom right of each start screen and is defined by the `APP_VER` constant in the script.
