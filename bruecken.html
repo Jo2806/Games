@@ -18,13 +18,15 @@
 <link rel="icon" id="fav" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
 <style>
-:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--br:#cdbf9c;--red:#c0645c;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)));--sat:env(safe-area-inset-top,0px);--st:calc(var(--sat) + 20px)}
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--br:#cdbf9c;--red:#c0645c;color-scheme:dark;box-sizing:border-box;--sab:calc(env(safe-area-inset-bottom,0px) / var(--z,1));--bp:max(0px,calc(var(--sab) - var(--gapb,0px)));--sat:calc(env(safe-area-inset-top,0px) / var(--z,1));--st:calc(var(--sat) + 20px)}
 /* Sichere Oberkante (--st): Statusleiste/Dynamic Island + 20px. Alles, was oben eingeblendet wird (Banner, Listen, Fenster), beginnt dort; das Seitenlayout (body) bleibt bei + 12px */
-html.iostab{--st:max(calc(var(--sat) + 20px),72px)}
+html.iostab{--st:max(calc(var(--sat) + 20px),calc(72px / var(--z,1)))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
 html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 body{padding-top:calc(var(--sat) + 12px);padding-bottom:var(--bp);background:transparent}
+/* iPad im Hochformat (wie Wördle): das ganze Handy-Layout wird größer gezeichnet (Faktor --z, siehe setZ), iPhone und Querformat bleiben unverändert */
+body.zm{width:calc(100vw / var(--z));height:calc(100% / var(--z));transform:scale(var(--z));transform-origin:0 0}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 [hidden]{display:none!important}
 #start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:16px 20px 0}
@@ -146,7 +148,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #hs{padding-left:8px;padding-right:8px}
 #hs .hbox{padding:16px 10px}
 .hst{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow-x:auto;overflow-y:hidden;text-align:center}
-.hst.sm{max-height:min(34vh,250px);overflow-y:auto;margin-top:8px}
+.hst.sm{max-height:min(calc(34vh / var(--z,1)),250px);overflow-y:auto;margin-top:8px}
 .hs{width:100%;border-collapse:separate;border-spacing:0;font:500 12px "Geist Mono",monospace;white-space:nowrap}
 .hs th{background:var(--panel);font:500 10px Geist,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);height:30px;padding:0 3px;position:sticky;top:0;z-index:1}
 .hs td{height:34px;padding:0 3px;border-top:1px solid var(--line)}
@@ -224,7 +226,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #start.tight{padding-top:6px;padding-bottom:30px}#start.tight h1{font-size:36px;margin-top:2px}#start.tight .sub{margin-bottom:14px}#start.tight #demo{margin-bottom:16px;padding:8px 12px}
 #start.tight .lbl{margin-bottom:7px}#start.tight .df{margin-bottom:16px}#start.tight #md{margin-bottom:16px;height:56px}#start.tight .len{height:48px}#start.tight .main{margin-top:8px}
 /* Update-Hinweis (wie Wördle): erscheint, wenn online eine neuere Version liegt; Antippen speichert die Runde und lädt neu */
-#upd{position:fixed;left:50%;top:var(--st);transform:translate(-50%,calc(-100% - var(--st) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
+#upd{position:fixed;left:50%;top:var(--st);transform:translate(-50%,calc(-100% - var(--st) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw / var(--z,1) - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
 #upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
 /* „Was ist neu“: liegt über allem, Knopf bleibt unten, nur die Liste scrollt */
@@ -246,6 +248,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .wmenu{width:210px;background:#232427;border:1px solid var(--line);border-radius:12px;padding:4px}.wmenu div{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;line-height:1.2;border:1px solid transparent}.wmenu div.on{background:var(--gold-d);border-color:var(--gold)}.wmenu div.on b{color:var(--gold)}.wmenu svg{flex:none;width:28px;height:28px}.wmenu b{display:block;font-size:11px}.wmenu small{display:block;font-size:9px;color:var(--dim)}
 .wapp{display:flex;flex-direction:column;align-items:center;gap:4px}.wapp img{width:46px;height:46px;border-radius:11px;border:1px solid var(--line)}.wapp small{font-size:10px;color:var(--tx)}
 .winfo{display:flex;align-items:center;gap:6px;font:500 11.5px "Geist Mono",monospace;color:var(--dim);white-space:nowrap}.winfo b{color:var(--gold);font-weight:500}
+.wdev{display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--bg);flex:none}.wdev svg{display:block;width:78%;height:auto;overflow:visible}.wdev.ph{width:46px;height:88px;border-radius:9px}.wdev.pad{width:104px;height:136px;border-radius:11px;border-color:var(--gold)}
 .wcol{display:flex;flex-direction:column;align-items:center;gap:8px}
 .wnvp{width:220px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}.wnvt{align-self:stretch;height:30px;border-radius:9px;background:var(--panel);border:1px solid var(--line);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}.wnvp u{font:500 10px "Geist Mono",monospace;color:var(--dim);text-decoration:underline dotted;text-underline-offset:3px;padding:4px 6px;border:1px dashed var(--gold);border-radius:7px}
 #wn .wv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
@@ -678,8 +681,14 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 
 </script>
 <script>
-const APP_VER="2026-12-20.4";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
-function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
+const APP_VER="2026-12-21.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+// iPad im Hochformat: Faktor, mit dem das Layout die Fläche füllt; 1 auf dem iPhone und im Querformat.
+// getBoundingClientRect() und innerWidth/innerHeight liefern Bildschirm-px, darum für Layoutmaße durch Z teilen (VW, VH)
+let Z=1;const VW=()=>innerWidth/Z,VH=()=>innerHeight/Z;
+function setZ(){const w=innerWidth,h=innerHeight;Z=w>=700&&h>w?Math.max(1,Math.min(w/520,h/820)):1;
+  document.documentElement.style.setProperty("--z",Z);document.body.classList.toggle("zm",Z>1)}
+setZ();addEventListener("resize",setZ);
+function fitGap(){let g=0;try{if(Z===1&&navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -954,13 +963,13 @@ const ANDROID=/Android/i.test(navigator.userAgent);
 function showStart(){if(ANDROID&&history.state&&history.state.bg){history.back();return}save();clearTimeout(finT);$("app").hidden=true;$("start").hidden=false;closeM();cfgUI();showDemo();fitDemo()}
 // Auswahlliste: öffnet über dem Feld, rechts je Spielart ein kleines gelöstes Beispiel
 function mini(m){const p=exP(m),M=buildV(p);return boardSVG(p,M,p.sv,{u:12,mini:1})}
-function mdOpen(){const f=$("md"),r=f.getBoundingClientRect(),l=$("mdl"),b=$("mdb");
+function mdOpen(){const f=$("md"),q=f.getBoundingClientRect(),r={left:q.left/Z,top:q.top/Z,width:q.width/Z},l=$("mdl"),b=$("mdb");
   b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfg.md?" on":"")+'" role="option" aria-selected="'+(k===cfg.md)+'" data-m="'+k+'"><span class="t"><b>'+MD[k].n+"</b><small>"+MD[k].d+"</small></span>"+mini(k)+"</button>").join("");
   // Abstand oben und unten wie der Seiteninhalt (enthält Notch/Statusleiste und Home-Balken), damit nichts verdeckt wird
   // Passt die Liste über das Feld, öffnet sie direkt darüber; sonst mittig zwischen der sicheren Oberkante und dem unteren Rand
   const cs=getComputedStyle(document.body),top=safeTop(),bot=Math.max(8,parseFloat(cs.paddingBottom)||0),gb=parseFloat(document.documentElement.style.getPropertyValue("--gapb"))||0;
   b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
-  const room=innerHeight-top-bot;if(b.offsetHeight<=r.top-6-top)b.style.bottom=(innerHeight-r.top+6+gb)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
+  const room=VH()-top-bot;if(b.offsetHeight<=r.top-6-top)b.style.bottom=(VH()-r.top+6+gb)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
   f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on)on.focus({preventScroll:true})}
 // Sichere Oberkante in px (--st), für per Skript platzierte Popups
 let stP;function safeTop(){if(!stP){stP=document.createElement("div");stP.style.cssText="position:fixed;visibility:hidden;pointer-events:none;top:0;height:var(--st)";document.body.appendChild(stP)}return stP.offsetHeight||12}
@@ -1017,7 +1026,7 @@ function showDemo(){try{const m=cfg.md;if($("demo").dataset.m===m)return;$("demo
 // Erst die Abstände etwas enger, dann das Beispiel kleiner (nicht unter 56 px)
 function fitDemo(){const s=$("start"),v=$("demo").querySelector("svg");if(!v||s.hidden)return;v.style.width="";s.classList.remove("tight");
   if(s.scrollHeight<=s.clientHeight)return;s.classList.add("tight");
-  const over=s.scrollHeight-s.clientHeight;if(over>0){const r=v.getBoundingClientRect(),h=Math.max(56,r.height-over-1);v.style.width=(h*r.width/r.height).toFixed(1)+"px"}}
+  const over=s.scrollHeight-s.clientHeight;if(over>0){const r=v.getBoundingClientRect(),h=Math.max(56,r.height/Z-over-1);v.style.width=(h*r.width/r.height).toFixed(1)+"px"}}
 addEventListener("resize",fitDemo);
 showDemo();
 
@@ -1055,11 +1064,11 @@ function render(){
   const bd=$("brd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,won,rv:won&&Date.now()-tEnd<250,cm,cmE});
   const sv=bd.querySelector("svg");const pd=padOf(P);sv.setAttribute("width",Math.round(CS*(P.w+2*pd)));sv.setAttribute("height",Math.round(CS*(P.h+2*pd)));
   // The board stays centered as before; the title block is centered in the free space above it
-  $("hd").style.height=Math.max(0,sv.getBoundingClientRect().top-$("bd").getBoundingClientRect().top)+"px";
+  $("hd").style.height=Math.max(0,(sv.getBoundingClientRect().top-$("bd").getBoundingClientRect().top)/Z)+"px";
   // Counter = islands with exactly as many bridges as their number; while a group is shown, its size instead
   $("info").innerHTML=dia(gLv,11)+"<span>"+LV[gLv]+" · "+(gMd!=="classic"?MD[gMd].n+" ":"")+P.w+"×"+P.h+" · "+(cm?'Gruppe: <b style="color:#8db9dc">'+cm.size+"</b> "+(cm.size===1?"Insel":"Inseln"):"<b>"+ok.size+"</b>/"+M.n+(gMd!=="classic"?"":" fertige Zahlen"))+"</span>";
   $("un").disabled=!hist.length||won}
-function calcCS(){const bd=$("bd"),pd=padOf(P);CS=Math.max(10,Math.min(bd.clientWidth/(P.w+2*pd),(bd.clientHeight-72)/(P.h+2*pd),64))}
+function calcCS(){const bd=$("bd"),pd=padOf(P);CS=Math.max(10,Math.min(bd.clientWidth/(P.w+2*pd),(bd.clientHeight-72)/(P.h+2*pd),Z>1?78:64))}
 let fitK="";function fit(){if(!P)return;const k=$("bd").clientWidth+"x"+$("bd").clientHeight;if(k===fitK)return;fitK=k;render()}
 // ---- Input ----
 // Drag from an island towards a neighbor: adds a bridge (0 -> 1 -> 2 -> 0). A tap on the water between two islands does the same.
@@ -1122,7 +1131,7 @@ function fin(){if(won||!solved())return;won=true;tEnd=Date.now();drag=null;rende
   const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Inseln verbunden ('+(gMd!=="classic"?MD[gMd].n+', ':'')+SZ[gSz].n+' '+P.w+'×'+P.h+', Stufe '+LV[gLv]+') in <b>'+fm1(ms)+'</b>'+(hints?' mit '+hints+(hints===1?' Tipp':' Tipps'):'')+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName(gMd,gSz)+'</div>'+hsTable(hkey,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>';
   const my=gid;clearTimeout(finT);
   fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;showM(html);
-    if(rank){const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst");p.scrollTop=Math.max(0,h.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-p.clientHeight/2+17)}}},350)})}
+    if(rank){const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst");p.scrollTop=Math.max(0,(h.getBoundingClientRect().top-p.getBoundingClientRect().top)/Z+p.scrollTop-p.clientHeight/2+17)}}},350)})}
 // ---- Saving the running game ----
 function save(){if(!P||won)return;ls.set("hb-game",JSON.stringify({p:{w:P.w,h:P.h,islands:P.islands,mode:P.mode,rocks:P.rocks,col:P.col,hid:P.hid,sv:P.sv},sz:gSz,lv:gLv,st:Array.from(st),el:(pzAt||Date.now())-t0,k:hints,pz:pzAt?1:0}))}
 function loadGame(){try{const g=JSON.parse(ls.get("hb-game"));if(g&&g.p&&SZ[g.sz]&&LV[g.lv]&&Array.isArray(g.st))return g}catch(e){}return null}
@@ -1195,7 +1204,7 @@ $("hsbody").onclick=e=>{const id=e.target.id;
 $("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
 function fireworks(done){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
-  const c=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;
+  const c=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2)*Z,W=VW(),H=VH();
   c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30";c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
   const x=c.getContext("2d");x.scale(dpr,dpr);
   const cols=["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
@@ -1253,12 +1262,14 @@ const WN_PIC={
   count:()=>wP('<div class="winfo">'+dia("mittel",11)+'<span>Mittel · 9×9 · <b>7</b>/18 fertige Zahlen</span></div>'),
   ver:()=>wP('<div class="wnvp"><span class="wnvt">Bestenliste</span><u>v2026-12-19.3</u></div>'),
   first:()=>wP(wBd("classic")),
+  ipad:()=>wP('<div class="wdev ph">'+wBd("classic")+'</div><div class="wdev pad">'+wBd("classic")+'</div>'),
   pause:()=>wP('<div class="wcol"><span class="ib" style="width:auto;min-width:80px;padding:0 10px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;font:500 15px Geist Mono,monospace;color:var(--gold)"><i class="mi" style="position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center">'+MI_PZ+'</i>03:27</span><span style="display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:12px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:14px">'+PLAY_SVG.replace('width="20" height="20"','width="16" height="16"')+'Weiterspielen</span></div>'),
   clksw:()=>wP('<div class="wtg"><div class="swr" aria-checked="true"><span><b>Uhr anzeigen</b><small>Die Zeit läuft trotzdem.</small></span><i></i></div></div>'),
   gear:()=>wP('<div class="wcol"><div class="wnvp" style="flex-direction:row;justify-content:space-between;align-items:center"><span style="color:var(--tx);border:1px dashed var(--gold);border-radius:8px;padding:3px;display:flex">'+$("xs0").innerHTML.replace('width="30" height="30"','width="24" height="24"')+'</span><u style="border:0">v2026-12-20.2</u></div><div class="wtg"><div class="swr" aria-checked="true"><span><b>Uhr anzeigen</b></span><i></i></div></div></div>')
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
+  "2026-12-21.1":[{img:"ipad",h:"iPad: alles größer",t:"Im Hochformat füllt das Spiel jetzt den ganzen Bildschirm, mit größerem Spielfeld, Knöpfen und Schrift."}],
   "2026-12-20.4":[{h:"Ruhigeres Ziehen",t:"Beim Ziehen einer Brücke wird die Start-Insel nicht mehr gelb umrandet."}],
   "2026-12-20.3":[{img:"clksw",h:"Neuer Schalter für die Uhr",t:"Der Schalter „Uhr anzeigen“ in den Einstellungen sieht jetzt aus wie in den anderen Spielen."}],
   "2026-12-20.2":[{img:"pause",h:"Pause",t:"Tippe im Spiel oben rechts auf die Uhr, um eine Pause zu machen. Die Zeit steht, das Spielfeld wird verdeckt."},{img:"gear",h:"Einstellungen unten links",t:"Das Zahnrad sitzt jetzt unten links auf der Startseite. Dort blendest du die Uhr aus (die Zeit läuft weiter) und siehst deine Statistik."},{h:"Kleine Anpassungen am Layout"}],
