@@ -11,6 +11,8 @@ Live (GitHub Pages):
 - Sudoku: https://jo2806.github.io/Games/sudoku.html
 - Brücken Generator (printable bridge puzzles, formerly Hashi Generator): https://jo2806.github.io/Games/hashi.html
 
+**These single games are discontinued.** They live on in [Denkart Games](https://github.com/Jo2806/denkart-games); develop them only there. At every start a full page (`#um`) says so and leads there. In a home screen icon on the iPhone it copies the scores first (`dkCopy()`), because each icon has its own storage and cannot open another icon; everywhere else old and new games share one storage.
+
 The user interface is in German. Umlauts are typed as AE, OE, UE and the sharp s as SS.
 
 ## wordle.html
