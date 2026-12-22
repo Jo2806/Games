@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Brücken</title>
+<meta name="claude:search" content="Brücken, a Hashi (bridges) puzzle game for iPhone: connect all islands with horizontal and vertical bridges so that every island carries as many bridges as its number. Uniquely solvable puzzles in four sizes and three difficulty levels. Dark, light and high-contrast appearance with champagne gold, installable as a home screen web app. Game types (Spielarten): classic, rocks, triple bridges, question marks, no loops, crossings, two networks, diagonals and wrap-around.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b1c1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brücken">
+<script>
+// Darstellung (Dunkel, Hell, Kontrast) vor dem ersten Zeichnen setzen, damit nichts im falschen Modus aufblitzt
+(function(){var t="dark";try{t=localStorage.getItem("hb-th")||"dark"}catch(e){}
+var r=document.documentElement,m=document.querySelector('meta[name="theme-color"]'),b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+if(t==="light"){r.classList.add("lt");if(m)m.content="#f0f0f2";if(b)b.content="default"}
+else if(t==="contrast"){r.classList.add("hc");if(m)m.content="#ffffff";if(b)b.content="default"}})();
+</script>
+<script>
+// Safari-Tab auf iPhone/iPad (nicht die Home-Bildschirm-App): meldet die Safe Area teils als 0, darum dort eine Untergrenze für die obere Linie (html.iostab)
+(function(){try{var n=navigator,i=/iP(hone|ad|od)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1);if(i&&!n.standalone)document.documentElement.classList.add("iostab")}catch(e){}})();
+</script>
+<link rel="manifest" href="bruecken.webmanifest">
+<link rel="apple-touch-icon" id="icon" href="">
+<link rel="icon" id="fav" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--br:#cdbf9c;--red:#c0645c;
+  /* Spielfeld: Gitter, Inseln, zu viele Brücken, gedrückte Gruppe (--c*), zweites Netz (--v*), Felsen, gelöstes Brett (--w*), Hauptknopf (--m*) */
+  --gl:#2f3034;--gd:#2a2b2f;--is:#5c5d62;--rt:#e48a80;--blk:#ff8a7c;--hin:#fff3cf;
+  --cl:#8db9dc;--cf:#1d2b37;--ct:#d6e8f6;--vl:#b6a3da;--vf:#262131;--vs:#7d6aa8;--vt:#e6ddf7;--vof:#2d2541;--vos:#b39ddb;--vot:#cbb6f2;
+  --rk:#46433c;--rks:#6e695e;--rkl:#86806f;--qt:#b9ad93;--wb:#c9b17a;--wf:#c9b17a;--wt:#1b1c1e;
+  --mbg:#26272a;--mgl:#323337;--mgd:#2e2f33;--mis:#6a6964;--mvs:#8f7bbf;--mb:#c9b17a;--mt:#1b1c1e;--ptx:#cfcac0;
+  color-scheme:dark;box-sizing:border-box;--sab:calc(env(safe-area-inset-bottom,0px) / var(--z,1));--bp:max(0px,calc(var(--sab) - var(--gapb,0px)));--sat:calc(env(safe-area-inset-top,0px) / var(--z,1));--st:calc(var(--sat) + 20px)}
+/* Sichere Oberkante (--st): Statusleiste/Dynamic Island + 20px. Alles, was oben eingeblendet wird (Banner, Listen, Fenster), beginnt dort; das Seitenlayout (body) bleibt bei + 12px */
+html.iostab{--st:max(calc(var(--sat) + 20px),calc(72px / var(--z,1)))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{padding-top:calc(var(--sat) + 12px);padding-bottom:var(--bp);background:transparent}
+/* iPad im Hochformat (wie Wördle): das ganze Handy-Layout wird größer gezeichnet (Faktor --z, siehe setZ), iPhone und Querformat bleiben unverändert */
+body.zm{width:calc(100vw / var(--z));height:calc(100% / var(--z));transform:scale(var(--z));transform-origin:0 0}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+[hidden]{display:none!important}
+#start{height:100%;overflow-y:auto;max-width:480px;margin:0 auto;padding:16px 20px 0}
+#start h1{font-size:40px;font-weight:700;letter-spacing:-.035em;margin:6px 0 2px;text-align:center}
+.sub{color:var(--dim);margin:0 0 22px;font-size:14px;text-align:center}
+#demo{position:relative;margin:0 0 34px;padding:12px 14px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.13),rgba(201,177,122,0) 62%),linear-gradient(180deg,#232427,#1e1f21);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.35)}
+#demo svg{display:block;width:78%;height:auto;margin:0 auto;overflow:visible}
+.bl.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .45s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.bl.dr{animation:none;stroke-dashoffset:0}}
+.lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:6px 0 8px}
+.df{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+#szs{grid-template-columns:repeat(4,1fr)}
+.len{height:46px;border-radius:12px;background:var(--tile);border:1px solid var(--line);font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+#start .len{height:52px}
+#start .lbl{margin:0 0 10px}
+#start .df{margin-bottom:24px;gap:10px}
+.len small{font:500 11px "Geist Mono",monospace;opacity:.65}
+.len.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
+.len .dia{margin-bottom:3px}
+.main{width:100%;height:50px;border-radius:14px;background:var(--mb);color:var(--mt);font-weight:600;font-size:16px;margin-top:6px}
+.main.ghost{background:var(--panel);border:1px solid var(--line);color:var(--tx)}
+.main.dng{background:#8a4a4a;color:#fff}
+#start .main{margin-top:12px}
+#start #ct+#go,#start #go{margin-top:12px}
+#start .df+.main,#start .df+#ct{margin-top:8px}
+.cont small{display:block;font:500 11px "Geist Mono",monospace;opacity:.7;margin-top:2px}
+.cont{height:56px!important}
+/* Versionsnummer öffnet den Versionsverlauf (dieselben Hinweise wie nach einem Update); Text bleibt an derselben Stelle, nur die Tippfläche ist größer */
+#ver{margin:0;padding:8px 6px;background:transparent;font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.6;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,var(--dim) 60%,transparent);text-underline-offset:3px;border-radius:8px}
+#ver:active{opacity:1;background:var(--panel)}
+/* Unterste Zeile der Startseite (wie Sudoku): Zahnrad links bündig mit den Knöpfen, Versionsnummer rechts */
+#sft{display:flex;align-items:center;justify-content:space-between;margin:0 -6px 0 -7px}
+#xs0{width:44px;height:44px;padding:0;background:transparent;border:0;color:var(--tx);opacity:.85;display:flex;align-items:center;justify-content:center;border-radius:10px}
+#xs0:active{opacity:1;background:var(--panel)}#xs0 svg{width:30px;height:30px}
+.hbox p.stt{font-size:13px;margin:0 0 10px}
+.tgl{display:flex;align-items:center;gap:12px;height:40px;width:100%;font-size:14.5px;color:var(--tx);padding:0;background:transparent;border:0;text-align:left;margin:0 0 6px}
+.sw{position:relative;width:52px;height:30px;border-radius:999px;background:var(--tile);border:1px solid var(--line);flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.2s}
+.tgl.on .sw{background:var(--gold-d);border-color:var(--gold)}
+.tgl.on .sw::after{left:25px;background:var(--gold)}
+/* Schalter wie in Wordle (.swr): Zeile mit Titel und Erklärung, Schalter rechts, Gold wenn an */
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border-radius:14px;background:var(--tile);border:1px solid var(--line);color:var(--tx);text-align:left;margin-bottom:8px}
+.swr b{display:block;font-size:15px;font-weight:600}.swr small{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.35}
+.swr i{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:var(--line);transition:background .2s}
+.swr i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.swr[aria-checked="true"] i{background:var(--gold)}.swr[aria-checked="true"] i::after{transform:translateX(20px)}
+.wtg .swr{pointer-events:none;margin:0;padding:8px 10px}.wtg .swr b{font-size:12.5px}
+.tgl.tx{height:auto;min-height:40px;padding:6px 0;align-items:center}.tgl.tx span.t{display:block;line-height:1.3}.tgl.tx span.t small{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.35}
+.hbox p.thn{font-size:12.5px;margin:4px 0 6px}
+.wtg{width:250px}.wtg .tgl{height:36px;font-size:12.5px;white-space:nowrap;pointer-events:none;margin:0}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:0 16px 10px}
+.bar{display:flex;align-items:center;justify-content:space-between;height:52px;flex:none;position:relative}
+.bar div{display:flex;gap:8px}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:18px;padding:0;display:flex;align-items:center;justify-content:center}
+.ib svg{display:block;flex:none}
+#tm{font:500 15px "Geist Mono",monospace;color:var(--gold)}
+#tm.ib{width:auto;min-width:80px;padding:0 10px}
+#tm.bump{animation:bump .7s ease-out}
+/* Pause: Spielfeld, Fortschritt und Tasten weichgezeichnet und gesperrt, die obere Leiste bleibt bedienbar */
+#app{position:relative}#app .bar{z-index:3}
+#app.pz #brd,#app.pz #info,#app.pz #pal{filter:blur(16px);opacity:.55;pointer-events:none;user-select:none;-webkit-user-select:none}
+#tm{position:relative}#tm .mi{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}#tm .mi svg{width:7px;height:8px}#tm span{font-variant-numeric:tabular-nums}
+#app.pz #tm{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#pz{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#pz[hidden]{display:none}
+#pzb{display:flex;align-items:center;gap:10px;height:56px;padding:0 28px;border-radius:16px;background:var(--mb);color:var(--mt);font-weight:600;font-size:18px;border:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#pz small{color:var(--dim);font:500 13px "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+@keyframes bump{0%{transform:scale(1)}18%{transform:scale(1.14);color:#e08a6a}100%{transform:scale(1)}}
+#pen{position:absolute;right:6px;top:44px;z-index:5;pointer-events:none;opacity:0;font:600 13px "Geist Mono",monospace;color:#e8a283;background:#2a2220;border:1px solid #7a4d3c;border-radius:999px;padding:3px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#pen.on{animation:pen 1.7s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes pen{0%{opacity:0;transform:translateY(-14px) scale(.6)}14%{opacity:1;transform:translateY(0) scale(1.12)}26%{transform:translateY(0) scale(1)}70%{opacity:1;transform:translateY(6px) scale(1)}100%{opacity:0;transform:translateY(16px) scale(.96)}}
+#hd{position:absolute;left:0;right:0;top:0;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#ttl{text-align:center;font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1;margin:0 0 6px;color:#d8d3c7}
+#info{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;height:20px;flex:none;font:500 12.5px "Geist Mono",monospace;color:var(--dim)}
+#info b{color:var(--gold);font-weight:500}
+#bd{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:50px 0 22px}
+#brd{display:flex;justify-content:center}
+#bd svg{display:block;touch-action:none;overflow:visible;-webkit-touch-callout:none}
+.gl{stroke:var(--gl)}
+.bl{stroke:var(--br);stroke-linecap:round}
+.bl.err{stroke:var(--red)}
+.bl.blk{animation:blk .9s ease-out}
+@keyframes blk{0%,40%{stroke:var(--blk)}100%{stroke:var(--br)}}
+.bl.hin{animation:hin 1.6s ease-out}
+@keyframes hin{0%,35%{stroke:var(--hin)}100%{stroke:var(--br)}}
+.pv{stroke:var(--gold);stroke-linecap:round;opacity:.5}
+.is circle{fill:var(--tile);stroke:var(--is)}
+.is text{fill:var(--tx);font-family:Geist,-apple-system,"SF Pro Text",system-ui,sans-serif;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums}
+.is.ok circle{fill:var(--gold-d);stroke:var(--gold)}
+.is.ok text{fill:var(--gold)}
+.is.ov circle{stroke:var(--red)}
+.is.ov text{fill:var(--rt)}
+.bl.cm{stroke:var(--cl)}
+.is.cm circle{fill:var(--cf);stroke:var(--cl)}
+.is.cm text{fill:var(--ct)}
+.is.cm.ok text{fill:var(--gold)}
+.won .bl{stroke:var(--wb)}
+.won .is circle{fill:var(--wf);stroke:var(--wb)}
+.won .is text{fill:var(--wt)}
+#pal{display:flex;gap:4px;flex:none}
+.pb{flex:1;min-width:0;height:48px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--dim);padding:0}
+.pb b{display:flex;color:var(--tx)}
+.pb:disabled{opacity:.3}
+#toast{position:fixed;left:50%;bottom:calc(var(--bp) + 72px);transform:translate(-50%,10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* Hintergründe reichen in der iPhone-App bis zum echten unteren Rand (--gapb), das Fenster bleibt zwischen den sicheren Linien */
+#mo,#hs,#wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + var(--gapb,0px) + 16px);z-index:12}
+/* Streifen unter jedem Hintergrund: füllt in der iPhone-App den Rand unten, auch wenn --gapb ihn nicht erfasst */
+#mo::after,#hs::after,#wn::after,#mdl::after{content:"";position:absolute;left:0;right:0;top:100%;height:120px;background:inherit;pointer-events:none}
+.hbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:440px;max-height:100%;overflow-y:auto}
+.hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hh h2{margin:0;font-size:24px}
+.hx{width:36px;height:36px;border-radius:10px;background:var(--tile);border:1px solid var(--line);font-size:16px}
+.hbox p{color:var(--dim);margin:0 0 14px;font-size:14px;line-height:1.45}
+.hbox p b{color:var(--tx);font-weight:600}
+.hsn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.hsn .len{height:38px;border-radius:10px;font-size:15px}
+#hs{padding-left:8px;padding-right:8px}
+#hs .hbox{padding:16px 10px}
+.hst{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow-x:auto;overflow-y:hidden;text-align:center}
+.hst.sm{max-height:min(calc(34vh / var(--z,1)),250px);overflow-y:auto;margin-top:8px}
+.hs{width:100%;border-collapse:separate;border-spacing:0;font:500 12px "Geist Mono",monospace;white-space:nowrap}
+.hs th{background:var(--panel);font:500 10px Geist,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);height:30px;padding:0 3px;position:sticky;top:0;z-index:1}
+.hs td{height:34px;padding:0 3px;border-top:1px solid var(--line)}
+.hs td .dia{vertical-align:-1px}
+.hs tr.tp td:first-child{color:var(--gold);font-weight:700}
+.hs tr.hl td{background:var(--gold-d);color:var(--gold);font-weight:700;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.hs tr.hl td:first-child{border-left:1px solid var(--gold)}
+.hs tr.hl td:last-child{border-right:1px solid var(--gold)}
+.hsf{margin-top:14px;text-align:center}
+.hsx0{height:34px;padding:0 14px;border-radius:10px;background:transparent;border:1px solid var(--line);color:var(--dim);font-size:13px}
+.hsq p{color:var(--tx);font-size:14px;line-height:1.4;margin:0 0 10px}
+.hsb2{display:flex;gap:8px}
+.hsb2 .main{margin-top:0;height:46px;font-size:15px;flex:1}
+.hint{margin-top:8px;text-align:center;color:var(--dim);font-size:12px;line-height:1.45}
+.hse{padding:26px 10px;color:var(--dim);font-size:14px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+.nhs{margin-top:2px;color:var(--gold);font-weight:600;font-size:15px}
+.ex{display:flex;justify-content:center;margin:2px 0 14px}
+.ex svg{width:200px;height:auto;overflow:visible}
+/* Anleitung wie bei Wördle: Regel der aktuellen Spielart oben im goldenen Kasten, darunter Zeilen mit Symbol links und Text rechts */
+#mb.hlp{padding:20px 20px 12px;text-align:left}
+.hmd{display:flex;gap:12px;align-items:flex-start;background:var(--gold-d);border:1px solid var(--gold);border-radius:14px;padding:12px 14px;margin:0 0 16px}
+.hmd .mi{flex:none;width:56px;height:56px;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.hmd .mi svg{width:48px;height:48px;display:block}
+.hmd h3{margin:0 0 6px;color:var(--gold);font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.hbox .hmd p{color:var(--tx);margin:0;font-size:14px;line-height:1.45}
+.hlp h3.sc{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:18px 0 10px;font-weight:500}
+.hi{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:14px;line-height:1.35}
+.hi .ic{flex:none;width:44px;height:40px;display:flex;align-items:center;justify-content:center}
+.hi .ic.k{width:40px;border-radius:10px;background:var(--tile);border:1px solid var(--line);color:var(--tx);margin:0 2px}
+.hi .ic svg{display:block;overflow:visible}
+.hi b{font-weight:600}
+/* Anleitung: Abstand zur Statusleiste wie bei Wördle, Kopf mit ✕ bleibt beim Scrollen stehen */
+#mb.hlp .hh{position:sticky;top:-20px;z-index:1;background:var(--panel);margin:-20px -20px 12px;padding:20px 20px 10px}
+#mb.hlp .hx{width:40px;height:40px}
+#mb.hlp .main{margin:6px 0 8px}
+/* Spielart: Feld im Look eines gewählten Chips, öffnet eine Liste mit kleiner Vorschau je Spielart (wie bei Sudoku) */
+#md{width:100%;height:60px;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;margin-bottom:24px;border-radius:13px;background:var(--gold-d);border:1px solid var(--gold);text-align:left}
+#md .t{flex:1;min-width:0;line-height:1.2}#md b{display:block;font-weight:600;font-size:15px;color:var(--gold)}#md small{display:block;font-size:12px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#md .chv{flex:none;color:var(--gold);transition:transform .2s}#md.open .chv{transform:rotate(180deg)}
+#mdl{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));z-index:12;background:rgba(10,10,11,.6);animation:mdf .18s ease-out}
+@keyframes mdf{from{opacity:0}}
+.mdb{position:absolute;background:#232427;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow-y:auto;animation:mdu .2s cubic-bezier(.2,.8,.3,1)}
+@keyframes mdu{from{opacity:0;transform:translateY(10px)}}
+.mo{width:100%;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 12px;border-radius:11px;text-align:left;min-height:60px;background:transparent;border:1px solid transparent}
+.mo+.mo{margin-top:2px}
+.mo .t{flex:1;min-width:0;line-height:1.25}.mo b{display:block;font-weight:600;font-size:15.5px}.mo small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.mo svg{width:50px;height:50px;flex:none;display:block}
+@media (max-height:760px){.mo{min-height:52px;padding-block:4px}.mo svg{width:42px;height:42px}}
+.mo.on{background:var(--gold-d);border-color:var(--gold)}.mo.on b{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){#mdl,.mdb{animation:none}#md .chv{transition:none}}
+/* Spielarten auf dem Brett */
+.rk{fill:var(--rk);stroke:var(--rks)}.rk2{fill:none;stroke:var(--rkl);stroke-linecap:round}
+.ul{stroke:var(--bg)}
+.gl.gd{stroke:var(--gd)}.mini .gl.gd{stroke:var(--mgd)}
+.is.c1 circle{fill:var(--vf);stroke:var(--vs)}.is.c1 text{fill:var(--vt)}
+.is.c1.ok circle{fill:var(--vof);stroke:var(--vos)}.is.c1.ok text{fill:var(--vot)}
+.bl.c1{stroke:var(--vl)}
+.is.q text{fill:var(--qt)}
+.won .is.q text{fill:var(--wt)}
+.is.rv{transform-box:fill-box;transform-origin:center}.is.rv .rn{opacity:0}
+@media (prefers-reduced-motion:reduce){.is.rv .rn{opacity:1}.is.rv .rq{display:none}}
+.wnq{display:flex;align-items:center;justify-content:center;gap:14px;color:var(--dim)}
+.rf{fill:none;stroke:rgba(201,177,122,.42)}
+.gl.gr{stroke:var(--gd);stroke-dasharray:3 4}
+.won .bl.c1{stroke:var(--wb)}
+.mini .is circle{fill:var(--tile);stroke:var(--mis)}.mini .is.c1 circle{stroke:var(--mvs)}.mini .gl{stroke:var(--mgl)}.mbg{fill:var(--mbg)}
+.hsn{display:block}
+.hsm{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -10px 8px;padding:0 10px}
+.hsm::-webkit-scrollbar{display:none}
+.hsm .len{flex:none;height:34px;padding:0 13px;border-radius:999px;font-size:13.5px}
+.hsz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hsz .len{height:38px;border-radius:10px;font-size:15px}
+#demo{margin:0 auto 22px;padding:12px 18px;width:fit-content;max-width:100%}
+#demo svg{width:min(250px,64vw);height:auto;max-width:100%}
+#start.tight{padding-top:6px;padding-bottom:30px}#start.tight h1{font-size:36px;margin-top:2px}#start.tight .sub{margin-bottom:14px}#start.tight #demo{margin-bottom:16px;padding:8px 12px}
+#start.tight .lbl{margin-bottom:7px}#start.tight .df{margin-bottom:16px}#start.tight #md{margin-bottom:16px;height:56px}#start.tight .len{height:48px}#start.tight .main{margin-top:8px}
+/* Update-Hinweis (wie Wördle): erscheint, wenn online eine neuere Version liegt; Antippen speichert die Runde und lädt neu */
+#upd{position:fixed;left:50%;top:var(--st);transform:translate(-50%,calc(-100% - var(--st) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw / var(--z,1) - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
+#upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+#upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
+/* „Was ist neu“: liegt über allem, Knopf bleibt unten, nur die Liste scrollt */
+.wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:var(--ptx)}
+#wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}#wnok{flex:none;margin:12px 0 0}
+details.wns summary{list-style:none;cursor:pointer;flex-wrap:wrap;margin:0}details.wns summary::-webkit-details-marker{display:none}
+details.wns summary em{flex-basis:100%;font-style:normal;font-size:13.5px;color:var(--ptx);margin-top:6px;padding-right:24px;position:relative}
+details.wns summary em::after{content:"";position:absolute;right:4px;top:3px;width:7px;height:7px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .2s}
+details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wns[open] summary{margin-bottom:12px}details.wns:not([open]){padding-bottom:14px}
+.wnh strong{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(58,111,208,.18);color:#8fb0ee;border:1px solid rgba(58,111,208,.5)}.wns:not(.nw) .wnh span{color:var(--dim)}
+.wns{margin:0 0 6px}.wns+.wns{border-top:1px solid var(--line);padding-top:16px}.wnh{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.wnh span{font:600 12.5px "Geist Mono",monospace;color:var(--gold);padding:0;letter-spacing:.02em}.wnh small{font-size:13px;color:var(--dim)}
+.wnpic{display:flex;justify-content:center;align-items:center;gap:14px;min-height:84px;margin:0 0 12px;padding:10px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.12),rgba(201,177,122,0) 62%),#1e1f21;overflow:hidden}
+.wnpic>svg{display:block;height:110px;width:auto;max-width:100%;overflow:visible}
+.wnb{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap}.wnb small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.wnw{width:150px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.wnw b{display:block;font-size:12px;margin-bottom:7px}.wnw i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px}.wnw i.s{width:60%}
+.wnw u{display:block;text-decoration:none;font:500 9px "Geist Mono",monospace;color:var(--gold);margin-top:7px}
+.wnw .wg{height:auto;background:var(--gold-d);border:1px solid var(--gold);border-radius:7px;padding:5px 6px;margin:0 0 7px}.wnw .wg i{background:rgba(201,177,122,.45);margin-top:3px}.wnw .wg i:first-child{margin-top:0}
+.wnw .wr{display:flex;align-items:center;gap:6px;margin-top:5px}.wnw .wr svg{flex:none;width:18px;height:18px}.wnw .wr i{flex:1;margin:0}
+.wmenu{width:210px;background:#232427;border:1px solid var(--line);border-radius:12px;padding:4px}.wmenu div{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;line-height:1.2;border:1px solid transparent}.wmenu div.on{background:var(--gold-d);border-color:var(--gold)}.wmenu div.on b{color:var(--gold)}.wmenu svg{flex:none;width:28px;height:28px}.wmenu b{display:block;font-size:11px}.wmenu small{display:block;font-size:9px;color:var(--dim)}
+.wapp{display:flex;flex-direction:column;align-items:center;gap:4px}.wapp img{width:46px;height:46px;border-radius:11px;border:1px solid var(--line)}.wapp small{font-size:10px;color:var(--tx)}
+.winfo{display:flex;align-items:center;gap:6px;font:500 11.5px "Geist Mono",monospace;color:var(--dim);white-space:nowrap}.winfo b{color:var(--gold);font-weight:500}
+.wdev{display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--bg);flex:none}.wdev svg{display:block;width:78%;height:auto;overflow:visible}.wdev.ph{width:46px;height:88px;border-radius:9px}.wdev.pad{width:104px;height:136px;border-radius:11px;border-color:var(--gold)}
+.wcol{display:flex;flex-direction:column;align-items:center;gap:8px}
+.wnvp{width:220px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}.wnvt{align-self:stretch;height:30px;border-radius:9px;background:var(--panel);border:1px solid var(--line);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}.wnvp u{font:500 10px "Geist Mono",monospace;color:var(--dim);text-decoration:underline dotted;text-underline-offset:3px;padding:4px 6px;border:1px dashed var(--gold);border-radius:7px}
+#wn .wv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
+#wnok{width:100%;height:48px;border-radius:14px;background:var(--mb);color:var(--mt);font-weight:600;font-size:16px}
+/* Darstellung: Auswahl in den Einstellungen (unverändert aus Wordle) */
+.thm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.tho{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;background:var(--tile);border:1px solid var(--line);text-align:left}
+.tho b{font-size:15px;font-weight:600;margin-top:8px}.tho small{font-size:12px;color:var(--dim)}
+.tho.on{background:var(--gold-d);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.tho.on b{color:var(--gold)}
+.thp{width:100%;height:84px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid}
+.thp i{display:block;font-style:normal}.thp .h{font:700 17px Geist,sans-serif;letter-spacing:-.02em}
+.thp>span{display:flex;gap:3px}.thp>span i{width:16px;height:16px;border-radius:4px}.thp i.c{background:#4f7a5a}.thp i.p{background:#a98a3f}
+.thp .b{width:62px;height:11px;border-radius:4px}
+.thp.dk{background:#1b1c1e;border-color:#3b3c40}.thp.dk .h{color:#c9b17a}.thp.dk>span i:last-child{background:#2d2e31;border:1px solid #3b3c40}.thp.dk .b{background:#c9b17a}
+.thp.lt0{background:#f0f0f2;border-color:#cfd0d6}.thp.lt0 .h{color:#876519}.thp.lt0>span i:last-child{background:#fff;border:1px solid #b9bbc3}.thp.lt0 .b{background:#d6b565}.thp.lt0 i.c{background:#4e9a5f}.thp.lt0 i.p{background:#c9a133}
+.thp.hc0{background:#fff;border:2px solid #000}.thp.hc0 .h{color:#000}.thp.hc0>span i:last-child{background:#fff;border:2px solid #000}.thp.hc0 .b{background:#ffd60a;border:1.5px solid #000}.thp.hc0 i.c{background:#178a3a}.thp.hc0 i.p{background:#ffc400}
+.wcog{display:flex;align-items:center;gap:12px}.wcog .g{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--dim)}
+.wcog .thp{width:74px;height:58px;gap:4px}.wcog .thp .h{font-size:12px}.wcog .thp>span i{width:10px;height:10px;border-radius:3px}.wcog .thp .b{width:38px;height:7px}
+/* Nach Spielende: Ergebnisleiste und Knöpfe */
+#endb{flex:none;padding:6px 0 4px}
+#res{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px;padding:0 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:15px;color:var(--dim)}
+#res span{flex:none}#res b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(15px,4.6vw,20px) "Geist Mono",monospace;color:var(--gold)}
+.finb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+.finb .main{height:54px;min-width:0;max-width:none;margin:0;padding:0 8px;white-space:nowrap}
+.finb .ghost,#mb #cf.ghost{background:var(--panel);border:1px solid var(--line);color:var(--tx)}
+#finh,#mb #cf,.wend .main{display:flex;align-items:center;justify-content:center;gap:8px}
+#app.end .ctl{display:none!important}
+.wend{width:270px;max-width:100%}.wend .finb{margin:0}.wend .finb .main{height:42px;font-size:13px;border-radius:12px;gap:6px}.wend svg{width:17px;height:17px}
+/* Hell: Farben wie Wordle (anleitungen/darstellung.md); nur Farben, Rahmen und Schatten, keine Größen */
+html.lt{--bg:#f0f0f2;--panel:#ffffff;--tile:#ffffff;--line:#cfd0d6;--tx:#1d1e22;--dim:#5e616a;--gold:#8a6516;--gold-d:#f8eed5;--br:#7d6a3c;--red:#b3402f;
+  --gl:#d9dade;--gd:#e2e3e7;--is:#9a9da6;--rt:#b3402f;--blk:#e0402a;--hin:#e8b21e;
+  --cl:#2f6fb0;--cf:#dceaf8;--ct:#1c4a7a;--vl:#7a5cc0;--vf:#f1ecfb;--vs:#9a83cf;--vt:#4a3388;--vof:#ddd0f6;--vos:#6a4bb5;--vot:#4a3388;
+  --rk:#b4b0a6;--rks:#8b867a;--rkl:#e4e1d9;--qt:#7b6a3f;--wb:#b38a2c;--wf:#d6b565;--wt:#2a2210;
+  --mbg:#f0f0f2;--mgl:#d9dade;--mgd:#e2e3e7;--mis:#9a9da6;--mvs:#7a5cc0;--mb:#d6b565;--mt:#2a2210;--ptx:#33353b;color-scheme:light;background:var(--bg)}
+html.lt .main,html.lt #pzb,html.lt #wnok{box-shadow:0 1px 2px rgba(90,65,10,.22),0 6px 16px rgba(90,65,10,.12)}
+html.lt .main.ghost,html.lt #res,html.lt .pb,html.lt .ib,html.lt .len,html.lt .hx,html.lt .tho{box-shadow:0 1px 2px rgba(20,22,30,.06)}
+html.lt .main.dng{background:#b3402f}
+html.lt .len.on,html.lt #md,html.lt .tho.on,html.lt .mo.on,html.lt .hmd,html.lt .wmenu div.on{border-color:#b38a2c;box-shadow:inset 0 0 0 1px #b38a2c}
+html.lt .is.ok:not(.c1):not(.cm) circle{stroke:#b38a2c}
+html.lt #ttl{color:#33353b}
+html.lt #demo{background:#fff;box-shadow:0 1px 2px rgba(20,22,30,.06),0 8px 22px rgba(20,22,30,.07)}html.lt #demo .ul{stroke:#fff}
+html.lt .rf{stroke:rgba(179,138,44,.6)}
+html.lt #tm .mi{box-shadow:0 1px 2px rgba(20,22,30,.15)}
+html.lt #app.pz #tm{border-color:#b38a2c;box-shadow:0 0 0 1px #b38a2c}
+html.lt #pen{color:#b3402f;background:#fff;border-color:#e0a596;box-shadow:0 4px 14px rgba(20,22,30,.15)}
+html.lt #toast{box-shadow:0 8px 22px rgba(20,22,30,.15)}
+html.lt .swr[aria-checked="true"] i{background:#d6b565}html.lt .swr i{background:#c4c6cc}
+html.lt #mo,html.lt #hs,html.lt #wn{background:rgba(20,21,24,.4)}html.lt #mdl{background:rgba(20,21,24,.28)}
+html.lt .hbox{box-shadow:0 18px 50px rgba(20,22,30,.22)}
+html.lt .mdb,html.lt .wmenu{background:var(--panel);box-shadow:0 18px 44px rgba(20,22,30,.22)}
+html.lt .hst{background:#f7f7f9}html.lt .hs tr.hl td{border-color:#b38a2c}
+html.lt #xs0{color:#3d4047}
+html.lt .wnh strong{color:#2456b3}html.lt .wnpic{background:#f5f5f7}html.lt .wnpic .ul{stroke:#f5f5f7}html.lt .wnb{box-shadow:0 8px 22px rgba(40,60,110,.3)}
+html.lt #upd{box-shadow:0 10px 30px rgba(40,60,110,.3)}
+/* Kontrast: Schwarz auf Weiß, 2-px-Rahmen, kräftige Farben, keine Schatten */
+html.hc{--bg:#fff;--panel:#fff;--tile:#fff;--line:#000;--tx:#000;--dim:#2b2b2b;--gold:#000;--gold-d:#fff4c2;--br:#000;--red:#d0021b;
+  --gl:#b5b5b5;--gd:#cccccc;--is:#000;--rt:#b00015;--blk:#d0021b;--hin:#ffc400;
+  --cl:#0b57d0;--cf:#cfe0ff;--ct:#062e6f;--vl:#8a1fd6;--vf:#fff;--vs:#8a1fd6;--vt:#5b0f94;--vof:#e6c8ff;--vos:#8a1fd6;--vot:#4a0a7a;
+  --rk:#7a7a7a;--rks:#000;--rkl:#fff;--qt:#000;--wb:#000;--wf:#ffd60a;--wt:#000;
+  --mbg:#fff;--mgl:#c4c4c4;--mgd:#d6d6d6;--mis:#000;--mvs:#8a1fd6;--mb:#ffd60a;--mt:#000;--ptx:#000;color-scheme:light;background:#fff}
+html.hc .main,html.hc #pzb,html.hc #wnok{border:2px solid #000;font-weight:700;box-shadow:none}
+html.hc .main.ghost,html.hc #res{background:#fff;color:#000;border:2px solid #000}
+html.hc #mb #cf.ghost{border:2px solid #000}
+html.hc .main.dng{color:#fff}
+html.hc .len,html.hc .ib,html.hc .pb,html.hc .hx,html.hc .hsx0,html.hc .tho,html.hc #md{border:2px solid #000;background:#fff;color:#000}
+html.hc .pb{font-weight:600}html.hc .len small,html.hc .cont small,html.hc #ver{opacity:1}
+html.hc .len.on,html.hc #md,html.hc .tho.on,html.hc .mo.on,html.hc .hmd,html.hc .wmenu div.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px #000}
+html.hc .len.on{font-weight:700}
+html.hc #md{padding:0 13px 0 15px} /* gleicht den dickeren Rahmen aus */
+html.hc .is text{font-weight:700}
+html.hc .is circle{stroke-width:2px}html.hc .mini .is circle{stroke-width:1.2px}
+html.hc .is.ok:not(.c1):not(.cm) circle{fill:#ffd60a}
+html.hc .is.ov circle{stroke-width:3.5px}
+html.hc #ttl{color:#000}
+html.hc #demo{background:#fff;border-color:#000;box-shadow:inset 0 0 0 1px #000}
+html.hc .rf{stroke:#000}
+html.hc #tm .mi{border:2px solid #000;box-shadow:none;width:19px;height:19px}
+html.hc #app.pz #tm{border-color:#000;box-shadow:0 0 0 1px #000}html.hc #pz small{color:#000;font-weight:700}
+html.hc #pen{color:#a4493d;background:#fff;border:2px solid #a4493d;font-weight:700;box-shadow:none}
+html.hc #toast{border:2px solid #000}
+html.hc .swr{border:2px solid #000;background:#fff;color:#000}html.hc .swr small{color:#000}html.hc .swr i{background:#fff;border:2px solid #000}html.hc .swr i::after{background:#000;top:1px;left:1px;box-shadow:none}html.hc .swr[aria-checked="true"] i{background:#ffd60a}
+html.hc #mo,html.hc #hs,html.hc #wn,html.hc #mdl{background:rgba(0,0,0,.55)}
+html.hc .hbox,html.hc .mdb,html.hc .wmenu{border:2px solid #000;background:#fff;box-shadow:none}
+html.hc #xs0{color:#000}
+html.hc .wnh strong{color:#0b3d91}html.hc .wnpic{background:#fff;border-color:#000}html.hc .wnb{box-shadow:none}
+html.hc #upd{border:2px solid #000}
+#hsmv{margin:10px 0 12px;text-align:center}#hsmv button{height:44px;padding:0 18px;margin-top:4px;border-radius:12px;background:var(--gold-d);border:1px solid var(--gold);color:var(--gold);font-size:15px;font-weight:600}#hsmv .hint{margin:0 0 6px;font-size:13px;color:var(--tx)}html.hc #hsmv button{border:2px solid #000;background:#fff4c2;color:#000}
+</style>
+</head>
+<body>
+<section id="start">
+  <h1>Brücken</h1>
+  <p class="sub">Verbinde alle Inseln mit Brücken.</p>
+  <div id="demo"></div>
+  <div class="lbl">Spielart</div>
+  <button id="md" aria-haspopup="listbox" aria-expanded="false"><span class="t"><b id="mdn"></b><small id="mdd"></small></span><svg class="chv" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div class="lbl">Spielgröße</div>
+  <div class="df" id="szs"></div>
+  <div class="lbl">Schwierigkeit</div>
+  <div class="df" id="lvs"></div>
+  <button class="main cont" id="ct" hidden></button>
+  <button class="main" id="go">Neues Spiel</button>
+  <button class="main ghost" id="hs0">Bestenliste</button>
+  <div id="sft">
+    <button id="xs0" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+    <button id="ver" aria-label="Versionsverlauf anzeigen"></button>
+  </div>
+</section>
+<div id="app" hidden>
+  <div class="bar"><div><button class="ib" id="bk" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Spiel pausieren">00:00</button></div>
+  <!-- Title and info are centered in the free space above the board (depends on the board size) -->
+  <div id="bd"><div id="hd"><div id="ttl">Brücken</div><div id="info"></div></div><div id="brd"></div></div>
+  <div id="pal" class="ctl">
+    <button class="pb" id="un"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></b>Zurück</button>
+    <button class="pb" id="hi"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></b>Tipp</button>
+    <button class="pb" id="ck"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></b>Prüfen</button>
+  </div>
+  <div id="pz" hidden><button id="pzb"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Weiterspielen</button><small>Pause</small></div>
+  <!-- Nach Spielende statt der Tasten: Ergebnisleiste und die Wege weiter -->
+  <div id="endb" hidden><button id="res"></button><div class="finb"><button class="main ghost" id="finh"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg>Startseite</button><button class="main" id="fina">Neues Rätsel</button></div></div>
+</div>
+<button id="upd" aria-live="polite"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></button>
+<div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div class="wv" id="wnv"></div><div id="wnb"></div><button id="wnok">Los geht’s</button></div></div>
+<div id="toast"></div>
+<div id="mo" hidden><div class="hbox" id="mb"></div></div>
+<div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsmv"><button>In Denkart Games mitnehmen</button></div><div id="hsbody"></div></div></div>
+<div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
+<script>
+/*__CORE__*/
+</script>
+<script>
+const APP_VER="__VERSION__";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+// iPad im Hochformat: Faktor, mit dem das Layout die Fläche füllt; 1 auf dem iPhone und im Querformat.
+// getBoundingClientRect() und innerWidth/innerHeight liefern Bildschirm-px, darum für Layoutmaße durch Z teilen (VW, VH)
+let Z=1;const VW=()=>innerWidth/Z,VH=()=>innerHeight/Z;
+function setZ(){const w=innerWidth,h=innerHeight;Z=w>=700&&h>w?Math.max(1,Math.min(w/520,h/820)):1;
+  document.documentElement.style.setProperty("--z",Z);document.body.classList.toggle("zm",Z>1)}
+setZ();addEventListener("resize",setZ);
+function fitGap(){let g=0;try{if(Z===1&&navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
+fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
+const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Hat dieses Gerät Brücken schon einmal benutzt? (geprüft, bevor etwas gespeichert wird, für „Was ist neu“)
+const HB_SEEN=(()=>{try{for(let i=0;i<localStorage.length;i++)if(/^hb-/.test(localStorage.key(i)))return true}catch(e){}return false})();
+// App icon (home screen and browser tab), drawn at runtime: a solved mini Hashi (the former Hashi generator logo)
+function drawIcon(c){const S=c.width/180,x=c.getContext("2d");x.setTransform(S,0,0,S,0,0);x.fillStyle="#1b1c1e";x.fillRect(0,0,180,180);
+  x.fillStyle="#2d2e31";x.strokeStyle="#c9b17a";x.lineWidth=5;x.beginPath();x.roundRect(28,28,124,124,26);x.fill();x.stroke();
+  const A=[60,62],B=[120,62],C=[60,120],D=[120,120];
+  x.strokeStyle="#cdbf9c";x.lineWidth=5;x.lineCap="round";x.beginPath();
+  x.moveTo(A[0],A[1]-6);x.lineTo(B[0],B[1]-6);x.moveTo(A[0],A[1]+6);x.lineTo(B[0],B[1]+6);
+  x.moveTo(A[0],A[1]);x.lineTo(C[0],C[1]);x.moveTo(C[0],C[1]);x.lineTo(D[0],D[1]);x.stroke();
+  const isl=(p,n,gold)=>{x.fillStyle=gold?"#c9b17a":"#cdbf9c";x.beginPath();x.arc(p[0],p[1],16,0,7);x.fill();
+    x.fillStyle="#1b1c1e";x.font="700 21px Geist,-apple-system,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(n,p[0],p[1]+1.5)};
+  isl(A,"3",true);isl(B,"2");isl(C,"2");isl(D,"1")}
+try{const c=document.createElement("canvas");c.width=c.height=180;drawIcon(c);$("icon").href=$("fav").href=c.toDataURL("image/png")}catch(e){}
+
+// ---- Settings ----
+// Game sizes: grid in cells (width x height). Portrait format for the larger ones, so they fill the phone screen.
+const SZ={klein:{n:"Klein",w:7,h:7},mittel:{n:"Mittel",w:9,h:9},gross:{n:"Groß",w:10,h:13},mega:{n:"Mega",w:12,h:17}},SZK=["klein","mittel","gross","mega"];
+const LV={leicht:"Leicht",mittel:"Mittel",schwer:"Schwer"},LVK=["leicht","mittel","schwer"];
+// Difficulty diamond as in the printed booklet: empty = easy, lower half filled = medium, filled = hard
+function dia(l,s,col){s=s||12;col=col||"currentColor";const p="6,1 11,6 6,11 1,6";
+  return'<svg class="dia" viewBox="0 0 12 12" width="'+s+'" height="'+s+'" aria-hidden="true"><polygon points="'+p+'" fill="'+(l==="schwer"?col:"none")+'" stroke="'+col+'" stroke-width="1.3" stroke-linejoin="round"/>'+(l==="mittel"?'<polygon points="1,6 11,6 6,11" fill="'+col+'"/>':"")+"</svg>"}
+/*__VARIANTEN__*/
+let cfg={md:"classic",sz:"mittel",lv:"mittel"};try{const c=JSON.parse(ls.get("hb-cfg"));if(c&&SZ[c.sz]&&LV[c.lv])cfg=Object.assign(cfg,c)}catch(e){}if(!MD[cfg.md])cfg.md="classic";
+const saveCfg=()=>ls.set("hb-cfg",JSON.stringify(cfg));
+// Kurztext (d) bzw. Regel (r) einer Spielart; im Kontrast-Modus ist das goldene Netz schwarz
+const mdTx=(k,f)=>document.documentElement.classList.contains("hc")?MD[k][f].replace("Goldene","Schwarze").replace("Gold ","Schwarz "):MD[k][f];
+function cfgUI(){
+  $("mdn").textContent=MD[cfg.md].n;$("mdd").textContent=mdTx(cfg.md,"d");
+  $("szs").innerHTML=SZK.map(k=>'<button class="len'+(k===cfg.sz?" on":"")+'" data-s="'+k+'">'+SZ[k].n+"<small>"+SZ[k].w+"×"+SZ[k].h+"</small></button>").join("");
+  $("lvs").innerHTML=LVK.map(k=>'<button class="len'+(k===cfg.lv?" on":"")+'" data-l="'+k+'">'+dia(k,12)+LV[k]+"</button>").join("");
+  const sv=loadGame();$("ct").hidden=!sv;
+  if(sv)$("ct").innerHTML="Spiel fortsetzen<small>"+(sv.p.mode&&MD[sv.p.mode]&&sv.p.mode!=="classic"?MD[sv.p.mode].n+" · ":"")+SZ[sv.sz].n+" · "+LV[sv.lv]+" · "+fmt(sv.el)+"</small>";
+  $("go").className=sv?"main ghost":"main"}
+$("start").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="go"){newGame();return}
+  if(b.id==="ct"){resume();return}
+  if(b.id==="md"){mdOpen();return}
+  if(b.dataset.s)cfg.sz=b.dataset.s;else if(b.dataset.l)cfg.lv=b.dataset.l;else return;
+  saveCfg();cfgUI()};
+const ANDROID=/Android/i.test(navigator.userAgent);
+function showStart(){if(ANDROID&&history.state&&history.state.bg){history.back();return}save();clearTimeout(finT);$("app").hidden=true;$("start").hidden=false;closeM();cfgUI();showDemo();fitDemo()}
+// Auswahlliste: öffnet über dem Feld, rechts je Spielart ein kleines gelöstes Beispiel
+function mini(m){const p=exP(m),M=buildV(p);return boardSVG(p,M,p.sv,{u:12,mini:1})}
+function mdOpen(){const f=$("md"),q=f.getBoundingClientRect(),r={left:q.left/Z,top:q.top/Z,width:q.width/Z},l=$("mdl"),b=$("mdb");
+  b.innerHTML=MDK.map(k=>'<button class="mo'+(k===cfg.md?" on":"")+'" role="option" aria-selected="'+(k===cfg.md)+'" data-m="'+k+'"><span class="t"><b>'+MD[k].n+"</b><small>"+mdTx(k,"d")+"</small></span>"+mini(k)+"</button>").join("");
+  // Abstand oben und unten wie der Seiteninhalt (enthält Notch/Statusleiste und Home-Balken), damit nichts verdeckt wird
+  // Passt die Liste über das Feld, öffnet sie direkt darüber; sonst mittig zwischen der sicheren Oberkante und dem unteren Rand
+  const cs=getComputedStyle(document.body),top=safeTop(),bot=Math.max(8,parseFloat(cs.paddingBottom)||0),gb=parseFloat(document.documentElement.style.getPropertyValue("--gapb"))||0;
+  b.style.left=r.left+"px";b.style.width=r.width+"px";b.style.top=b.style.bottom="";b.style.maxHeight="";l.hidden=false;
+  const room=VH()-top-bot;if(b.offsetHeight<=r.top-6-top)b.style.bottom=(VH()-r.top+6+gb)+"px";else{b.style.top=(top+Math.max(0,(room-b.offsetHeight)/2))+"px";b.style.maxHeight=room+"px"}
+  f.classList.add("open");f.setAttribute("aria-expanded","true");const on=b.querySelector(".mo.on");if(on)on.focus({preventScroll:true})}
+// Sichere Oberkante in px (--st), für per Skript platzierte Popups
+let stP;function safeTop(){if(!stP){stP=document.createElement("div");stP.style.cssText="position:fixed;visibility:hidden;pointer-events:none;top:0;height:var(--st)";document.body.appendChild(stP)}return stP.offsetHeight||12}
+function mdClose(){$("mdl").hidden=true;$("md").classList.remove("open");$("md").setAttribute("aria-expanded","false")}
+$("mdl").onclick=e=>{const o=e.target.closest(".mo");if(o){cfg.md=o.dataset.m;saveCfg();cfgUI();showDemo();fitDemo()}mdClose()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mdl").hidden)mdClose()});
+
+// ---- Board drawing (shared by the game, the start screen example and the help) ----
+// st: bridge count per edge. opt: {ok:Set of complete islands, ov:Set of overfull islands, err, blk, hin: Sets of edges}
+// Drawn in pixel units (u = cell size in px), so that the numbers are rendered sharp at their real size
+let CLIPN=0;
+// Ringwelt: ein Randstreifen um das Brett, in dem Brücken über den Rand sichtbar weiterlaufen und sich setzen lassen
+const padOf=p=>p&&p.mode==="ring"?.9:0;
+function boardSVG(p,m,st,opt){opt=opt||{};const w=p.w,h=p.h,I=p.islands,u=opt.u||40,pd=padOf(p),W=(w+2*pd)*u,H=(h+2*pd)*u,X=v=>((v+.5+pd)*u).toFixed(1),f=v=>(v*u).toFixed(2),mini=opt.mini,col=p.col||[],hid=new Set(p.hid||[]);let s="";
+  if(mini)s+='<rect width="'+W+'" height="'+H+'" rx="'+(u*.35)+'" class="mbg"/>';
+  const gw=Math.max(mini?.6:1,u*.028).toFixed(2);
+  for(let y=0;y<h;y++)s+='<line class="gl" stroke-width="'+gw+'" x1="'+X(0)+'" y1="'+X(y)+'" x2="'+X(w-1)+'" y2="'+X(y)+'"/>';
+  for(let x=0;x<w;x++)s+='<line class="gl" stroke-width="'+gw+'" x1="'+X(x)+'" y1="'+X(0)+'" x2="'+X(x)+'" y2="'+X(h-1)+'"/>';
+  if(pd){const ex=pd+.5-.05;for(let y=0;y<h;y++)s+='<line class="gl gr" stroke-width="'+gw+'" x1="'+X(-ex)+'" y1="'+X(y)+'" x2="'+X(0)+'" y2="'+X(y)+'"/><line class="gl gr" stroke-width="'+gw+'" x1="'+X(w-1)+'" y1="'+X(y)+'" x2="'+X(w-1+ex)+'" y2="'+X(y)+'"/>';
+    for(let x=0;x<w;x++)s+='<line class="gl gr" stroke-width="'+gw+'" x1="'+X(x)+'" y1="'+X(-ex)+'" x2="'+X(x)+'" y2="'+X(0)+'"/><line class="gl gr" stroke-width="'+gw+'" x1="'+X(x)+'" y1="'+X(h-1)+'" x2="'+X(x)+'" y2="'+X(h-1+ex)+'"/>'}
+  // Diagonalen: feine Schräglinien im Raster, damit die acht Richtungen sichtbar sind
+  if(p.mode==="diag"){const dw=(gw*.8).toFixed(2);
+    for(let k=-(h-1);k<=w-1;k++){const x0=Math.max(0,k),x1=Math.min(w-1,h-1+k);if(x1>x0)s+='<line class="gl gd" stroke-width="'+dw+'" x1="'+X(x0)+'" y1="'+X(x0-k)+'" x2="'+X(x1)+'" y2="'+X(x1-k)+'"/>'}
+    for(let k=0;k<=w+h-2;k++){const x0=Math.max(0,k-(h-1)),x1=Math.min(w-1,k);if(x1>x0)s+='<line class="gl gd" stroke-width="'+dw+'" x1="'+X(x0)+'" y1="'+X(k-x0)+'" x2="'+X(x1)+'" y2="'+X(k-x1)+'"/>'}}
+  // Felsen: flacher Stein mit Lichtkante
+  for(const [rx,ry] of p.rocks||[]){const cx=(rx+.5+pd)*u,cy=(ry+.5+pd)*u,r=u*.34,P=(a,b)=>(cx+a*r).toFixed(1)+" "+(cy+b*r).toFixed(1);
+    s+='<path class="rk" stroke-width="'+f(.035)+'" stroke-linejoin="round" d="M'+P(-1,.5)+"L"+P(-.75,-.35)+"L"+P(-.1,-.82)+"L"+P(.62,-.55)+"L"+P(1,.2)+"L"+P(.6,.74)+"L"+P(-.45,.8)+'Z"/>'+(mini?"":'<path class="rk2" stroke-width="'+f(.04)+'" d="M'+P(-.4,-.2)+"L"+P(.25,-.46)+'"/>')}
+  let cid="";if(p.mode==="ring"){cid="rc"+(++CLIPN);const cl=pd*.3;s+='<clipPath id="'+cid+'"><rect x="'+f(cl)+'" y="'+f(cl)+'" width="'+(W-2*cl*u)+'" height="'+(H-2*cl*u)+'"/></clipPath>'+(opt.anim?'<rect class="rf" x="'+f(pd)+'" y="'+f(pd)+'" width="'+f(w)+'" height="'+f(h)+'" rx="'+f(.2)+'" stroke-width="'+f(mini?.05:.035)+'"/>':"")}
+  const bw=f(mini?.1:.085),ord=[...Array(m.E).keys()];
+  // Kreuzungen: zuerst waagerechte Brücken, darüber die anderen mit schmalem Spalt
+  if(p.mode==="kreuz")ord.sort((a,b)=>(m.dir[a][1]!==0)-(m.dir[b][1]!==0));
+  for(const e of ord){const v=st[e];if(!v)continue;
+    const c="bl"+(col[m.ea[e]]?" c1":"")+(opt.err&&opt.err.has(e)?" err":"")+(opt.blk&&opt.blk.has(e)?" blk":"")+(opt.hin&&opt.hin.has(e)?" hin":"")+(opt.cmE&&opt.cmE.has(e)?" cm":"")+(opt.anim?" dr":"");
+    const [dx,dy]=m.dir[e],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,offs=v===1?[0]:v===2?[-.12,.12]:[-.19,0,.19];
+    const ex=opt.anim?' pathLength="1" style="animation-delay:'+(.35+opt.anim.k++*.16).toFixed(2)+'s"':"";
+    let g="";
+    for(let [x1,y1,x2,y2] of m.seg[e].map((q,k)=>!m.wr[e]?q:k===0?[q[0],q[1],q[2]+dx,q[3]+dy]:[q[0]-dx,q[1]-dy,q[2],q[3]])){
+      if(p.mode==="kreuz"&&dy!==0&&m.xo[e].some(q=>st[q]>0)){const sh=.46/L;g+='<line class="ul" stroke-width="'+f(.12+(v-1)*.24+.14)+'" x1="'+X(x1+dx*sh*L/L)+'" y1="'+X(y1+dy*sh)+'" x2="'+X(x2-dx*sh)+'" y2="'+X(y2-dy*sh)+'"/>'}
+      for(const o of offs)g+='<line class="'+c+'"'+ex+' stroke-width="'+(v===3?f(.07):bw)+'" x1="'+X(x1+nx*o)+'" y1="'+X(y1+ny*o)+'" x2="'+X(x2+nx*o)+'" y2="'+X(y2+ny*o)+'"/>'}
+    // Über den Rand: die Brücke läuft auf beiden Seiten bis an den Rand des Randstreifens
+    s+=m.wr[e]?'<g clip-path="url(#'+cid+')">'+g+"</g>":g}
+  s+='<g class="pvg"></g>';
+  const fs=u*.54,r=f(mini?.36:.43);
+  // Gelöst: „?“-Inseln zeigen ihre Zahl; direkt nach dem Lösen (opt.rv) dreht spinQ() sie um, bis die Zahl erscheint
+  I.forEach((q,i)=>{const rv=opt.won&&opt.rv&&hid.has(i),c="is"+(col[i]?" c1":"")+(hid.has(i)?" q":"")+(rv?" rv":"")+(opt.ok&&opt.ok.has(i)?" ok":"")+(opt.ov&&opt.ov.has(i)?" ov":"")+(opt.cm&&opt.cm.has(i)?" cm":"");
+    s+='<g class="'+c+'"><circle cx="'+X(q[0])+'" cy="'+X(q[1])+'" r="'+r+'" stroke-width="'+f(mini?.07:.05)+'"/>'+(mini?"":'<text x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'"'+(rv?' class="rn"':"")+'>'+(hid.has(i)&&!opt.won?"?":q[2])+"</text>"+(rv?'<text class="rq" x="'+X(q[0])+'" y="'+((q[1]+.5+pd)*u+fs*.355).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">?</text>':""))+"</g>"});
+  return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+" "+H+'"'+(opt.won?' class="won"':mini?' class="mini"':"")+">"+s+"</svg>"}
+// Klassisches Rätsel aus dem Generator in das gemeinsame Format bringen
+function fromCore(b){const p={w:b.w,h:b.h,islands:b.islands.map(q=>q.slice()),mode:"classic"};p.sv=svOf(buildV(p),b.solution);return p}
+// Beispiel auf der Startseite: das gelöste Beispiel der gewählten Spielart, Brücken zeichnen sich nacheinander
+function showDemo(){try{const m=cfg.md;if($("demo").dataset.m===m)return;$("demo").dataset.m=m;const p=exP(m),M=buildV(p);
+  $("demo").innerHTML=boardSVG(p,M,p.sv,{ok:new Set(p.islands.map((_,i)=>i)),u:48,anim:{k:0}});fitDemo()}catch(e){console.error(e)}}
+// Startseite passt auf eine Seite: das Beispiel schrumpft um so viel, wie sonst gescrollt werden müsste
+// Erst die Abstände etwas enger, dann das Beispiel kleiner (nicht unter 56 px)
+function fitDemo(){const s=$("start"),v=$("demo").querySelector("svg");if(!v||s.hidden)return;v.style.width="";s.classList.remove("tight");
+  if(s.scrollHeight<=s.clientHeight)return;s.classList.add("tight");
+  const over=s.scrollHeight-s.clientHeight;if(over>0){const r=v.getBoundingClientRect(),h=Math.max(56,r.height/Z-over-1);v.style.width=(h*r.width/r.height).toFixed(1)+"px"}}
+addEventListener("resize",fitDemo);
+showDemo();
+
+// ---- Game ----
+let P,M,SOL,st,hist=[],errs=new Set(),blk=new Set(),hin=new Set(),gSz="mittel",gLv="mittel",gMd="classic",t0=0,tEnd=0,pzAt=0,won=false,finT=0,gid=0,hints=0,NB,POS;
+const fmt=ms=>{const t=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
+function newGame(){closeM();toast(cfg.lv==="schwer"?"Schweres Rätsel wird gesucht …":"Rätsel wird erzeugt …");setTimeout(()=>{
+  const s=SZ[cfg.sz];let p=null;
+  // Klassisch aus dem gemeinsamen Generator, die anderen Spielarten aus generateV (beide nur eindeutige Rätsel)
+  const make=()=>cfg.md==="classic"?fromCore(HashiCore.generate(s.w,s.h,cfg.lv,(Math.random()*4294967296)>>>0)):generateV(cfg.md,s.w,s.h,cfg.lv);
+  // Schwer: in gut einer Sekunde mehrere Kandidaten verschärfen und den schwersten nehmen (mehrmals vorausdenken)
+  if(cfg.lv==="schwer")try{p=pickHard(make,1300)}catch(e){}
+  for(let k=0;k<6&&!p;k++){try{p=make()}catch(e){}}
+  if(!p){toast("Kein Rätsel gefunden, bitte nochmal versuchen");return}
+  setup(p,cfg.sz,cfg.lv,null,0,0);toast("Rätsel bereit")},40)}
+function setup(p,sz,lv,state,el,hn,pz){
+  if(!p.sv&&p.solution)p=fromCore(p);
+  P=p;gSz=sz;gLv=lv;gMd=MD[p.mode]?p.mode:"classic";M=buildV(p);SOL=Int8Array.from(p.sv);
+  st=new Int8Array(M.E);if(state&&state.length===M.E)state.forEach((v,e)=>st[e]=v);
+  // Neighbors per island and direction (edge index), and island lookup by cell
+  POS=new Map();p.islands.forEach((q,i)=>POS.set(q[1]*p.w+q[0],i));
+  hist=[];errs=new Set();blk=new Set();hin=new Set();won=false;endOff();hl=-1;fitK="";tEnd=0;t0=Date.now()-(el||0);pzAt=pz?Date.now():0;$("app").classList.toggle("pz",!!pzAt);$("pz").hidden=!pzAt;hints=hn||0;gid++;clearTimeout(finT);
+  $("start").hidden=true;$("app").hidden=false;if(ANDROID&&!(history.state&&history.state.bg))try{history.pushState({bg:1},"")}catch(e){}render();tickT();save()}
+const deg=i=>M.inc[i].reduce((a,e)=>a+st[e],0);
+function connected(){const n=M.n,p=Array.from({length:n},(_,i)=>i),f=x=>{while(p[x]!==x)x=p[x]=p[p[x]];return x};let c=n;
+  for(let e=0;e<M.E;e++)if(st[e]>0){const a=f(M.ea[e]),b=f(M.eb[e]);if(a!==b){p[a]=b;c--}}return c===1}
+function solved(){return solvedV(P,M,st,deg)}
+let CS=30;
+function render(){
+  const ok=new Set(),ov=new Set(),hd=new Set(P.hid||[]);for(let i=0;i<M.n;i++){const d=deg(i),n=P.islands[i][2];if(hd.has(i)){if(won)ok.add(i)}else if(d===n)ok.add(i);else if(d>n)ov.add(i)}
+  // Long press highlight: the group of islands already connected to the pressed island
+  let cm=null,cmE=null;if(hl>=0&&!won){cm=new Set([hl]);cmE=new Set();const q=[hl];
+    while(q.length){const i=q.pop();for(const e of M.inc[i])if(st[e]>0){cmE.add(e);const j=M.ea[e]===i?M.eb[e]:M.ea[e];if(!cm.has(j)){cm.add(j);q.push(j)}}}}
+  const bd=$("brd");calcCS();bd.innerHTML=boardSVG(P,M,st,{u:CS,ok,ov,err:errs,blk,hin,won,rv:won&&Date.now()-tEnd<250,cm,cmE});
+  const sv=bd.querySelector("svg");const pd=padOf(P);sv.setAttribute("width",Math.round(CS*(P.w+2*pd)));sv.setAttribute("height",Math.round(CS*(P.h+2*pd)));
+  // The board stays centered as before; the title block is centered in the free space above it
+  $("hd").style.height=Math.max(0,(sv.getBoundingClientRect().top-$("bd").getBoundingClientRect().top)/Z)+"px";
+  // Counter = islands with exactly as many bridges as their number; while a group is shown, its size instead
+  $("info").innerHTML=dia(gLv,11)+"<span>"+LV[gLv]+" · "+(gMd!=="classic"?MD[gMd].n+" ":"")+P.w+"×"+P.h+" · "+(cm?'Gruppe: <b style="color:var(--cl)">'+cm.size+"</b> "+(cm.size===1?"Insel":"Inseln"):"<b>"+ok.size+"</b>/"+M.n+(gMd!=="classic"?"":" fertige Zahlen"))+"</span>";
+  $("un").disabled=!hist.length||won}
+function calcCS(){const bd=$("bd"),pd=padOf(P);CS=Math.max(10,Math.min(bd.clientWidth/(P.w+2*pd),(bd.clientHeight-72)/(P.h+2*pd),Z>1?78:64))}
+let fitK="";function fit(){if(!P)return;const k=$("bd").clientWidth+"x"+$("bd").clientHeight;if(k===fitK)return;fitK=k;render()}
+// ---- Input ----
+// Drag from an island towards a neighbor: adds a bridge (0 -> 1 -> 2 -> 0). A tap on the water between two islands does the same.
+let drag=null,tapE=-1,hl=-1,lpT=0;
+// Long press on an island (0.45 s without moving): highlight its connected group as long as the finger stays down
+function pt(e){const r=$("brd").querySelector("svg").getBoundingClientRect(),pd=padOf(P);return[(e.clientX-r.left)/r.width*(P.w+2*pd)-.5-pd,(e.clientY-r.top)/r.height*(P.h+2*pd)-.5-pd]}
+function islandAt(x,y){const cx=Math.round(x),cy=Math.round(y);if(cx<0||cy<0||cx>=P.w||cy>=P.h)return -1;const i=POS.get(cy*P.w+cx);return i!==undefined&&Math.hypot(x-cx,y-cy)<.56?i:-1}
+// Antippen des Wassers: nächstgelegene Brückenstrecke (alle Richtungen, auch über den Rand)
+function edgeAt(x,y){let best=-1,bs=1e9;
+  // Über den Rand: nur das Ende an der echten Insel freihalten, das andere Ende liegt außerhalb (gegenüber)
+  for(let e=0;e<M.E;e++)M.seg[e].forEach(([x1,y1,x2,y2],k)=>{const vx=x2-x1,vy=y2-y1,L2=vx*vx+vy*vy,L=Math.sqrt(L2),w=M.wr[e];let t=((x-x1)*vx+(y-y1)*vy)/L2;
+    if(t*L<(w&&k===1?0:.3)||t*L>L-(w&&k===0?0:.3))return;const d=Math.hypot(x-x1-t*vx,y-y1-t*vy);if(d>.42)return;const sc=d-(st[e]>0?.25:0);if(sc<bs){bs=sc;best=e}})
+  return best}
+function preview(){const g=$("brd").querySelector(".pvg");if(!g)return;
+  if(!drag||drag.e<0){g.innerHTML="";return}
+  const k=.5+padOf(P),cp=M.wr[drag.e]?' clip-path="url(#'+($("brd").querySelector("clipPath")||{}).id+')"':"";
+  g.innerHTML='<g'+cp+'>'+M.seg[drag.e].map(([x1,y1,x2,y2])=>'<line class="pv" stroke-width="'+CS*.22+'" x1="'+(x1+k)*CS+'" y1="'+(y1+k)*CS+'" x2="'+(x2+k)*CS+'" y2="'+(y2+k)*CS+'"/>').join("")+"</g>"}
+// Wischrichtung: die Brücke der Insel, deren Richtung am besten zur Fingerbewegung passt
+function edgeDir(i,dx,dy){const L=Math.hypot(dx,dy);let best=-1,bd=gMd==="diag"?.9:.7;
+  for(const e of M.inc[i]){const [ux,uy]=M.dir[e],s=M.ea[e]===i?1:-1,k=(ux*dx+uy*dy)*s/(L*Math.hypot(ux,uy));if(k>bd){bd=k;best=e}}return best}
+$("bd").addEventListener("pointerdown",e=>{if(won||pzAt||!P||!$("brd").querySelector("svg"))return;const [x,y]=pt(e),i=islandAt(x,y);tapE=-1;
+  clearTimeout(lpT);
+  if(i>=0){drag={i,e:-1,far:false};render();try{$("bd").setPointerCapture(e.pointerId)}catch(_){}
+    lpT=setTimeout(()=>{if(!drag||drag.i!==i||drag.far)return;drag=null;hl=i;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}render()},450);return}
+  tapE=edgeAt(x,y)});
+$("bd").addEventListener("pointermove",e=>{if(!drag)return;const [x,y]=pt(e),q=P.islands[drag.i],dx=x-q[0],dy=y-q[1];let ne=-1;
+  if(Math.hypot(dx,dy)>.3){drag.far=true;clearTimeout(lpT)}
+  if(Math.hypot(dx,dy)>.45)ne=edgeDir(drag.i,dx,dy);
+  if(ne!==drag.e){drag.e=ne;preview()}});
+function up(e){clearTimeout(lpT);if(hl>=0){hl=-1;tapE=-1;render();return}if(drag){const ed=drag.e;drag=null;if(ed>=0)cycle(ed);else render();return}
+  if(tapE>=0&&e.type==="pointerup"){const [x,y]=pt(e);if(edgeAt(x,y)===tapE)cycle(tapE)}tapE=-1}
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+function cycle(e){const a=M.ea[e],b=M.eb[e],hd=new Set(P.hid||[]),na=hd.has(a)?99:P.islands[a][2],nb=hd.has(b)?99:P.islands[b][2],mx=Math.min(M.mx,na,nb);let v=st[e]+1;if(v>mx)v=0;
+  if(st[e]===0&&v>0){const bl=M.cross[e].filter(f=>st[f]>0);if(bl.length){blk=new Set(bl);render();setTimeout(()=>{blk=new Set();if(!won)render()},950);toast("Brücken dürfen sich nicht kreuzen");return}}
+  hist.push(Array.from(st));st[e]=v;errs=new Set();hin=new Set();render();save();fin()}
+$("un").onclick=()=>{if(won||!hist.length)return;st=Int8Array.from(hist.pop());errs=new Set();hin=new Set();render();save()};
+// Hint: first corrects a wrong bridge, otherwise adds a missing one (+30 s)
+$("hi").onclick=()=>{if(won)return;const wrong=[],miss=[];for(let e=0;e<M.E;e++){if(st[e]>SOL[e])wrong.push(e);else if(st[e]<SOL[e])miss.push(e)}
+  const L=wrong.length?wrong:miss;if(!L.length)return toast("Nichts mehr zu tun");
+  // Prefer a missing bridge at an island that already has some bridges (closer to where the player is working)
+  let e=L[rnd(L.length)];if(!wrong.length){const near=miss.filter(f=>deg(M.ea[f])>0||deg(M.eb[f])>0);if(near.length)e=near[rnd(near.length)]}
+  hist.push(Array.from(st));st[e]=SOL[e];hints++;t0-=30000;penFx();tickT();errs=new Set();hin=new Set([e]);render();save();
+  toast(wrong.length?"Falsche Brücke korrigiert":"Brücke ergänzt");fin()};
+function penFx(){const p=$("pen"),t=$("tm");[p,t].forEach(e=>e.classList.remove("on","bump"));void p.offsetWidth;p.classList.add("on");t.classList.add("bump");clearTimeout(penFx.k);penFx.k=setTimeout(()=>{p.classList.remove("on");t.classList.remove("bump")},1800)}
+// Check: marks bridges that are not part of the solution (too many bridges between two islands)
+$("ck").onclick=()=>{if(won)return;errs=new Set();for(let e=0;e<M.E;e++)if(st[e]>SOL[e])errs.add(e);render();
+  toast(errs.size?errs.size+(errs.size===1?" falsche Brücke markiert":" falsche Brücken markiert"):"Bisher alles korrekt")};
+// „?“-Inseln drehen sich nach dem Lösen mehrfach um die eigene Achse, erst schnell, dann immer langsamer, und bleiben auf ihrer Zahl stehen
+function spinQ(){const gs=[...document.querySelectorAll("#brd .is.rv")];if(!gs.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const D=3000,HT=9,st0=performance.now(),dl=Math.min(250,1000/gs.length);
+  (function f(now){let live=false;gs.forEach((g,k)=>{const t=Math.min(1,Math.max(0,(now-st0-300-k*dl)/D));if(t<1)live=true;
+    const a=HT*Math.PI*(1-Math.pow(1-t,3)),back=Math.floor(a/Math.PI+.5)%2===1;
+    g.style.transform=t<1?"scaleX("+Math.max(.02,Math.abs(Math.cos(a))).toFixed(3)+")":"";
+    g.querySelector(".rn").style.opacity=back?1:0;g.querySelector(".rq").style.opacity=back?0:1});
+    if(live&&g0())requestAnimationFrame(f)})(st0);
+  function g0(){return gs[0].isConnected}}
+function fin(){if(won||!solved())return;won=true;tEnd=Date.now();drag=null;render();spinQ();ls.del("hb-game");
+  const ms=tEnd-t0,k="hb-n-"+gLv,b="hb-b-"+gLv;ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
+  const hkey=hk(gMd,gSz),rank=hsAdd({l:gLv,w:P.w,h:P.h,t:ms,d:Date.now(),k:hints},hkey);hsCur=gSz;hsMd=gMd;
+  const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Inseln verbunden ('+(gMd!=="classic"?MD[gMd].n+', ':'')+SZ[gSz].n+' '+P.w+'×'+P.h+', Stufe '+LV[gLv]+') in <b>'+fm1(ms)+'</b>'+(hints?' mit '+hints+(hints===1?' Tipp':' Tipps'):'')+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName(gMd,gSz)+'</div>'+hsTable(hkey,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">'+HOME_SVG+'Zur Startseite</button>';
+  const my=gid;clearTimeout(finT);
+  fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;endOn(html,{l:"Gelöst",w:fmt(ms),nw:"Neues Rätsel"})},350)})}
+// ---- Saving the running game ----
+function save(){if(!P||won)return;ls.set("hb-game",JSON.stringify({p:{w:P.w,h:P.h,islands:P.islands,mode:P.mode,rocks:P.rocks,col:P.col,hid:P.hid,sv:P.sv},sz:gSz,lv:gLv,st:Array.from(st),el:(pzAt||Date.now())-t0,k:hints,pz:pzAt?1:0}))}
+function loadGame(){try{const g=JSON.parse(ls.get("hb-game"));if(g&&g.p&&SZ[g.sz]&&LV[g.lv]&&Array.isArray(g.st))return g}catch(e){}return null}
+function resume(){const g=loadGame();if(!g)return newGame();closeM();setup(g.p,g.sz,g.lv,g.st,g.el,g.k)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!$("app").hidden)save()});
+addEventListener("pagehide",()=>{if(!$("app").hidden)save()});
+// ---- Dialogs ----
+function showM(h){$("mb").classList.remove("hlp");$("mb").innerHTML=h;$("mo").hidden=false}
+// Nach Spielende: Ergebnisleiste (öffnet das Ergebnisfenster wieder) und Knöpfe „Startseite“ / „Neues Rätsel“ statt der Tasten
+const HOME_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg>';
+let endHtml="";
+function endOn(html,o){endHtml=html;$("res").innerHTML="<span>"+o.l+"</span><b>"+o.w+"</b><span>▲ Ergebnis</span>";
+  $("fina").hidden=!o.nw;$("fina").textContent=o.nw||"";$("finh").classList.toggle("ghost",!!o.nw);
+  $("app").classList.add("end");$("endb").hidden=false;fitK="";fit();endOpen()}
+function endOff(){$("app").classList.remove("end");$("endb").hidden=true}
+function endOpen(){showM(endHtml);const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst"),r=p.getBoundingClientRect(),z=r.height/p.offsetHeight||1;p.scrollTop=Math.max(0,(h.getBoundingClientRect().top-r.top)/z+p.scrollTop-p.clientHeight/2+17)}}
+$("res").onclick=endOpen;$("finh").onclick=showStart;$("fina").onclick=()=>newGame();
+function closeM(){$("mo").hidden=true}
+// Darstellung wie in Wordle: Dunkel (Standard), Hell, Kontrast; wirkt sofort, gespeichert in hb-th. Die Vorschaukarten zeigen immer die festen Farben ihres Modus
+const THM='<div class="thm" role="radiogroup" aria-label="Darstellung"><button class="tho" role="radio" data-th="dark"><span class="thp dk"><i class="h">B</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Dunkel</b><small>Anthrazit mit Gold</small></button><button class="tho" role="radio" data-th="light"><span class="thp lt0"><i class="h">B</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Hell</b><small>Hellgrau mit Gold</small></button><button class="tho" role="radio" data-th="contrast"><span class="thp hc0"><i class="h">B</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Kontrast</b><small>Schwarz auf Weiß, kräftige Farben</small></button></div>';
+function thGet(){const t=ls.get("hb-th");return t==="light"||t==="contrast"?t:"dark"}
+function thSet(t){ls.set("hb-th",t);const r=document.documentElement;
+  r.classList.toggle("lt",t==="light");r.classList.toggle("hc",t==="contrast");
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#f0f0f2":t==="contrast"?"#ffffff":"#1b1c1e";
+  const b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content=t==="dark"?"black-translucent":"default";
+  $("mdd").textContent=mdTx(cfg.md,"d");
+  document.querySelectorAll(".tho").forEach(o=>{const on=o.dataset.th===t;o.classList.toggle("on",on);o.setAttribute("aria-checked",on)})}
+// Einstellungen (Zahnrad unten links auf der Startseite): Darstellung, Uhr anzeigen und Statistik je Schwierigkeit
+function settings(){const stt=l=>{const n=ls.get("hb-n-"+l)||0,b=+ls.get("hb-b-"+l);return dia(l,11)+" "+LV[l]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
+  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Darstellung</div>'+THM+'<div class="lbl">Spiel</div><button class="swr" id="clkSw" role="switch" aria-checked="'+!clkHide+'"><span><b>Uhr anzeigen</b><small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span><i></i></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p><div class="lbl" style="margin-top:12px">Statistik</div><p class="stt">'+LVK.map(stt).join("<br>")+'</p><button class="main" id="xok">Fertig</button>');thSet(thGet())}
+$("xs0").onclick=settings;$("bk").onclick=showStart;
+function helpEx(){try{const p=fromCore(HashiCore.generate(5,4,"leicht",4711)),m=buildV(p);return'<div class="ex">'+boardSVG(p,m,p.sv,{u:40,ok:new Set(p.islands.map((_,i)=>i))})+"</div>"}catch(e){return""}}
+// Anleitung: kleine Symbole links neben jeder Zeile
+function hIs(n,c){return'<svg viewBox="0 0 40 40" width="38" height="38"><g class="is'+(c?" "+c:"")+'"><circle cx="20" cy="20" r="15.5" stroke-width="1.6"/><text x="20" y="26.5" font-size="17">'+n+"</text></g></svg>"}
+function hBr(k){const ys=k===2?[16.5,23.5]:[20];return'<svg viewBox="0 0 44 40" width="44" height="40">'+ys.map(y=>'<line class="bl" x1="12" y1="'+y+'" x2="32" y2="'+y+'" stroke-width="2.4"/>').join("")+'<g class="is"><circle cx="9" cy="20" r="7.5" stroke-width="1.4"/><circle cx="35" cy="20" r="7.5" stroke-width="1.4"/></g></svg>'}
+const hRow=(ic,tx,k)=>'<div class="hi"><div class="ic'+(k?" k":"")+'">'+ic+"</div><span>"+tx+"</span></div>";
+function help(){const m=MD[gMd]&&gMd!=="classic"?gMd:"";
+  showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div>'+(m?'<div class="hmd"><div class="mi">'+mini(m)+'</div><div><h3>Spielart: '+MD[m].n+"</h3><p>"+mdTx(m,"r")+"</p></div></div>":"")+
+  '<p>Verbinde alle Inseln mit Brücken. Die Zahl auf jeder Insel sagt, wie viele Brücken von ihr ausgehen. Brücken verlaufen waagerecht oder senkrecht, dürfen sich nicht kreuzen und führen höchstens doppelt zwischen zwei Inseln. Am Ende müssen alle Inseln zu einem einzigen Netz verbunden sein.</p>'+helpEx()+
+  hRow(hIs(3,"ok"),"ist fertig: Sie hat genau so viele Brücken, wie ihre Zahl sagt.")+
+  hRow(hIs(2,"ov"),"hat zu viele Brücken.")+
+  hRow(hIs(4,"cm"),"gehört zur Gruppe: Hältst du eine Insel gedrückt, werden alle Inseln und Brücken blau, die schon mit ihr verbunden sind.")+
+  '<h3 class="sc">Bedienung</h3>'+
+  hRow(hBr(1),"Von einer Insel zur Nachbarinsel wischen setzt eine Brücke. Antippen des Wassers zwischen zwei Inseln wirkt genauso.")+
+  hRow(hBr(2),"Nochmal wischen macht die Brücke doppelt, ein drittes Mal entfernt sie wieder.")+
+  '<h3 class="sc">Tasten</h3>'+
+  hRow('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',"<b>Zurück</b> nimmt den letzten Zug zurück.",1)+
+  hRow('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',"<b>Tipp</b> korrigiert eine falsche Brücke oder ergänzt eine fehlende. Das kostet 30 Sekunden.",1)+
+  hRow('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>',"<b>Prüfen</b> markiert falsche Brücken rot.",1)+
+  '<h3 class="sc">Schwierigkeit</h3>'+
+  hRow(dia("leicht",20),"<b>Leicht:</b> Du kommst mit Abzählen ans Ziel.")+
+  hRow(dia("mittel",20),"<b>Mittel:</b> Zusätzlich darauf achten, dass keine Inselgruppe abgeschnitten wird.")+
+  hRow(dia("schwer",20),"<b>Schwer:</b> Du bleibst mehrmals stecken und musst jeweils einen Schritt vorausdenken.")+
+  '<p style="margin-top:16px">Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt, in jeder Spielart. Weitere Spielarten wählst du auf der Startseite.</p><button class="main" id="hpok">Los geht’s</button>');
+  $("mb").classList.add("hlp");$("mb").scrollTop=0}
+$("hp").onclick=help;
+$("mo").onclick=e=>{const t=e.target.closest("button")||e.target;
+  if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok"||t.id==="xok")closeM();
+  else if(t.classList.contains("tho"))thSet(t.dataset.th);
+  else if(t.id==="clkSw"){clkHide=!clkHide;ls.set("hb-clk",clkHide?"1":"0");$("tm").dataset.ic="";$("tm").dataset.mi="";settings();if(P)tickT()}
+  else if(t.id==="nw")newGame();
+  else if(t.id==="cf")showStart()};
+// ---- Highscores (stored locally): one list of 20 places per game size, ranked by time ----
+const HS_N=20;let hsRs=false,hsCur="mittel",hsMd="classic";
+const hsName=(m,z)=>(m!=="classic"?MD[m].n+" ":"")+SZ[z].n;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function hsLoad(k){try{const a=JSON.parse(ls.get("hb-hs-"+k)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function hsAdd(e,k){const a=hsLoad(k);let i=a.findIndex(x=>e.t<x.t);if(i<0)i=a.length;if(i>=HS_N)return 0;a.splice(i,0,e);a.length=Math.min(a.length,HS_N);ls.set("hb-hs-"+k,JSON.stringify(a));return i+1}
+function fm1(ms){const q=Math.floor(Math.max(0,+ms||0)/100),t=Math.floor(q/10);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")+"."+q%10}
+function fd(d){const x=new Date(+d);return isNaN(x)?"–":x.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})}
+function hsTable(k,hl,sm){const a=hsLoad(k).slice(0,HS_N);
+  if(!a.length)return'<div class="hse">Noch keine Einträge</div>';
+  return'<div class="hst'+(sm?" sm":"")+'"><table class="hs"><thead><tr><th>Platz</th><th>Stufe</th><th>Tipps</th><th>Zeit</th><th>Datum</th></tr></thead><tbody>'+a.map((e,i)=>'<tr class="'+(i===hl?"hl ":"")+(i<3?"tp":"")+'"><td>'+(i+1)+"</td><td>"+(LV[e.l]?dia(e.l,11):"–")+"</td><td>"+(e.k||"–")+"</td><td>"+fm1(e.t)+"</td><td>"+fd(e.d)+"</td></tr>").join("")+"</tbody></table></div>"}
+function hsFoot(k,ask){if(!hsRs||!hsLoad(k).length)return"";
+  if(!ask)return'<div class="hsf"><button class="hsx0" id="hsrst">Liste zurücksetzen</button></div>';
+  return'<div class="hsf hsq"><p>Die Liste „Bestenliste '+hsName(hsMd,hsCur)+'“ wirklich komplett löschen? Das lässt sich nicht rückgängig machen. Die anderen Listen bleiben erhalten.</p><div class="hsb2"><button class="main ghost" id="hsno">Abbrechen</button><button class="main dng" id="hsyes">Ja, zurücksetzen</button></div></div>'}
+function openHs(z,rs,m){if(rs!==undefined)hsRs=!!rs;if(m&&MD[m])hsMd=m;hsCur=z;const k=hk(hsMd,z);
+  $("hst").textContent="Bestenliste";
+  $("hsn").innerHTML='<div class="hsm">'+MDK.map(q=>'<button class="len'+(q===hsMd?" on":"")+'" data-hm="'+q+'">'+MD[q].n+"</button>").join("")+'</div><div class="hsz">'+SZK.map(q=>'<button class="len'+(q===z?" on":"")+'" data-n="'+q+'">'+SZ[q].n+"</button>").join("")+"</div>";
+  $("hsbody").innerHTML=hsTable(k,-1,false)+(hsLoad(k).length?'<div class="hint">Stufe: '+dia("leicht",10)+" leicht · "+dia("mittel",10)+" mittel · "+dia("schwer",10)+" schwer</div>":"")+hsFoot(k,false);$("hs").hidden=false;
+  const on=$("hsn").querySelector(".hsm .on");if(on)on.scrollIntoView({block:"nearest",inline:"nearest"})}
+$("hsn").onclick=e=>{const b=e.target.closest("[data-n],[data-hm]");if(!b)return;if(b.dataset.hm)openHs(hsCur,undefined,b.dataset.hm);else openHs(b.dataset.n)};
+$("hsb").onclick=()=>openHs(gSz,false,gMd);
+$("hs0").onclick=()=>openHs(cfg.sz,true,cfg.md);
+$("hsbody").onclick=e=>{const id=e.target.id;
+  if(id==="hsrst")$("hsbody").querySelector(".hsf").outerHTML=hsFoot(hk(hsMd,hsCur),true);
+  else if(id==="hsno")openHs(hsCur);
+  else if(id==="hsyes"){const z=hsCur;ls.set("hb-hs-"+hk(hsMd,z),"[]");openHs(z);toast("Liste „"+hsName(hsMd,z)+"“ zurückgesetzt")}};
+// Take the scores along to Denkart Games: every home screen icon has its own storage, so they travel as text through the
+// clipboard. dk-xid names this storage; Denkart Games uses it to count nothing twice.
+$("hsmv").onclick=async e=>{if(!e.target.closest("button"))return;const box=$("hsmv"),say=t=>{box.innerHTML='<div class="hint">'+t+'</div><button>Noch einmal kopieren</button>'};
+  let id=ls.get("dk-xid");if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);ls.set("dk-xid",id)}
+  const k={};for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(/^hb-(hs|n|b)-/.test(q))k[q]=localStorage.getItem(q)}
+  if(!Object.keys(k).length){box.innerHTML='<div class="hint">Hier gibt es noch nichts zum Mitnehmen.</div>';return}
+  const tx="DENKART1"+JSON.stringify({g:"bruecken",id,k});let ok=true;
+  try{await navigator.clipboard.writeText(tx)}catch(x){const a=document.createElement("textarea");a.value=tx;a.style.cssText="position:fixed;top:0;opacity:0;font-size:16px";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
+  say(ok?"<b>Kopiert.</b> Öffne jetzt Denkart Games, tippe auf „Einstellungen“ und dann bei „Alte Bestenlisten“ auf „Einfügen“.":"Das Kopieren hat nicht geklappt.")};
+$("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
+function fireworks(done){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
+  const c=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2)*Z,W=VW(),H=VH();
+  c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30";c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
+  const x=c.getContext("2d");x.scale(dpr,dpr);
+  const cols=thGet()==="dark"?["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"]:["#b38a2c","#d6b565","#4e9a5f","#c9a133","#8a6516"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
+  function burst(){const cx=W*(.2+Math.random()*.6),cy=H*(.1+Math.random()*.35),col=R(cols),n=48;
+    for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.2,v=70+Math.random()*140;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.8+Math.random()*.7,c:Math.random()<.75?col:R(cols)})}}
+  [0,450,900,1500,2100].forEach(d=>setTimeout(burst,d));
+  (function f(now){const dt=Math.min(.05,(now-last)/1000);last=now;x.clearRect(0,0,W,H);
+    ps.forEach(p=>{p.vx*=.985;p.vy=p.vy*.985+90*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt/p.d;if(p.l>0){x.globalAlpha=Math.max(0,p.l);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.3,0,7);x.fill()}});
+    ps=ps.filter(p=>p.l>0);x.globalAlpha=1;
+    if(now-s0<4200||ps.length)requestAnimationFrame(f);else{c.remove();done&&done()}})(s0);
+}
+// Clock: tap toggles between the running time and a clock symbol (the timer keeps running)
+let clkHide=ls.get("hb-clk")==="1";
+// Uhr: zeigt die laufende Zeit oder, in den Einstellungen abgeschaltet (hb-clk = "1"), nur ein Pause-Symbol; die Zeit läuft trotzdem.
+// Antippen pausiert das Spiel: Zeit steht, Spielfeld und Tasten weichgezeichnet, obere Leiste bleibt bedienbar.
+const CLK_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.2"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.2"/></svg>';
+const PLAY_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const MI_PZ='<svg viewBox="0 0 10 12" width="8" height="10" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg>';
+const MI_PLAY='<svg viewBox="0 0 10 12" width="8" height="10" fill="currentColor" aria-hidden="true"><path d="M1.5 1.3v9.4a.6.6 0 0 0 .9.5l7-4.7a.6.6 0 0 0 0-1L2.4.8a.6.6 0 0 0-.9.5z"/></svg>';
+function tickT(){const c=$("tm");
+  if(clkHide){const ic=pzAt?"2":"1";if(c.dataset.ic!==ic){c.innerHTML=pzAt?PLAY_SVG:CLK_SVG;c.dataset.ic=ic;c.dataset.mi="-"}return}c.dataset.ic="";
+  // Sichtbare Uhr: kleiner runder Aufkleber unten rechts zeigt, dass Antippen pausiert (in der Pause ein Abspiel-Dreieck); nach dem Lösen weg
+  const ic=won?"":pzAt?"p":"z";if(c.dataset.mi!==ic||!c.querySelector("span")){c.innerHTML=(ic?'<i class="mi">'+(ic==="p"?MI_PLAY:MI_PZ)+"</i>":"")+"<span></span>";c.dataset.mi=ic}
+  c.querySelector("span").textContent=fmt((tEnd||pzAt||Date.now())-t0)}
+function pzSet(on){if(on){if(pzAt||won||!P||$("app").hidden)return;pzAt=Date.now();drag=null;render()}else if(pzAt){t0+=Date.now()-pzAt;pzAt=0}else return;
+  $("app").classList.toggle("pz",!!pzAt);$("pz").hidden=!pzAt;$("tm").setAttribute("aria-label",pzAt?"Weiterspielen":"Spiel pausieren");tickT();save()}
+$("tm").onclick=()=>pzSet(!pzAt);
+$("pzb").onclick=()=>pzSet(false);
+setInterval(()=>{if(t0&&!$("app").hidden)tickT()},500);
+addEventListener("resize",()=>{if(!$("app").hidden)fit()});
+$("bd").addEventListener("contextmenu",e=>e.preventDefault());
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!$("app").hidden)fit()}).observe($("bd"));
+addEventListener("orientationchange",()=>setTimeout(()=>{if(!$("app").hidden)fit()},300));
+// Android-Zurück-Taste (nur Android, iPhone bleibt unverändert): schließt erst offene Fenster, dann zurück zur Startseite (statt die App zu beenden)
+addEventListener("popstate",()=>{if(!ANDROID||$("app").hidden)return;
+  if(!$("mo").hidden||!$("hs").hidden){closeM();$("hs").hidden=true;try{history.pushState({bg:1},"")}catch(e){}return}
+  showStart()});
+// Service Worker: Offline-Start und die installierte Version bleibt, bis der Update-Hinweis angetippt wird
+if("serviceWorker" in navigator&&isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("bruecken-sw.js",{scope:"./bruecken.html"}).catch(()=>{}));
+// Neue Version: im Hintergrund prüfen (alle 5 Minuten und bei jeder Rückkehr zur App), Banner zeigen,
+// Antippen speichert die Runde und lädt neu. Nach dem Update erscheint einmal „Was ist neu“.
+// Je Eintrag: {h: kurzer Titel, t: ein kurzer Satz, img: Bild nur bei neuen Funktionen, bei reinen Korrekturen weglassen}
+// Kleine Bilder aus den echten Brettern, Inseln und Knöpfen des Spiels (keine Bilddateien)
+const wP=h=>'<div class="wnpic">'+h+'</div>';
+const wBd=(m,u)=>{const p=exP(m),q=buildV(p);return boardSVG(p,q,p.sv,{u:u||40,ok:new Set(p.islands.map((_,i)=>i))})};
+const wMn=m=>{const p=exP(m);return boardSVG(p,buildV(p),p.sv,{u:12,mini:1})};
+const WN_PIC={
+  banner:()=>wP('<div class="wnb"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></div>'),
+  list:()=>wP('<div class="wnw"><b>Was ist neu</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div>'),
+  help:()=>wP('<div class="wnw"><b>Anleitung</b><div class="wg"><i></i><i class="s"></i></div><div class="wr">'+hIs(3)+'<i></i></div><div class="wr">'+hIs(2,"ok")+'<i class="s"></i></div></div>'),
+  install:()=>wP('<div class="wapp"><img src="'+$("icon").href+'" alt=""><small>Brücken</small></div>'),
+  ring:()=>wP(wBd("ring")),
+  frage:()=>wP('<div class="wnq">'+hIs("?")+'<span>→</span>'+hIs("?","ok")+'</div>'),
+  modes:()=>wP('<div class="wmenu">'+["felsen","drei","ring"].map((m,i)=>'<div'+(i===1?' class="on"':"")+'>'+wMn(m)+'<span><b>'+MD[m].n+'</b><small>'+MD[m].d+'</small></span></div>').join("")+'</div>'),
+  count:()=>wP('<div class="winfo">'+dia("mittel",11)+'<span>Mittel · 9×9 · <b>7</b>/18 fertige Zahlen</span></div>'),
+  ver:()=>wP('<div class="wnvp"><span class="wnvt">Bestenliste</span><u>v2026-12-19.3</u></div>'),
+  first:()=>wP(wBd("classic")),
+  theme:()=>wP('<div class="wcog"><span class="thp dk"><i class="h">B</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><span class="thp lt0"><i class="h">B</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><span class="thp hc0" style="outline:2px solid #ffd60a;outline-offset:2px"><i class="h">B</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span></div>'),
+  end:()=>wP('<div class="wend"><div class="finb"><span class="main ghost">'+HOME_SVG+'Startseite</span><span class="main">Neues Rätsel</span></div></div>'),
+  ipad:()=>wP('<div class="wdev ph">'+wBd("classic")+'</div><div class="wdev pad">'+wBd("classic")+'</div>'),
+  pause:()=>wP('<div class="wcol"><span class="ib" style="width:auto;min-width:80px;padding:0 10px;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;font:500 15px Geist Mono,monospace;color:var(--gold)"><i class="mi" style="position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center">'+MI_PZ+'</i>03:27</span><span style="display:flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:12px;background:var(--mb);color:var(--mt);font-weight:600;font-size:14px">'+PLAY_SVG.replace('width="20" height="20"','width="16" height="16"')+'Weiterspielen</span></div>'),
+  clksw:()=>wP('<div class="wtg"><div class="swr" aria-checked="true"><span><b>Uhr anzeigen</b><small>Die Zeit läuft trotzdem.</small></span><i></i></div></div>'),
+  gear:()=>wP('<div class="wcol"><div class="wnvp" style="flex-direction:row;justify-content:space-between;align-items:center"><span style="color:var(--tx);border:1px dashed var(--gold);border-radius:8px;padding:3px;display:flex">'+$("xs0").innerHTML.replace('width="30" height="30"','width="24" height="24"')+'</span><u style="border:0">v2026-12-20.2</u></div><div class="wtg"><div class="swr" aria-checked="true"><span><b>Uhr anzeigen</b></span><i></i></div></div></div>')
+};
+// Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
+const WHATS_NEW={
+  "2026-12-22.2":[{h:"Umzug zu Denkart Games",t:"In der Bestenliste kannst du deine Bestzeiten nach Denkart Games mitnehmen. Hier bleiben sie erhalten."}],
+  "2026-12-22.1":[{img:"theme",h:"Dunkel, Hell oder Kontrast",t:"Über das Zahnrad stellst du die Darstellung ein."},{img:"end",h:"Nach dem Spiel geht es klarer weiter",t:"Unter dem fertigen Spielfeld stehen jetzt zwei Knöpfe: „Startseite“ und „Neues Rätsel“. Auch oben links führt ein Haus statt des Pfeils zur Startseite."}],
+  "2026-12-21.1":[{img:"ipad",h:"iPad: alles größer",t:"Im Hochformat füllt das Spiel jetzt den ganzen Bildschirm, mit größerem Spielfeld, Knöpfen und Schrift."}],
+  "2026-12-20.4":[{h:"Ruhigeres Ziehen",t:"Beim Ziehen einer Brücke wird die Start-Insel nicht mehr gelb umrandet."}],
+  "2026-12-20.3":[{img:"clksw",h:"Neuer Schalter für die Uhr",t:"Der Schalter „Uhr anzeigen“ in den Einstellungen sieht jetzt aus wie in den anderen Spielen."}],
+  "2026-12-20.2":[{img:"pause",h:"Pause",t:"Tippe im Spiel oben rechts auf die Uhr, um eine Pause zu machen. Die Zeit steht, das Spielfeld wird verdeckt."},{img:"gear",h:"Einstellungen unten links",t:"Das Zahnrad sitzt jetzt unten links auf der Startseite. Dort blendest du die Uhr aus (die Zeit läuft weiter) und siehst deine Statistik."},{h:"Kleine Anpassungen am Layout"}],
+  "2026-12-20.1":[{img:"frage",h:"Fragezeichen bleiben neutral",t:"Inseln mit „?“ werden erst gold, wenn das ganze Rätsel richtig gelöst ist. Dann drehen sie sich, bis ihre Zahl erscheint."},{img:"ring",h:"Ringwelt ohne Goldrahmen",t:"Das Spielfeld der Ringwelt hat keinen goldenen Rand mehr. Die gestrichelten Linien zeigen, wo es auf der anderen Seite weitergeht."}],
+  "2026-12-19.3":[{img:"ver",h:"Versionsverlauf",t:"Tippe unten rechts auf die Versionsnummer, um alle Neuerungen zu sehen."}],
+  "2026-12-19.2":[{h:"Update nur auf Tippen",t:"Eine neue Version wird erst geladen, wenn du auf den blauen Hinweis tippst."}],
+  "2026-12-19.1":[
+    {img:"banner",h:"Neue Version: einfach antippen",t:"Erscheint oben dieser blaue Hinweis, tippe darauf. Deine Runde bleibt erhalten."},
+    {img:"list",h:"Neuerungen auf einen Blick",t:"Nach jedem Update siehst du hier, was seit deinem letzten Besuch neu ist."}
+  ],
+  "2026-12-18.5":[{h:"Schwer ist jetzt schwerer",t:"Schwere Rätsel verlangen deutlich öfter, ein paar Schritte vorauszudenken."}],
+  "2026-12-18.4":[{h:"Anleitung aufgeräumt",t:"Die Anleitung hält Abstand zur Statusleiste, das ✕ bleibt beim Scrollen sichtbar."}],
+  "2026-12-18.3":[{h:"Startbildschirm angepasst",t:"Der Knopf für die Spielart ist größer, das Beispiel kleiner."}],
+  "2026-12-18.2":[{img:"help",h:"Neue Anleitung",t:"Oben steht die Regel deiner Spielart, darunter jede Bedienung mit kleinem Bild."}],
+  "2026-12-18.1":[{img:"install",h:"Auf Android installierbar",t:"Brücken lässt sich auf Android als App installieren und startet auch ohne Internet."}],
+  "2026-12-17.6":[{h:"Ringwelt ohne Pfeile",t:"Brücken über den Rand werden nur noch als Linien gezeigt."}],
+  "2026-12-17.5":[{img:"ring",h:"Ringwelt mit Randstreifen",t:"Im Streifen um das Brett siehst du Brücken, die über den Rand führen, und setzt sie dort."}],
+  "2026-12-17.4":[{h:"Fehler behoben",t:"Die Liste der Spielarten liegt nicht mehr unter der Statusleiste."}],
+  "2026-12-17.3":[{h:"Immer eindeutig",t:"Jedes Rätsel hat in jeder Spielart genau eine Lösung."}],
+  "2026-12-17.2":[{img:"modes",h:"Neue Spielarten",t:"Wähle auf dem Startbildschirm z. B. Felsen, Drei Brücken oder Ringwelt, jeweils mit eigener Bestenliste."}],
+  "2026-12-17.1":[{h:"Luftigerer Startbildschirm",t:"Das Beispiel ist kleiner, alles hat mehr Platz."}],
+  "2026-12-16.2":[
+    {img:"count",h:"Fertige Zahlen",t:"Über dem Brett siehst du, wie viele Inseln schon fertig sind."},
+    {h:"Gruppe beim Drücken",t:"Die verbundene Gruppe ist nur blau, solange du den Finger auf der Insel hältst."}
+  ],
+  "2026-12-16.1":[{img:"first",h:"Brücken ist da",t:"Die erste Version: Verbinde alle Inseln mit Brücken."}]
+};
+function verNum(v){const m=/^(\d{4})-(\d\d)-(\d\d)\.(\d+)$/.exec(v||"");return m?((+m[1]*100+ +m[2])*100+ +m[3])*1000+ +m[4]:0}
+let updLast=0,updShown=false;
+function showUpd(){if(updShown)return;updShown=true;$("upd").classList.add("on")}
+async function checkUpd(force){
+  if(updShown||document.hidden||!navigator.onLine&&navigator.onLine!==undefined)return;
+  const n=Date.now();if(!force&&n-updLast<30000)return;updLast=n;
+  try{const r=await fetch(location.pathname+"?v="+n,{cache:"no-store"});if(!r.ok)return;
+    const m=/const APP_VER="([^"]+)"/.exec(await r.text());if(m&&verNum(m[1])>verNum(APP_VER))showUpd()}catch(e){}}
+$("upd").onclick=async()=>{const b=$("upd");b.disabled=true;b.querySelector("small").textContent="Wird geladen …";
+  try{save()}catch(e){}
+  // Neue Seite in den Cache des Service Workers legen (bruecken-sw.js liefert sie von dort), dann neu laden
+  const P=new URL("bruecken.html",location.href).href;
+  try{const r=await fetch(P+"?v="+Date.now(),{cache:"no-store"});if(r.ok&&window.caches)await (await caches.open("bruecken-page")).put(P,r.clone())}catch(e){}
+  try{await fetch(P,{cache:"reload"})}catch(e){}
+  location.reload()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpd()});
+addEventListener("focus",()=>checkUpd());addEventListener("online",()=>checkUpd(true));
+addEventListener("pageshow",e=>{if(e.persisted)checkUpd(true)});
+setInterval(()=>checkUpd(true),5*60*1000);setTimeout(()=>checkUpd(true),3000);
+const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+function wnDate(v){const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v);return m?(+m[3])+". "+MON[+m[2]-1]+" "+m[1]:""}
+function showWn(since,hist){
+  const pic=x=>{try{return x&&WN_PIC[x]?WN_PIC[x]():""}catch(e){return""}};
+  // Alle Versionen, neueste oben. Die seit der zuletzt gesehenen Version sind „Neu“ und aufgeklappt.
+  const lo=since?verNum(since):verNum(APP_VER)-1,hi=verNum(APP_VER);
+  const vs=Object.keys(WHATS_NEW).filter(v=>verNum(v)<=hi).sort((a,b)=>verNum(b)-verNum(a)),nNew=vs.filter(v=>verNum(v)>lo).length;
+  const items=v=>WHATS_NEW[v].map(e=>'<div class="wni">'+pic(e.img)+'<b>'+e.h+'</b>'+(e.t?'<p>'+e.t+'</p>':'')+'</div>').join("");
+  const head=v=>'<span>v'+v+'</span><small>'+wnDate(v)+'</small>'+(verNum(v)>lo?'<strong>Neu</strong>':'');
+  // Ältere Versionen zugeklappt (Antippen klappt auf), damit die Liste kurz bleibt
+  const sec=(v,i)=>(i||hist)&&verNum(v)<=lo?'<details class="wns"><summary class="wnh">'+head(v)+'<em>'+WHATS_NEW[v].map(e=>e.h).join(", ")+'</em></summary>'+items(v)+'</details>':'<div class="wns nw"><div class="wnh">'+head(v)+'</div>'+items(v)+'</div>';
+  $("wnv").textContent=hist?"Versionsverlauf · aktuell v"+APP_VER:nNew>1?nNew+" neue Versionen seit deinem letzten Besuch":"Neu in Version v"+APP_VER;
+  $("wnb").innerHTML=vs.map(sec).join("");
+  $("wn").hidden=false;$("wnb").scrollTop=0}
+$("ver").onclick=()=>showWn(APP_VER,true);
+$("wn").onclick=e=>{if(e.target.id==="wn"||e.target.id==="wnx"||e.target.id==="wnok")$("wn").hidden=true};
+{const pv=ls.get("hb-ver");if(pv?verNum(pv)<verNum(APP_VER):HB_SEEN)showWn(pv);ls.set("hb-ver",APP_VER)}
+cfgUI();fitDemo();try{document.fonts.ready.then(fitDemo)}catch(e){}
+</script>
+</body>
+</html>
