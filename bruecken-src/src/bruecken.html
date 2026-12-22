@@ -367,9 +367,10 @@ html.hc #upd{border:2px solid #000}
 #um::after{content:"";margin-bottom:auto}
 .umn{min-height:46px;margin:6px 0 0!important;border:0;background:transparent;color:var(--dim);font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .ums{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-align:left;font-size:16px;line-height:1.4}.ums>span:last-child{flex:1}
-.ums u{flex:none;width:48px;height:48px;box-sizing:border-box;padding:9px;border-radius:12px;background:#1b1c1e;border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:3px;text-decoration:none}.ums u i{border-radius:4px;background:#ece8df}.ums u i:nth-child(2){background:#c9b17a}.ums u i:nth-child(3){background:#5d5e63}
-.ums strong{flex:none;width:48px;height:48px;border-radius:12px;background:var(--gold-d);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px}
-.umx{margin:8px 0 0!important;font-size:14.5px;line-height:1.5;color:var(--dim)}.umx a{color:var(--gold)}
+.ums u{display:inline-grid;grid-template-columns:1fr 1fr;gap:2px;width:24px;height:24px;box-sizing:border-box;padding:4px;border-radius:6px;background:#1b1c1e;border:1px solid var(--line);vertical-align:middle;text-decoration:none}.ums u i{border-radius:2px;background:#ece8df}.ums u i:nth-child(2){background:#c9b17a}.ums u i:nth-child(3){background:#5d5e63}
+.ums{align-items:flex-start}.ums strong{flex:none;width:36px;height:36px;border-radius:10px;background:var(--gold-d);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:17px}
+.uma{display:flex;align-items:center;justify-content:center;min-height:46px;margin:10px 0 0;border-radius:13px;background:#c9b17a;color:#1b1c1e;font-weight:600;text-decoration:none}html.lt .uma{background:#d6b565;color:#2a2210}html.hc .uma{background:#ffd60a;color:#000;border:2px solid #000}.ums small{display:block;margin-top:8px;font-size:14px;color:var(--dim)}
+#umcp{display:block;min-height:44px;margin:0 0 -8px;padding:0;border:0;background:none;color:var(--gold);font-size:15px;text-align:left}#um.s2 .umb{display:none}#um.s2 .uml{margin-bottom:26px}
 </style>
 </head>
 <body>
@@ -414,9 +415,9 @@ html.hc #upd{border:2px solid #000}
     <p class="ump" id="umh" hidden>Deine Bestenliste ist dort schon da.</p>
     <a class="umg" id="umgo" href="/denkart-games/">Weiter zu Denkart Games</a></div>
   <div id="um2" hidden><p class="ump" id="umm"></p>
-    <div class="ums"><u aria-hidden="true"><i></i><i></i><i></i><i></i></u><span><b>Denkart Games öffnen</b><br>über das Symbol auf deinem Homebildschirm</span></div>
-    <div class="ums" id="ums2"><strong>2</strong><span>Dort auf <b>„Bestenliste einfügen“</b> tippen</span></div>
-    <p class="umx">Noch kein Symbol? <a href="x-safari-https://jo2806.github.io/denkart-games/">In Safari öffnen</a>, dann „Teilen“ und „Zum Home-Bildschirm“.</p></div>
+    <div class="ums"><strong>1</strong><span><b>Denkart Games hinzufügen</b><br>Öffne die Seite, tippe auf Teilen <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Teilen" style="vertical-align:-3px"><path d="M12 15V3.5M8 7l4-3.8L16 7M8.5 10.5H6V21h12V10.5h-2.5"/></svg> und dann auf „Zum Home-Bildschirm“.<a class="uma" href="/denkart-games/#hinzu" target="_blank" rel="noopener">Seite öffnen</a><small>Schon auf dem Homebildschirm? Dann weiter mit 2.</small></span></div>
+    <div class="ums"><strong>2</strong><span><b>Denkart Games starten</b><br>über das Symbol <u aria-hidden="true"><i></i><i></i><i></i><i></i></u> auf deinem Homebildschirm</span></div>
+    <div class="ums" id="ums2"><strong>3</strong><span><b>„Bestenliste einfügen“</b> antippen<button id="umcp">Bestenliste noch einmal kopieren</button></span></div></div>
   <button class="umn" id="umbk" hidden>Zurück</button>
   <button class="umn" id="umno">Hier weiterspielen</button>
 </div>
@@ -821,6 +822,7 @@ const WN_PIC={
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
+  "2026-12-22.5":[{h:"Anleitung zum Umzug",t:"Der Hinweis auf den Umzug erklärt jetzt auch, wie du Denkart Games installierst."}],
   "2026-12-22.4":[{h:"Hier weiterspielen",t:"Den Hinweis auf den Umzug kannst du jetzt schließen und hier weiterspielen."}],
   "2026-12-22.3":[{h:"Umgezogen zu Denkart Games",t:"Diese einzelne App wird nicht mehr weiterentwickelt. Das Spiel geht in Denkart Games weiter."}],
   "2026-12-22.2":[{h:"Umzug zu Denkart Games",t:"In der Bestenliste kannst du deine Bestzeiten nach Denkart Games mitnehmen. Hier bleiben sie erhalten."}],
@@ -889,16 +891,20 @@ function showWn(since,hist){
 $("ver").onclick=()=>showWn(APP_VER,true);
 $("wn").onclick=e=>{if(e.target.id==="wn"||e.target.id==="wnx"||e.target.id==="wnok")$("wn").hidden=true};
 ls.set("hb-ver",APP_VER);
-// The single game is discontinued: at every start a full page leads to Denkart Games. A home screen icon on the iPhone has its own
-// storage and cannot open another icon, so there the scores are copied and the page shows the way. Everywhere else both share one storage.
-{const A=navigator.standalone===true,S=$("start"),um=$("um"),has=Object.keys(dkScores()).length>0;
-  $("umc").hidden=!A||!has;$("umh").hidden=A||!has;
+// The single game is discontinued: at every start a full page leads to Denkart Games. On the iPhone every home screen icon has its own
+// storage and cannot open another icon, so there the scores are copied and the page shows how to add the new icon and paste them.
+// Everywhere else old and new games share one storage; on Android #hinzu makes Denkart Games explain the installation.
+{const A=navigator.standalone===true||document.documentElement.classList.contains("iostab"),AN=/Android/.test(navigator.userAgent),S=$("start"),um=$("um"),has=Object.keys(dkScores()).length>0;
+  $("umc").hidden=!A||!has;$("umh").hidden=A||!(has||AN);
+  if(AN){$("umgo").href="/denkart-games/#hinzu";$("umh").textContent=(has?"Deine Bestenliste ist dort schon da. ":"")+"Ist Denkart Games noch nicht installiert, siehst du dort, wie es geht."}
   $("umc").onclick=()=>$("umc").setAttribute("aria-checked",$("umc").getAttribute("aria-checked")!=="true");
   $("umgo").onclick=async e=>{if(!A)return;e.preventDefault();const w=has&&$("umc").getAttribute("aria-checked")==="true",ok=w&&await dkCopy();
     $("umm").textContent=ok?"Deine Bestenliste ist kopiert. So geht es weiter:":w?"Das Kopieren hat nicht geklappt. Tippe unten auf „Zurück“ und versuch es noch einmal.":"So geht es weiter:";
-    $("ums2").hidden=!ok;$("um1").hidden=true;$("um2").hidden=$("umbk").hidden=false;um.scrollTop=0};
+    $("ums2").hidden=!ok;$("um1").hidden=true;$("um2").hidden=$("umbk").hidden=false;um.classList.add("s2");um.scrollTop=0};
   // Back to the first step, so the scores can be copied again at any time
-  $("umbk").onclick=()=>{$("um2").hidden=$("umbk").hidden=true;$("um1").hidden=false;um.scrollTop=0};
+  $("umbk").onclick=()=>{$("um2").hidden=$("umbk").hidden=true;$("um1").hidden=false;um.classList.remove("s2");um.scrollTop=0};
+  // Sharing or copying something else in between replaces the clipboard
+  $("umcp").onclick=async()=>{$("umcp").textContent=await dkCopy()?"Kopiert ✓ Noch einmal kopieren":"Das hat nicht geklappt. Noch einmal versuchen"};
   $("umno").onclick=()=>um.hidden=true;
   // Not over a running round: wait until the player is back on the start screen
   if(!S.hidden)um.hidden=false;else new MutationObserver((m,o)=>{if(!S.hidden){o.disconnect();um.hidden=false}}).observe(S,{attributes:true,attributeFilter:["hidden"]})}
