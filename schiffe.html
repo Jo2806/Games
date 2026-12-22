@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Schiffe versenken</title>
-<meta name="claude:search" content="Battleship Solitaire for iPhone: configure fleet and field size, then find all ships from the row and column counts. Place water, single ships, middle and end pieces. Game types: classic, reefs (rock cells), Tetris ships (bent polyomino ships), hidden counts, sonar numbers, a wrap-around ring world, a daily puzzle with streak, and a duel against the computer. Dark anthracite design with champagne gold, three difficulty levels, installable as a home screen web app.">
+<meta name="claude:search" content="Battleship Solitaire for iPhone: configure fleet and field size, then find all ships from the row and column counts. Place water, single ships, middle and end pieces. Game types: classic, reefs (rock cells), Tetris ships (bent polyomino ships), hidden counts, sonar numbers, a wrap-around ring world, a daily puzzle with streak, and a duel against the computer. Dark anthracite design with champagne gold, plus a light and a high contrast mode, three difficulty levels, installable as a home screen web app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <script>
 // Safari tab on iPhone/iPad (not the home screen app): may report a safe area of 0, so the top line gets a minimum (html.iostab)
@@ -19,6 +19,12 @@ vp();addEventListener("orientationchange",function(){setTimeout(vp,80)});addEven
 <meta name="theme-color" content="#1b1c1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+(function(){var t="dark";try{t=localStorage.getItem("sv-th")||"dark"}catch(e){}
+var r=document.documentElement,m=document.querySelector('meta[name="theme-color"]'),b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+if(t==="light"){r.classList.add("lt");if(m)m.content="#f0f0f2";if(b)b.content="default"}
+else if(t==="contrast"){r.classList.add("hc");if(m)m.content="#ffffff";if(b)b.content="default"}})();
+</script>
 <meta name="apple-mobile-web-app-title" content="Schiffe">
 <link rel="manifest" href="schiffe.webmanifest">
 <link rel="apple-touch-icon" id="icon" href="">
@@ -26,6 +32,8 @@ vp();addEventListener("orientationchange",function(){setTimeout(vp,80)});addEven
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500&display=swap">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--st:calc(var(--sat) + 20px);--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;color-scheme:dark;box-sizing:border-box;--sab:env(safe-area-inset-bottom,0px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
+/* Colours of boards, pieces and marks. Every one is set three times: dark, light (html.lt), high contrast (html.hc) */
+:root{--gf:#c9b17a;--ong:#1b1c1e;--gx:#c9b17a;--cb:#26272a;--cgv:#313238;--cgh:#222326;--ca2:#34353a;--cv:#28292d;--gl:#4a4b4f;--gl2:#3a3b40;--pc:#cdbf9c;--pg:#efe8d6;--onp:#2a2416;--wa:#6b7c8f;--ms:#4b4c51;--ms2:#3b3c41;--hn:#9c4f46;--ok:#7fae88;--er:#c0645c;--er2:#b5544c;--re:#e05a4a;--rt:#f0a08c;--cf:#E24B4A;--co:#e08a6a;--q:#c9a04a;--tn:#EF9F27;--qb:#2e2a20;--pv:#3a3424;--fb:#85B7EB;--fbb:#22303d;--fbs:#2b4a66;--fbp:#1d3c5c;--s1:#1f3a44;--s2:#1d2a30;--sd:#1f4a55;--sr:#2d6672;--st0:#9FE1CB;--ht:#4a2626;--ht2:#5a2a2a;--sk:#3a2422;--hp:#b98e7a;--xx:#ff9a8a;--so2:#7a3a34;--r1:#2a3236;--r2:#222629;--r3:#1f2225;--k1:#4a463e;--k2:#7d7769;--k3:#3a3731;--k4:#aaa391;--tx2:#cfcac0;--lb:#8a877f;--ex:#8a8a8a;--wi:#9fd3ea;--wt:#9fd3ea;--wb:#24465a;--rn:#d8d4ca;--nt:#f3e9d8;--wn:#cfe8f5;--ws:#10202a;--of:#5a5b60;--ck:#5DCAA5;--f1:#4a4232;--f2:#d9cfb5;--nb:#8fb0ee;--mb:#232427;--pp:#1e1f21;--dv:#4a4b50;--pt:#e8a283;--pb:#2a2220;--pl:#7a4d3c;--ov:#17181a;--xb:#7a3434;--xf:#F7C1C1;--qx:#3a3220;--dp:#efe8d6;--dt:#3a3326;--tg:#e06a5c;--ovl:rgba(10,10,11,.72);--ovl2:rgba(10,10,11,.6);--rcb:rgba(22,23,25,.78);--ntb:rgba(205,191,156,.38);--ntl:rgba(205,191,156,.8)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
 html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -52,7 +60,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .sw{position:relative;width:52px;height:30px;border-radius:999px;background:var(--tile);border:1px solid var(--line);flex:none;transition:.2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.2s}
 .tgl.on .sw{background:var(--gold-d);border-color:var(--gold)}
-.tgl.on .sw::after{left:25px;background:var(--gold)}
+.tgl.on .sw::after{left:25px;background:var(--gx)}
 #zsel{height:46px;min-width:132px;border-radius:12px;background:var(--tile) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line);color:var(--tx);font:500 16px "Geist Mono",monospace;padding:0 36px 0 14px;-webkit-appearance:none;appearance:none}
 #zsel:disabled{opacity:.4}
 .hsn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
@@ -65,8 +73,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #tm{font:500 15px "Geist Mono",monospace;color:var(--gold)}
 .bar{position:relative}
 #tm.bump{animation:bump .7s ease-out}
-@keyframes bump{0%{transform:scale(1)}18%{transform:scale(1.14);color:#e08a6a;border-color:#e08a6a}100%{transform:scale(1)}}
-#pen{position:absolute;right:6px;top:44px;z-index:5;pointer-events:none;opacity:0;font:600 13px "Geist Mono",monospace;color:#e8a283;background:#2a2220;border:1px solid #7a4d3c;border-radius:999px;padding:3px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+@keyframes bump{0%{transform:scale(1)}18%{transform:scale(1.14);color:var(--co);border-color:var(--co)}100%{transform:scale(1)}}
+#pen{position:absolute;right:6px;top:44px;z-index:5;pointer-events:none;opacity:0;font:600 13px "Geist Mono",monospace;color:var(--pt);background:var(--pb);border:1px solid var(--pl);border-radius:999px;padding:3px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #pen.on{animation:pen 1.7s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes pen{0%{opacity:0;transform:translateY(-14px) scale(.6)}14%{opacity:1;transform:translateY(0) scale(1.12)}26%{transform:translateY(0) scale(1)}70%{opacity:1;transform:translateY(6px) scale(1)}100%{opacity:0;transform:translateY(16px) scale(.96)}}
 @media (prefers-reduced-motion:reduce){#tm.bump{animation:none}#pen.on{animation:penr 1.4s linear forwards}@keyframes penr{0%,80%{opacity:1}100%{opacity:0}}}
@@ -79,13 +87,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #tm .mi{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3);color:var(--gold)}#tm .mi svg{width:7px;height:8px}
 #app.pz #tm{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 #pz{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}#pz[hidden]{display:none}
-#pzb{display:flex;align-items:center;gap:10px;height:56px;padding:0 28px;border-radius:16px;background:var(--gold);color:#1b1c1e;border:0;font-weight:600;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#pzb{display:flex;align-items:center;gap:10px;height:56px;padding:0 28px;border-radius:16px;background:var(--gf);color:var(--ong);border:0;font-weight:600;font-size:18px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #pz small{color:var(--dim);font:500 13px "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
 .swr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border-radius:14px;background:var(--tile);border:1px solid var(--line);text-align:left;margin-bottom:8px;color:var(--tx)}
 .swr b{display:block;font-size:15px;font-weight:600}.swr small{display:block;font-size:12px;color:var(--dim);margin-top:2px;line-height:1.35}
 .swr i{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:var(--line);transition:background .2s}
 .swr i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
-.swr[aria-checked="true"] i{background:var(--gold)}.swr[aria-checked="true"] i::after{transform:translateX(20px)}
+.swr[aria-checked="true"] i{background:var(--gx)}.swr[aria-checked="true"] i::after{transform:translateX(20px)}
 .thn{font-size:12.5px;color:var(--dim);line-height:1.4;margin:0 0 12px}
 #top,#mid{display:flex}
 #top i,#rh{width:24px;flex:none}
@@ -93,80 +101,80 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #rh{display:grid}
 .h{display:flex;align-items:center;justify-content:center;font:500 17px "Geist Mono",monospace;color:var(--dim)}
 #ch .h{height:30px}
-.h.full{color:#7fae88}.h.over{color:#c0645c}
-#g{gap:1px;background:#4a4b4f;border:1px solid #4a4b4f;touch-action:none}
-.c{aspect-ratio:1;background:#26272a;display:flex;align-items:center;justify-content:center}
-.c.gv{background:#313238}
-.c.err{box-shadow:inset 0 0 0 2px #b5544c}
-.c u{display:block;width:84%;height:84%;background:#cdbf9c;text-decoration:none}
-.c.gv u{background:#efe8d6}
-.c u.an{background:transparent;border:2px solid #cdbf9c;border-radius:26%;box-sizing:border-box;width:76%;height:76%}
-.c s{display:block;width:26%;height:26%;border-radius:50%;background:#6b7c8f}
+.h.full{color:var(--ok)}.h.over{color:var(--er)}
+#g{gap:1px;background:var(--gl);border:1px solid var(--gl);touch-action:none}
+.c{aspect-ratio:1;background:var(--cb);display:flex;align-items:center;justify-content:center}
+.c.gv{background:var(--cgv)}
+.c.err{box-shadow:inset 0 0 0 2px var(--er2)}
+.c u{display:block;width:84%;height:84%;background:var(--pc);text-decoration:none}
+.c.gv u{background:var(--pg)}
+.c u.an{background:transparent;border:2px solid var(--pc);border-radius:26%;box-sizing:border-box;width:76%;height:76%}
+.c s{display:block;width:26%;height:26%;border-radius:50%;background:var(--wa)}
 #fl{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 0;overflow:hidden;--sg:24px;--rg:12px;--ig:14px;--sp:3px}
 .fw{display:flex;flex-direction:column;gap:var(--rg)}
 .fr{display:flex;align-items:center;gap:14px;height:var(--sg)}
 .fr em{width:30px;font:500 min(14px,max(8px,calc(var(--sg)*.7))) "Geist Mono",monospace;line-height:1;color:var(--dim);font-style:normal;text-align:right}
 .fs{display:flex;gap:var(--ig)}
 .sp{display:flex;gap:var(--sp,3px)}
-.sp span{width:var(--sg,24px);height:var(--sg,24px);background:#4b4c51}
+.sp span{width:var(--sg,24px);height:var(--sg,24px);background:var(--ms)}
 .sp span:first-child{border-radius:calc(var(--sg,24px)/2) 0 0 calc(var(--sg,24px)/2)}
 .sp span:last-child{border-radius:0 calc(var(--sg,24px)/2) calc(var(--sg,24px)/2) 0}
 .sp span:only-child{border-radius:50%}
-.sp.f span{background:var(--gold)}
+.sp.f span{background:var(--gx)}
 #pal{display:flex;flex-direction:column;gap:6px;flex:none}
 .pr{display:flex;gap:4px}
 .pb{flex:1;min-width:0;height:54px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:8.5px;letter-spacing:-.01em;color:var(--dim);padding:0}
 .pb b{display:flex;align-items:center;justify-content:center;height:24px;font-size:20px;color:var(--tx);font-weight:500;line-height:1}
-.pc{display:block;width:20px;height:20px;background:#cdbf9c}
+.pc{display:block;width:20px;height:20px;background:var(--pc)}
 .pb:disabled{opacity:.28}
 .pb.on{border-color:var(--gold);background:var(--gold-d)}
 .pb.on b{color:var(--gold)}
-.pb.on .pc{background:var(--gold)}
-.pc.an{background:transparent;border:2px solid #cdbf9c;border-radius:6px;box-sizing:border-box}
+.pb.on .pc{background:var(--gx)}
+.pc.an{background:transparent;border:2px solid var(--pc);border-radius:6px;box-sizing:border-box}
 .pb.on .pc.an{background:transparent;border-color:var(--gold)}
 .pb svg,.ib svg{display:block;flex:none}
 .pr.s .pb{height:44px;flex-direction:row;gap:8px;font-size:13px}
 .pr.s .pb b{height:24px;font-size:18px}
 #toast{position:fixed;left:50%;top:calc(var(--st) + 44px);transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:92%;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#mo,#hs,#sp{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:12}
+#mo,#hs,#sp{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:var(--ovl);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:12}
 /* Update banner: appears when a newer version is online; a tap reloads (as in Wordle) */
 #upd{position:fixed;left:50%;top:var(--st);transform:translate(-50%,calc(-100% - var(--st) - 24px));visibility:hidden;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:14px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:14px;font-weight:600;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:40;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s;text-align:left}
 #upd.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #upd span{white-space:nowrap}#upd small{display:block;font-weight:500;font-size:12px;opacity:.85}
 /* "Was ist neu": every version, newest first; only the list scrolls, the button stays at the bottom */
-#wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:13}
+#wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:var(--ovl);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:13}
 #wn[hidden]{display:none}
 #wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}#wnok{flex:none;margin:12px 0 0}
 #wnv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
-.wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:#cfcac0}
+.wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:var(--tx2)}
 details.wns summary{list-style:none;cursor:pointer;flex-wrap:wrap;margin:0}details.wns summary::-webkit-details-marker{display:none}
-details.wns summary em{flex-basis:100%;font-style:normal;font-size:13.5px;color:#cfcac0;margin-top:6px;padding-right:24px;position:relative}
+details.wns summary em{flex-basis:100%;font-style:normal;font-size:13.5px;color:var(--tx2);margin-top:6px;padding-right:24px;position:relative}
 details.wns summary em::after{content:"";position:absolute;right:4px;top:3px;width:7px;height:7px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .2s}
 details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wns[open] summary{margin-bottom:12px}details.wns:not([open]){padding-bottom:14px}
 .wns{margin:0 0 6px}.wns+.wns{border-top:1px solid var(--line);padding-top:16px}.wnh{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.wnh span{font:600 12.5px "Geist Mono",monospace;color:var(--gold);padding:0;letter-spacing:.02em}.wnh small{font-size:13px;color:var(--dim)}
 .wns:not(.nw) .wnh span{color:var(--dim)}
-.wnh strong{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(58,111,208,.18);color:#8fb0ee;border:1px solid rgba(58,111,208,.5)}
-.wnpic{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;min-height:84px;padding:12px;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.12),rgba(201,177,122,0) 62%),#1e1f21;overflow:hidden}
+.wnh strong{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(58,111,208,.18);color:var(--nb);border:1px solid rgba(58,111,208,.5)}
+.wnpic{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;min-height:84px;padding:12px;margin:0 0 12px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(201,177,122,.12),rgba(201,177,122,0) 62%),var(--pp);overflow:hidden}
 .wnb{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:#3a6fd0;border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:600;line-height:1.2;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:nowrap}.wnb small{display:block;font-weight:500;font-size:11px;opacity:.75}
 .wnw{width:150px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.wnw b{display:block;font-size:12px;margin-bottom:7px}.wnw i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:5px}.wnw i.s{width:60%}
 .wnw u{display:block;text-decoration:none;font:500 9px "Geist Mono",monospace;color:var(--gold);margin-top:7px}
 .wex svg{display:block;width:92px;height:auto}.wex.l svg{width:120px}.wex.s svg{width:72px}.wcap{display:flex;flex-direction:column;align-items:center;gap:5px;font:500 10px "Geist Mono",monospace;color:var(--gold)}
 .wpb{display:flex;gap:5px}.wpb>span{width:44px;height:48px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9.5px;font-weight:500;color:var(--tx)}
-.wpb>span.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}.wpb>span svg{width:18px;height:18px}.wpb i.pc{width:15px;height:15px;background:#cdbf9c;display:block}
+.wpb>span.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}.wpb>span svg{width:18px;height:18px}.wpb i.pc{width:15px;height:15px;background:var(--pc);display:block}
 .wch{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:236px}.wch span{height:32px;border-radius:9px;background:var(--tile);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11.5px}.wch span.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
-.wbt{min-width:170px;padding:8px 14px;border-radius:12px;background:var(--gold);color:#1b1c1e;font-size:13px;font-weight:600;text-align:center;line-height:1.25}.wbt small{display:block;font:500 9.5px "Geist Mono",monospace;opacity:.72;margin-top:2px}
+.wbt{min-width:170px;padding:8px 14px;border-radius:12px;background:var(--gf);color:var(--ong);font-size:13px;font-weight:600;text-align:center;line-height:1.25}.wbt small{display:block;font:500 9.5px "Geist Mono",monospace;opacity:.72;margin-top:2px}
 .whs{width:170px;padding:9px 11px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font:500 10.5px "Geist Mono",monospace}.whs b{display:flex;align-items:center;gap:6px;font:600 11.5px Geist,sans-serif;margin-bottom:6px;color:var(--gold)}.whs b svg{width:15px;height:15px}
-.whs div{display:flex;justify-content:space-between;padding:2px 0;color:#cfcac0}.whs div.on{color:var(--gold)}
+.whs div{display:flex;justify-content:space-between;padding:2px 0;color:var(--tx2)}.whs div.on{color:var(--gold)}
 .wtm{position:relative;font:500 15px "Geist Mono",monospace;color:var(--gold);padding:9px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}.wtm i{position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-.wpz{display:flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:12px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:13.5px}
+.wpz{display:flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:12px;background:var(--gf);color:var(--ong);font-weight:600;font-size:13.5px}
 .wclk{font:500 15px "Geist Mono",monospace;padding:7px 12px;border-radius:10px;background:var(--tile);border:1px solid var(--line)}
-.wdev{border:2px solid #4a4b50;background:#1b1c1e;display:flex;align-items:center;justify-content:center}.wdev.pad{width:96px;height:124px;border-radius:12px}.wdev.ph{width:58px;height:110px;border-radius:12px}
+.wdev{border:2px solid var(--dv);background:var(--bg);display:flex;align-items:center;justify-content:center}.wdev.pad{width:96px;height:124px;border-radius:12px}.wdev.ph{width:58px;height:110px;border-radius:12px}
 .wdev.pad .wex svg{width:76px}.wdev.ph .wex svg{width:44px}
-.wapp{display:flex;flex-direction:column;align-items:center;gap:4px}.wico{width:46px;height:46px;border-radius:11px;background:#1b1c1e;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.wico svg{width:30px}.wapp small{font-size:10px;color:var(--tx)}
+.wapp{display:flex;flex-direction:column;align-items:center;gap:4px}.wico{width:46px;height:46px;border-radius:11px;background:#1B1C1E;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}.wico svg{width:30px}.wapp small{font-size:10px;color:var(--tx)}
 .wvr{display:flex;align-items:center;gap:12px}.wvr i{width:16px;height:16px;border-radius:4px;display:block}
-.wrp{display:flex;gap:5px}.wrp i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px Geist,sans-serif;color:#fff;font-style:normal}.wrp i.h{background:#e05a4a}.wrp i.w{background:#24465a;color:#9fd3ea}.wrp i.w svg{width:17px}
-.wfs{display:flex;flex-direction:column;gap:4px}.wfs div{display:flex;gap:2px}.wfs span{width:17px;height:17px;border-radius:3px;background:#3b3c41;display:flex;align-items:center;justify-content:center;font:700 9.5px "Geist Mono",monospace;color:#fff}.wfs span.n{background:#9c4f46}.wfs div.x span{background:#e05a4a}
+.wrp{display:flex;gap:5px}.wrp i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px Geist,sans-serif;color:#fff;font-style:normal}.wrp i.h{background:var(--re)}.wrp i.w{background:var(--wb);color:var(--wi)}.wrp i.w svg{width:17px}
+.wfs{display:flex;flex-direction:column;gap:4px}.wfs div{display:flex;gap:2px}.wfs span{width:17px;height:17px;border-radius:3px;background:var(--ms2);display:flex;align-items:center;justify-content:center;font:700 9.5px "Geist Mono",monospace;color:#fff}.wfs span.n{background:var(--hn)}.wfs div.x span{background:var(--re)}
 .wfs span:first-child{border-radius:9px 3px 3px 9px}.wfs span:last-child{border-radius:3px 9px 9px 3px}
 .hbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:440px;max-height:100%;overflow-y:auto}
 .hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
@@ -182,7 +190,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .len{height:46px;border-radius:12px;background:var(--tile);border:1px solid var(--line);font-size:15px}
 .len.on{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
 .len small{font-size:.8em;opacity:.7;margin-left:3px;white-space:nowrap}
-.main{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin-top:6px}
+.main{width:100%;height:50px;border-radius:14px;background:var(--gf);color:var(--ong);font-weight:600;font-size:16px;margin-top:6px}
 #ver{display:block;margin:2px -6px -8px auto;padding:8px 6px;background:transparent;border:0;text-align:right;font:500 10.5px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--dim);opacity:.75;user-select:none;cursor:pointer;text-decoration:underline dotted;text-decoration-color:rgba(141,139,134,.55);text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
 #hs{padding:12px 8px}
 #hs .hbox{padding:16px 10px}
@@ -213,21 +221,21 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .nhs{margin-top:2px;color:var(--gold);font-weight:600;font-size:15px}
 .spb{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.6);text-align:center}
 .spt{font:500 13px "Geist Mono",monospace;color:var(--gold);margin-bottom:10px}
-.mg{display:grid;gap:1px;background:#4a4b4f;border:1px solid #4a4b4f;width:min(320px,76vw)}
-.mg i{aspect-ratio:1;background:#26272a;display:flex;align-items:center;justify-content:center}
-.mg u{display:block;width:84%;height:84%;background:#cdbf9c}
+.mg{display:grid;gap:1px;background:var(--gl);border:1px solid var(--gl);width:min(320px,76vw)}
+.mg i{aspect-ratio:1;background:var(--cb);display:flex;align-items:center;justify-content:center}
+.mg u{display:block;width:84%;height:84%;background:var(--pc)}
 /* Variants: every level has its own jewel tone (amethyst, aqua, rose). Changed cells are hatched, pieces get a soft gradient,
    the board a glowing frame, and a branch strip under the board shows the levels. */
 :root{--v1:#ab93ea;--v1l:#d3c4fb;--v1a:rgba(171,147,234,.34);--v2:#5fbad8;--v2l:#b2e4f3;--v2a:rgba(95,186,216,.32);--v3:#e68ba8;--v3l:#f8c6d6;--v3a:rgba(230,139,168,.32)}
 .c.v1{--c:var(--v1);--cl:var(--v1l);--ca:var(--v1a)}.c.v2{--c:var(--v2);--cl:var(--v2l);--ca:var(--v2a)}.c.v3{--c:var(--v3);--cl:var(--v3l);--ca:var(--v3a)}
-.c.v1,.c.v2,.c.v3{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 13%,transparent) 0 3px,transparent 3px 8px),#28292d}
+.c.v1,.c.v2,.c.v3{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 13%,transparent) 0 3px,transparent 3px 8px),var(--cv)}
 .c.v1 u,.c.v2 u,.c.v3 u{background:linear-gradient(155deg,var(--cl),var(--c) 62%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 10px var(--ca)}
 .c.v1 u.an,.c.v2 u.an,.c.v3 u.an{background:transparent;border-color:var(--c);box-shadow:0 0 8px var(--ca),inset 0 0 6px var(--ca)}
 .c.v1 s,.c.v2 s,.c.v3 s{background:var(--c);box-shadow:0 0 6px var(--ca)}
 #g.vl1{--c:var(--v1);--ca:var(--v1a)}#g.vl2{--c:var(--v2);--ca:var(--v2a)}#g.vl3{--c:var(--v3);--ca:var(--v3a)}
-#g.vl1,#g.vl2,#g.vl3{border-radius:3px;outline:2px solid var(--c);outline-offset:3px;box-shadow:0 0 0 3px #1b1c1e,0 0 30px 4px var(--ca);transition:box-shadow .4s}
+#g.vl1,#g.vl2,#g.vl3{border-radius:3px;outline:2px solid var(--c);outline-offset:3px;box-shadow:0 0 0 3px var(--bg),0 0 30px 4px var(--ca);transition:box-shadow .4s}
 #g.vin{animation:vin .9s cubic-bezier(.2,.8,.3,1)}
-@keyframes vin{0%{outline-offset:12px;outline-color:transparent;box-shadow:0 0 0 3px #1b1c1e,0 0 0 0 transparent}45%{box-shadow:0 0 0 3px #1b1c1e,0 0 46px 10px var(--ca)}100%{outline-offset:3px}}
+@keyframes vin{0%{outline-offset:12px;outline-color:transparent;box-shadow:0 0 0 3px var(--bg),0 0 0 0 transparent}45%{box-shadow:0 0 0 3px var(--bg),0 0 46px 10px var(--ca)}100%{outline-offset:3px}}
 #mid{padding:0 4px 0 0}
 .c.vx u,.c.vx s{animation:vx .32s ease-in forwards}
 @keyframes vx{to{transform:scale(.2) rotate(-8deg);opacity:0;filter:blur(2px)}}
@@ -239,10 +247,10 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #vt{flex:none;display:none;align-items:center;justify-content:center;height:30px;margin-top:14px}
 #vt.on{display:flex;animation:vtin .4s cubic-bezier(.2,.8,.3,1)}
 @keyframes vtin{from{opacity:0;transform:translateY(-6px)}}
-.vn{--c:var(--gold);--ca:rgba(201,177,122,.3);height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,#1b1c1e);display:flex;align-items:center;gap:6px;font:500 12px Geist,system-ui,sans-serif;white-space:nowrap;flex:none;transition:.3s}
+.vn{--c:var(--gold);--ca:rgba(201,177,122,.3);height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg));display:flex;align-items:center;gap:6px;font:500 12px Geist,system-ui,sans-serif;white-space:nowrap;flex:none;transition:.3s}
 .vn i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.vn.cur{background:linear-gradient(155deg,var(--cl,var(--c)),var(--c) 70%);color:#17181a;font-weight:600;box-shadow:0 0 16px var(--ca);animation:vnin .45s cubic-bezier(.2,.8,.3,1)}
-.vn.cur i{background:#17181a}
+.vn.cur{background:linear-gradient(155deg,var(--cl,var(--c)),var(--c) 70%);color:var(--ov);font-weight:600;box-shadow:0 0 16px var(--ca);animation:vnin .45s cubic-bezier(.2,.8,.3,1)}
+.vn.cur i{background:var(--ov)}
 @keyframes vnin{from{transform:scale(.6);opacity:0}}
 .vk{width:20px;height:2px;flex:none;border-radius:2px;background:linear-gradient(90deg,var(--a),var(--b));opacity:.85}
 .vn1{--c:var(--v1);--cl:var(--v1l);--ca:var(--v1a)}.vn2{--c:var(--v2);--cl:var(--v2l);--ca:var(--v2a)}.vn3{--c:var(--v3);--cl:var(--v3l);--ca:var(--v3a)}
@@ -263,37 +271,37 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .vb{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:11px 14px;margin-top:8px;border-radius:14px;background:var(--tile);border:1px solid var(--line);color:var(--tx);font-size:16px;font-weight:600}
 .vb svg{flex:none}
 .vb small{display:block;font-size:12.5px;font-weight:400;color:var(--dim);margin-top:2px}
-.vb.pri{background:linear-gradient(155deg,var(--cl),var(--c) 70%);border-color:transparent;color:#17181a;box-shadow:0 6px 22px var(--ca)}
-.vb.pri small{color:rgba(23,24,26,.72)}
+.vb.pri{background:linear-gradient(155deg,var(--cl),var(--c) 70%);border-color:transparent;color:var(--ov);box-shadow:0 6px 22px var(--ca)}
+.vb.pri small{color:color-mix(in srgb,var(--ov) 72%,transparent)}
 #toast.vt{border-color:var(--tc)}
 /* Tiny animated example under the title: a 7x4 puzzle that solves itself */
 #demo{--c:13px;display:flex;justify-content:center;margin:8px 0 8px}
-#demo .dw{display:grid;grid-template-columns:auto auto;gap:calc(var(--c)*.22);padding:calc(var(--c)*.5) calc(var(--c)*.75) calc(var(--c)*.6) calc(var(--c)*.45);border-radius:calc(var(--c)*.9);border:1px solid var(--line);background:linear-gradient(180deg,#232427,#1e1f21)}
+#demo .dw{display:grid;grid-template-columns:auto auto;gap:calc(var(--c)*.22);padding:calc(var(--c)*.5) calc(var(--c)*.75) calc(var(--c)*.6) calc(var(--c)*.45);border-radius:calc(var(--c)*.9);border:1px solid var(--line);background:linear-gradient(180deg,var(--mb),var(--pp))}
 #demo .dch,#demo .drh,#demo .dg{display:grid}
 #demo .dch{grid-template-columns:repeat(7,var(--c));gap:1px;padding:0 1px}
 #demo .drh{grid-template-rows:repeat(4,var(--c));gap:1px;padding:1px 0}
 #demo b{display:flex;align-items:center;justify-content:center;font:500 calc(var(--c)*.72) "Geist Mono",monospace;color:var(--dim);transition:color .3s}
 #demo .dch b{height:calc(var(--c)*.95)}
 #demo .drh b{width:calc(var(--c)*.95)}
-#demo b.full{color:#7fae88}
-#demo .dg{grid-template-columns:repeat(7,var(--c));grid-auto-rows:var(--c);gap:1px;background:#4a4b4f;border:1px solid #4a4b4f}
-#demo .dg i{background:#26272a;display:flex;align-items:center;justify-content:center}
-#demo .dg u{display:block;width:84%;height:84%;background:#cdbf9c;animation:dpop .26s ease-out}
-#demo .dg s{display:block;width:30%;height:30%;border-radius:50%;background:#6b7c8f;animation:dfade .3s ease-out}
+#demo b.full{color:var(--ok)}
+#demo .dg{grid-template-columns:repeat(7,var(--c));grid-auto-rows:var(--c);gap:1px;background:var(--gl);border:1px solid var(--gl)}
+#demo .dg i{background:var(--cb);display:flex;align-items:center;justify-content:center}
+#demo .dg u{display:block;width:84%;height:84%;background:var(--pc);animation:dpop .26s ease-out}
+#demo .dg s{display:block;width:30%;height:30%;border-radius:50%;background:var(--wa);animation:dfade .3s ease-out}
 @keyframes dpop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1)}100%{transform:none;opacity:1}}
 @keyframes dfade{from{opacity:0;transform:scale(.4)}}
 #demo.out .dg i>*{opacity:0;transition:opacity .5s}
 @media (prefers-reduced-motion:reduce){#demo .dg u,#demo .dg s{animation:none}}
 /* Short screens (iPhone SE): everything slightly smaller so the start screen fits without scrolling */
-#start .sub+.lbl{padding-top:6px}.sst{font-size:13.5px;line-height:1.55;color:#cfcac0;margin:0 0 10px}.sst b{color:var(--tx);font-weight:600}
+#start .sub+.lbl{padding-top:6px}.sst{font-size:13.5px;line-height:1.55;color:var(--tx2);margin:0 0 10px}.sst b{color:var(--tx);font-weight:600}
 /* Spielart: field in the look of a selected chip, opens a list with a small solved example per game type (as in Brücken and Sudoku) */
 #md{width:100%;height:54px;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;margin-bottom:10px;border-radius:12px;background:var(--gold-d);border:1px solid var(--gold);text-align:left}
 #md .t{flex:1;min-width:0;line-height:1.2}#md b{display:block;font-weight:600;font-size:15px;color:var(--gold)}#md small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #md .chv{flex:none;color:var(--gold);transition:transform .2s}#md.open .chv{transform:rotate(180deg)}
 #md svg.ic{width:34px;height:34px;flex:none}
-#mdl{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));z-index:12;background:rgba(10,10,11,.6);animation:mdf .18s ease-out}
+#mdl{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));z-index:12;background:var(--ovl2);animation:mdf .18s ease-out}
 @keyframes mdf{from{opacity:0}}
-.mdb{position:absolute;background:#232427;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow-y:auto;animation:mdu .2s cubic-bezier(.2,.8,.3,1)}
+.mdb{position:absolute;background:var(--mb);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow-y:auto;animation:mdu .2s cubic-bezier(.2,.8,.3,1)}
 @keyframes mdu{from{opacity:0;transform:translateY(10px)}}
 .mo{width:100%;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 12px;border-radius:11px;text-align:left;min-height:68px;background:transparent;border:1px solid transparent}
 .mo+.mo{margin-top:2px}
@@ -303,18 +311,18 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 @media (prefers-reduced-motion:reduce){#mdl,.mdb{animation:none}#md .chv{transition:none}}
 /* Riffe: rock cells, fixed from the start */
 .c{position:relative}
-.c.rf{background:radial-gradient(circle at 50% 58%,#2a3236 0,#222629 62%,#1f2225 100%)}
+.c.rf{background:radial-gradient(circle at 50% 58%,var(--r1) 0,var(--r2) 62%,var(--r3) 100%)}
 .c.rf svg{width:82%;height:82%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
 /* Tetris-Schiffe: ship cells join with their neighbors into one shape */
 .c u.bl{position:absolute;width:auto;height:auto}
 .c.v1 u.bl,.c.v2 u.bl,.c.v3 u.bl{background:color-mix(in srgb,var(--c) 78%,var(--cl));box-shadow:none}
 #g,.mg,#demo .dg{--k:calc(var(--cs,40px)*.08 + 1.5px)}#demo .dg{--cs:var(--c)}
-.c.gv u.bl{background:#efe8d6}
+.c.gv u.bl{background:var(--pg)}
 .fs svg{display:block;overflow:visible}
 #fl .fw.ft2{display:grid;grid-template-columns:repeat(2,max-content);justify-content:center;align-items:center}
 #fl .fw.ft2 .fr,#fl .fw.ft1 .fr{justify-content:flex-start}#fl .fr em{flex:none}
-.fs svg path{fill:#4b4c51;transition:fill .3s}
-.fs svg.f path{fill:var(--gold)}
+.fs svg path{fill:var(--ms);transition:fill .3s}
+.fs svg.f path{fill:var(--gx)}
 /* Highscores: one row of game types, one row of sizes */
 .hsn{display:block}
 .hsm{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -10px 8px;padding:0 10px}
@@ -323,7 +331,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .hsz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 .hsz .len{height:38px;border-radius:10px;font-size:15px}
 .mg i{position:relative}.mg u.bl{position:absolute;width:auto;height:auto}
-.mg i.rf{background:#222629}.mg i.rf svg{width:80%;height:80%}
+.mg i.rf{background:var(--r2)}.mg i.rf svg{width:80%;height:80%}
 #demo .dg i{position:relative}
 #demo .dg i.rf svg{width:86%;height:86%;display:block}
 #demo .dg u.bl{position:absolute;width:auto;height:auto}
@@ -336,8 +344,8 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #start .df{margin-bottom:0}
 #start .len{height:46px}
 #flb{width:100%;height:60px;display:flex;align-items:center;gap:12px;padding:0 12px 0 12px;margin-top:12px;border-radius:12px;background:var(--tile);border:1px solid var(--line);text-align:left;flex:none}
-#flb .fi{width:36px;height:36px;border-radius:9px;background:#26272a;display:flex;align-items:center;justify-content:center;flex:none}
-#flb .fi svg{width:28px;height:28px;fill:#cdbf9c}
+#flb .fi{width:36px;height:36px;border-radius:9px;background:var(--cb);display:flex;align-items:center;justify-content:center;flex:none}
+#flb .fi svg{width:28px;height:28px;fill:var(--pc)}
 #flb .t{flex:1;min-width:0;line-height:1.2}#flb b{display:block;font-weight:600;font-size:15px}#flb small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #flb .tag{font-size:11.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 8px;flex:none}
 #flb .chv{color:var(--dim);flex:none}
@@ -354,7 +362,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #start.f1 .lbl{margin:11px 0 7px}#start.f1 #demo{margin:12px 0 12px}#start.f1 .acts{padding-top:2px}#start.f1 #flb{margin-top:10px}
 #start.f2 h1{font-size:32px;margin:2px 0 0}#start.f2 #md,#start.f2 #flb{height:52px}#start.f2 .len{height:42px}#start.f2 .main{height:48px}#start.f2 #hs0{margin-top:8px}#start.f2 #sft{margin-top:14px}
 #start.f3{padding-top:8px}#start.f3 h1{font-size:30px}#start.f3 .lbl{font-size:11px;margin:8px 0 5px}#start.f3 #demo{margin:8px 0 8px}#start.f3 #md,#start.f3 #flb{height:46px}#start.f3 #md small,#start.f3 #flb small{display:none}#start.f3 .len{height:40px}#start.f3 .main{height:46px}#start.f3 .acts{padding-top:0}#start.f3 #sft{margin-top:16px}
-#fz{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:12}
+#fz{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:var(--ovl);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + 16px + var(--gapb,0px));z-index:12}
 #fz .hbox{padding:20px 20px 18px}
 #fz .lbl{margin:4px 0 8px}
 #fz .st{height:46px}#fz .st button{width:46px;height:38px}
@@ -362,13 +370,13 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #fz .fsz{margin-bottom:18px}
 
 /* Verdeckte Zahlen */
-.h.q{color:#c9a04a}
+.h.q{color:var(--q)}
 /* Sonar: water cells with the number of ship cells around them */
-.c.so{background:radial-gradient(circle at 50% 50%,#1f3a44 0,#1d2a30 70%)}
-.c.so b{display:flex;align-items:center;justify-content:center;width:68%;height:68%;border-radius:50%;background:#1f4a55;color:#9FE1CB;font:600 calc(var(--cs,30px)*.42) "Geist Mono",monospace;box-shadow:0 0 0 1px #2d6672 inset}
+.c.so{background:radial-gradient(circle at 50% 50%,var(--s1) 0,var(--s2) 70%)}
+.c.so b{display:flex;align-items:center;justify-content:center;width:68%;height:68%;border-radius:50%;background:var(--sd);color:var(--st0);font:600 calc(var(--cs,30px)*.42) "Geist Mono",monospace;box-shadow:0 0 0 1px var(--sr) inset}
 /* Ringwelt: strip around the board with the opposite edge, slightly faded */
 #g.ring{aspect-ratio:1}#g.ring .c{aspect-ratio:auto}
-.c.gh{overflow:hidden;background:#222326}.c.gh .gi{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.5}
+.c.gh{overflow:hidden;background:var(--cgh)}.c.gh .gi{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.5}
 .c.gh.gx .gi{width:calc(100% / .45)}.c.gh.gl .gi{left:auto;right:0}.c.gh.gy .gi{height:calc(100% / .45)}.c.gh.gt .gi{top:auto;bottom:0}
 .c.gh.err{box-shadow:none}
 
@@ -376,35 +384,35 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #dly{margin-top:4px}
 #dly .dc{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:var(--tile);border:1px solid var(--line)}
 #dly svg.dx{width:72px;height:72px;flex:none}
-#dly .dt{display:flex;flex-direction:column;gap:3px;min-width:0}#dly .dt b{font-size:16px;font-weight:600}#dly .dt span{font-size:13px;color:var(--dim)}#dly .dt span.ok{color:#7fae88}
+#dly .dt{display:flex;flex-direction:column;gap:3px;min-width:0}#dly .dt b{font-size:16px;font-weight:600}#dly .dt span{font-size:13px;color:var(--dim)}#dly .dt span.ok{color:var(--ok)}
 #dly .ds{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--dim)}#dly .ds i{font-style:normal;color:var(--gold);font-weight:600;font-size:15px}
 /* Duell */
 #app.duel #top,#app.duel #mid,#app.duel #vt,#app.duel #fl,#app.duel #pal{display:none!important}
 #dz{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px 0 6px}
-#dz .dst{font-size:15px;font-weight:600;color:var(--gold);min-height:22px;text-align:center}#dz .dst.op{color:#e08a6a}
+#dz .dst{font-size:15px;font-weight:600;color:var(--gold);min-height:22px;text-align:center}#dz .dst.op{color:var(--co)}
 #dz .dhd{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-size:13px;color:var(--dim)}#dz .dhd b{color:var(--tx);font-weight:600;font-size:14px}
 #deb+.dlg,#dz .dhd{max-width:100%}
-.dbd{display:grid;gap:1px;background:#4a4b4f;border:1px solid #4a4b4f;touch-action:manipulation;flex:none}
-.dbd .dc{background:#26272a;display:flex;align-items:center;justify-content:center;position:relative;aspect-ratio:1}
-.dbd .dc u{display:block;width:84%;height:84%;background:#cdbf9c}
-.dbd .dc s{display:block;width:26%;height:26%;border-radius:50%;background:#6b7c8f}.dbd .dc s.f{opacity:.45}
-.dbd .dc.tg{cursor:pointer}.dbd .dc.tg:active{background:#34353a}
-.dbd .dc.ht{background:#4a2626}.dbd .dc.ht u{background:#b98e7a}
-.dbd .dc.sk{background:#3a2422}.dbd .dc.sk u{background:#c0645c}
-.dbd .dc.rv u{background:transparent;border:2px solid #c0645c;box-sizing:border-box}
-.dbd .dc .hx2{position:absolute;inset:14%;display:flex}.dbd .dc .hx2 svg{width:100%;height:100%;fill:none;stroke:#ff9a8a;stroke-width:3;stroke-linecap:round}
-#deb .dc:not(.sk):not(.rv) .hx2{inset:18%}#deb .dc.ht{background:#5a2a2a}
+.dbd{display:grid;gap:1px;background:var(--gl);border:1px solid var(--gl);touch-action:manipulation;flex:none}
+.dbd .dc{background:var(--cb);display:flex;align-items:center;justify-content:center;position:relative;aspect-ratio:1}
+.dbd .dc u{display:block;width:84%;height:84%;background:var(--pc)}
+.dbd .dc s{display:block;width:26%;height:26%;border-radius:50%;background:var(--wa)}.dbd .dc s.f{opacity:.45}
+.dbd .dc.tg{cursor:pointer}.dbd .dc.tg:active{background:var(--ca2)}
+.dbd .dc.ht{background:var(--ht)}.dbd .dc.ht u{background:var(--hp)}
+.dbd .dc.sk{background:var(--sk)}.dbd .dc.sk u{background:var(--er)}
+.dbd .dc.rv u{background:transparent;border:2px solid var(--er);box-sizing:border-box}
+.dbd .dc .hx2{position:absolute;inset:14%;display:flex}.dbd .dc .hx2 svg{width:100%;height:100%;fill:none;stroke:var(--xx);stroke-width:3;stroke-linecap:round}
+#deb .dc:not(.sk):not(.rv) .hx2{inset:18%}#deb .dc.ht{background:var(--ht2)}
 .dbd .dc.ls{box-shadow:inset 0 0 0 2px var(--gold);animation:dls .9s ease-out}
 @keyframes dls{0%{box-shadow:inset 0 0 0 4px #fff}100%{box-shadow:inset 0 0 0 2px var(--gold)}}
 #dz .dlg{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;--sg:9px;--sp:2px}
-#dz .dlg .sp{display:flex;gap:2px}#dz .dlg .sp span{width:9px;height:9px;border-radius:2px;background:#4b4c51}#dz .dlg .sp.x span{background:#c0645c}
+#dz .dlg .sp{display:flex;gap:2px}#dz .dlg .sp span{width:9px;height:9px;border-radius:2px;background:var(--ms)}#dz .dlg .sp.x span{background:var(--er)}
 #dz .dmy{display:flex;gap:14px;align-items:flex-end;width:100%;justify-content:center}
 #dz .dstat{display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--dim);min-width:72px}#dz .dstat i{display:block;font:600 18px "Geist Mono",monospace;font-style:normal;color:var(--tx)}
 #dz .dsub{font-size:13px;color:var(--dim);text-align:center}
 #dz .dbtn{display:flex;gap:10px;width:100%;margin-top:6px}#dz .dbtn .main{flex:1;margin:0}
 @media (prefers-reduced-motion:reduce){.dbd .dc.ls{animation:none}}
-#demo b.q{color:#c9a04a}
-#demo .dg i.so{background:#1d2a30}#demo .dg i.so b{display:flex;align-items:center;justify-content:center;width:74%;height:74%;border-radius:50%;background:#1f4a55;color:#9FE1CB;font:600 calc(var(--c)*.5) "Geist Mono",monospace}
+#demo b.q{color:var(--q)}
+#demo .dg i.so{background:var(--s2)}#demo .dg i.so b{display:flex;align-items:center;justify-content:center;width:74%;height:74%;border-radius:50%;background:var(--sd);color:var(--st0);font:600 calc(var(--c)*.5) "Geist Mono",monospace}
 
 /* Anleitung */
 .hbox .hsec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:18px 0 8px}
@@ -413,82 +421,82 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .hv svg{width:48px;height:48px;flex:none}.hv b{font-size:14.5px;font-weight:600}.hv small{display:block;font-size:12.5px;color:var(--dim);line-height:1.4;margin-top:2px}
 .hv.cur{border-color:var(--gold);background:var(--gold-d)}.hv.cur b{color:var(--gold)}.hv .tg{font-size:11px;color:var(--gold);margin-left:8px;border:1px solid var(--gold);border-radius:999px;padding:1px 7px;vertical-align:1px}
 .hi{display:flex;gap:12px;align-items:center;margin:8px 0}.hi .ic{width:36px;height:36px;flex:none;border-radius:10px;background:var(--tile);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--tx)}
-.hi .ic svg{width:22px;height:22px}.hi .ic b.num{font:600 17px "Geist Mono",monospace;color:#7fae88}
-.hbox .hi p{margin:0;font-size:13.5px;line-height:1.45}.hi p .gn{color:#7fae88}.hi p .rd{color:#c0645c}
+.hi .ic svg{width:22px;height:22px}.hi .ic b.num{font:600 17px "Geist Mono",monospace;color:var(--ok)}
+.hbox .hi p{margin:0;font-size:13.5px;line-height:1.45}.hi p .gn{color:var(--ok)}.hi p .rd{color:var(--er)}
 .hpcs{display:flex;gap:4px;justify-content:space-between;margin:4px 0 12px}.hpcs span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:var(--dim);flex:1;min-width:0}
 .hpcs i{display:flex;align-items:center;justify-content:center;width:22px;height:22px}.hpcs i.wv svg{width:22px;height:22px;color:var(--tx)}
 .hero{display:flex;gap:16px;align-items:center;padding:14px;border-radius:16px;background:var(--gold-d);border:1px solid var(--gold);margin:2px 0 12px}
 .hero svg{width:96px;height:96px;flex:none}.hero small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .hero b{display:block;font-size:21px;font-weight:700;color:var(--gold);margin:2px 0 3px;letter-spacing:-.01em}.hero span{font-size:13px;color:var(--tx);opacity:.85}
 .hsub{font-size:13px;font-weight:600;color:var(--gold);margin:12px 0 4px}
-.hi .ic b.son{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1f4a55;color:#9FE1CB;font:600 13px "Geist Mono",monospace}
+.hi .ic b.son{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--sd);color:var(--st0);font:600 13px "Geist Mono",monospace}
 .hlv{display:flex;flex-direction:column;gap:6px}.hlv div{display:flex;gap:12px;align-items:baseline;padding:9px 12px;border-radius:11px;background:var(--tile);border:1px solid var(--line)}
 .hlv b{font-size:14px;font-weight:600;min-width:52px;color:var(--gold)}.hlv span{font-size:13px;color:var(--dim);line-height:1.4}
 #demo .dw.wr .dch{grid-template-columns:calc(var(--c)*.45) repeat(7,var(--c)) calc(var(--c)*.45)}#demo .dw.wr .drh{grid-template-rows:calc(var(--c)*.45) repeat(4,var(--c)) calc(var(--c)*.45)}
 #demo .dw.wr .dg{grid-template-columns:calc(var(--c)*.45) repeat(7,var(--c)) calc(var(--c)*.45);grid-template-rows:calc(var(--c)*.45) repeat(4,var(--c)) calc(var(--c)*.45);grid-auto-rows:auto}
-#demo .dg i.gh{overflow:hidden;background:#222326}#demo .dg i.gh .gi{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.5}
+#demo .dg i.gh{overflow:hidden;background:var(--cgh)}#demo .dg i.gh .gi{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.5}
 #demo .dg i.gh.gx .gi{width:calc(100% / .45)}#demo .dg i.gh.gl .gi{left:auto;right:0}#demo .dg i.gh.gy .gi{height:calc(100% / .45)}#demo .dg i.gh.gt .gi{top:auto;bottom:0}
 #demo .dw.du{grid-template-columns:auto}#demo .dw.du .dlb{font:600 calc(var(--c)*.62) Geist,sans-serif;color:var(--dim);text-align:left;padding:0 0 2px 1px}
-#demo .dg i.ht{background:#5a2a2a}#demo .dg i em{font-style:normal;color:#ff9a8a;font-weight:700;font-size:calc(var(--c)*.62);line-height:1;animation:dpop .26s ease-out}
-#demo .dg i.sk{background:#3a2422}#demo .dg i.sk u{background:#c0645c}#demo .dg i s.f{opacity:.4}
+#demo .dg i.ht{background:var(--ht2)}#demo .dg i em{font-style:normal;color:var(--xx);font-weight:700;font-size:calc(var(--c)*.62);line-height:1;animation:dpop .26s ease-out}
+#demo .dg i.sk{background:var(--sk)}#demo .dg i.sk u{background:var(--er)}#demo .dg i s.f{opacity:.4}
 #demo .dg i.aim{box-shadow:inset 0 0 0 2px var(--gold)}
-.dbd .dc.sel{background:#3a3424}.dbd .dc.sel u{background:var(--gold);box-shadow:0 0 0 2px rgba(201,177,122,.35)}
+.dbd .dc.sel{background:var(--pv)}.dbd .dc.sel u{background:var(--gx);box-shadow:0 0 0 2px rgba(201,177,122,.35)}
 #dz .dtray{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;min-height:30px;align-items:center}
-#dz .dtray .sp{display:flex;gap:2px;padding:6px 8px;border-radius:9px;background:var(--tile);border:1px solid var(--line)}#dz .dtray .sp span{width:13px;height:13px;border-radius:3px;background:#cdbf9c}
-#dz .dtray .sp.on{border-color:var(--gold);background:var(--gold-d)}#dz .dtray .sp.on span{background:var(--gold)}
-#dz .dtray .dok{font-size:13px;color:#7fae88}
+#dz .dtray .sp{display:flex;gap:2px;padding:6px 8px;border-radius:9px;background:var(--tile);border:1px solid var(--line)}#dz .dtray .sp span{width:13px;height:13px;border-radius:3px;background:var(--pc)}
+#dz .dtray .sp.on{border-color:var(--gold);background:var(--gold-d)}#dz .dtray .sp.on span{background:var(--gx)}
+#dz .dtray .dok{font-size:13px;color:var(--ok)}
 #dz .main.off{opacity:.45}
 .dbd.ed{touch-action:none;user-select:none;-webkit-user-select:none}
-.dbd .dc.pv{background:#3a3424}.dbd .dc.pv::after{content:"";position:absolute;inset:8%;border-radius:4px;background:rgba(201,177,122,.55)}
-.dbd .dc.pv.bad{background:#3a2422}.dbd .dc.pv.bad::after{background:rgba(192,100,92,.6)}
-#dz .dmiss{font-size:13px;color:var(--dim);text-align:center}#dz .dmiss.ok{color:#7fae88}
+.dbd .dc.pv{background:var(--pv)}.dbd .dc.pv::after{content:"";position:absolute;inset:8%;border-radius:4px;background:rgba(201,177,122,.55)}
+.dbd .dc.pv.bad{background:var(--sk)}.dbd .dc.pv.bad::after{background:rgba(192,100,92,.6)}
+#dz .dmiss{font-size:13px;color:var(--dim);text-align:center}#dz .dmiss.ok{color:var(--ok)}
 #dz .dtools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}#dz .dtools .len{height:40px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
-#dz .dtray .sp{padding:4px 6px}#dz .dtray .sp span{background:#4b4c51;width:11px;height:11px}#dz .dtray .sp.on span{background:var(--gold)}
+#dz .dtray .sp{padding:4px 6px}#dz .dtray .sp span{background:var(--ms);width:11px;height:11px}#dz .dtray .sp.on span{background:var(--gx)}
 #dz .dpan{display:flex;flex-direction:column;gap:4px;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.3,1),filter .6s ease;transform-origin:50% 50%;will-change:transform,opacity}
 #dz .dpan:not(.act){opacity:.42;transform:scale(.93);filter:saturate(.5)}
 #dz .dpan .dbd{position:relative}
 #dz .dpan .dbd::after{content:"";position:absolute;inset:-1px;pointer-events:none;box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(201,177,122,.25);opacity:0;transition:opacity .6s ease;will-change:opacity}
-#dz .dpan.op .dbd::after{box-shadow:0 0 0 2px #e08a6a,0 0 18px rgba(224,138,106,.25)}
+#dz .dpan.op .dbd::after{box-shadow:0 0 0 2px var(--co),0 0 18px rgba(224,138,106,.25)}
 #dz .dpan.act .dbd::after{opacity:1}
-#dz .dhd{gap:8px;align-items:center}#dz .dhd .dl{flex:1;display:flex;flex-wrap:wrap;gap:3px 6px;justify-content:flex-end}#dz .dhd .dl .sp{display:flex;gap:1.5px}#dz .dhd .dl .sp span{width:6px;height:6px;border-radius:1.5px;background:#4b4c51}#dz .dhd .dl .sp.x span{background:#c0645c}
+#dz .dhd{gap:8px;align-items:center}#dz .dhd .dl{flex:1;display:flex;flex-wrap:wrap;gap:3px 6px;justify-content:flex-end}#dz .dhd .dl .sp{display:flex;gap:1.5px}#dz .dhd .dl .sp span{width:6px;height:6px;border-radius:1.5px;background:var(--ms)}#dz .dhd .dl .sp.x span{background:var(--er)}
 #dz .dhd>span:last-child{font-size:12px;white-space:nowrap}
 #dz .dsx{display:flex;gap:16px;justify-content:center;font-size:12.5px;color:var(--dim)}#dz .dsx i{font-style:normal;font-weight:600;color:var(--tx);font-family:"Geist Mono",monospace}
 @media (prefers-reduced-motion:reduce){#dz .dpan{transition:none}}
 #dz .drow{display:flex;gap:12px;align-items:center;justify-content:center}
 #dz .dfl{display:flex;flex-direction:column;justify-content:center;gap:4px;flex:none}
-#dz .fs2{display:flex;gap:2px}#dz .fs2 span{width:var(--sg,12px);height:var(--sg,12px);border-radius:3px;background:#4b4c51;transition:background .3s}
-#dz .fs2.own span{background:#cdbf9c}#dz .fs2 span.h{background:#c0645c}#dz .fs2.x span{background:#c0645c}#dz .fs2.own.x span{background:#7a3a34}
-#dz .fs2.own.off span{background:transparent;box-shadow:inset 0 0 0 1.5px #5a5b60}#dz .fs2.own.on span{background:var(--gold)}
+#dz .fs2{display:flex;gap:2px}#dz .fs2 span{width:var(--sg,12px);height:var(--sg,12px);border-radius:3px;background:var(--ms);transition:background .3s}
+#dz .fs2.own span{background:var(--pc)}#dz .fs2 span.h{background:var(--er)}#dz .fs2.x span{background:var(--er)}#dz .fs2.own.x span{background:var(--so2)}
+#dz .fs2.own.off span{background:transparent;box-shadow:inset 0 0 0 1.5px var(--of)}#dz .fs2.own.on span{background:var(--gx)}
 #dz .fs2 span:first-child{border-radius:calc(var(--sg,12px)*.5) 3px 3px calc(var(--sg,12px)*.5)}#dz .fs2 span:last-child{border-radius:3px calc(var(--sg,12px)*.5) calc(var(--sg,12px)*.5) 3px}#dz .fs2 span:only-child{border-radius:50%}
 #dz .dpan .dhd{width:100%}
 #dz.su{justify-content:flex-start}#dz.su .dbtn{margin-top:auto}
-#dz.su .dtray .sp{padding:4px 7px}#dz.su .dtray .sp span{width:12px;height:12px;background:#4b4c51}#dz.su .dtray .sp.on{border-color:var(--gold);background:var(--gold-d)}#dz.su .dtray .sp.on span{background:var(--gold)}
-#demo .dg i.q{background:#2e2a20}#demo .dg i b.qq{color:#EF9F27;font-weight:700;font-size:calc(var(--c)*.58)}#demo .dg i em.an{position:absolute;font-style:normal;color:var(--gold);font-weight:700;font-size:calc(var(--c)*.5);animation:none}
+#dz.su .dtray .sp{padding:4px 7px}#dz.su .dtray .sp span{width:12px;height:12px;background:var(--ms)}#dz.su .dtray .sp.on{border-color:var(--gold);background:var(--gold-d)}#dz.su .dtray .sp.on span{background:var(--gx)}
+#demo .dg i.q{background:var(--qb)}#demo .dg i b.qq{color:var(--tn);font-weight:700;font-size:calc(var(--c)*.58)}#demo .dg i em.an{position:absolute;font-style:normal;color:var(--gold);font-weight:700;font-size:calc(var(--c)*.5);animation:none}
 /* Duell 3 Schüsse */
 #dz .dbx{display:grid;grid-template-columns:11px auto;min-width:0;grid-template-rows:11px auto;gap:1px 2px}
-#dz .dbx .cl{display:grid;font:600 8.5px "Geist Mono",monospace;color:#8a877f;text-align:center;align-items:end}#dz .dbx .rl{display:grid;font:600 8.5px "Geist Mono",monospace;color:#8a877f;align-items:center;justify-items:end}
+#dz .dbx .cl{display:grid;font:600 8.5px "Geist Mono",monospace;color:var(--lb);text-align:center;align-items:end}#dz .dbx .rl{display:grid;font:600 8.5px "Geist Mono",monospace;color:var(--lb);align-items:center;justify-items:end}
 #dz .dpan.sm .dbx .cl,#dz .dpan.sm .dbx .rl{visibility:hidden}#dz .dpan.sm .dfl{gap:2px}#dz .dpan.sm .fs2{gap:1px}
 
 #dz .dpan.sm{opacity:.6;transform:none;filter:saturate(.6)}#dz .dpan.big{transform:none}
-.dbd .dc{min-width:0;overflow:hidden}.dbd .dc.q{background:#2e2a20}.dbd .dc.q b{color:#EF9F27;font-weight:700;font-size:13px}
-.dbd .dc.aim{box-shadow:inset 0 0 0 2px var(--gold)}.dbd .dc.aim.op{box-shadow:inset 0 0 0 2px #e08a6a}.dbd .dc em{position:absolute;font-style:normal;font:700 11px Geist,sans-serif;color:var(--gold)}.dbd .dc.aim.op em{color:#e08a6a}
-.dbd .dc.sh u{background:#cdbf9c}.dbd .dc.nt u{background:rgba(205,191,156,.38);box-shadow:inset 0 0 0 1.5px rgba(205,191,156,.8)}.dbd .dc s.nt{opacity:.45;outline:1px dashed #6b7c8f;outline-offset:2px}
-.dbd .dc .ck{position:absolute;right:1px;top:1px;width:42%;height:42%;border-radius:50%;background:rgba(29,158,117,.28);color:#5DCAA5;display:flex;align-items:center;justify-content:center}.dbd .dc .ck svg{width:78%;height:78%}.dbd .dc .ck.s{background:#1D9E75;color:#fff}
-.dbd .dc .hm{position:absolute;inset:0;background:#e08a6a;pointer-events:none}
-.dbd .dc.cf{box-shadow:inset 0 0 0 2px #E24B4A}
+.dbd .dc{min-width:0;overflow:hidden}.dbd .dc.q{background:var(--qb)}.dbd .dc.q b{color:var(--tn);font-weight:700;font-size:13px}
+.dbd .dc.aim{box-shadow:inset 0 0 0 2px var(--gold)}.dbd .dc.aim.op{box-shadow:inset 0 0 0 2px var(--co)}.dbd .dc em{position:absolute;font-style:normal;font:700 11px Geist,sans-serif;color:var(--gold)}.dbd .dc.aim.op em{color:var(--co)}
+.dbd .dc.sh u{background:var(--pc)}.dbd .dc.nt u{background:var(--ntb);box-shadow:inset 0 0 0 1.5px var(--ntl)}.dbd .dc s.nt{opacity:.45;outline:1px dashed var(--wa);outline-offset:2px}
+.dbd .dc .ck{position:absolute;right:1px;top:1px;width:42%;height:42%;border-radius:50%;background:rgba(29,158,117,.28);color:var(--ck);display:flex;align-items:center;justify-content:center}.dbd .dc .ck svg{width:78%;height:78%}.dbd .dc .ck.s{background:#1D9E75;color:#fff}
+.dbd .dc .hm{position:absolute;inset:0;background:var(--co);pointer-events:none}
+.dbd .dc.cf{box-shadow:inset 0 0 0 2px var(--cf)}
 .dbd .dc.lv{box-shadow:inset 0 0 0 1.5px rgba(201,177,122,.6)}.dbd .dc.lv.op{box-shadow:inset 0 0 0 1.5px rgba(224,138,106,.7)}
-.dbd .dc.hl{box-shadow:inset 0 0 0 2.5px #85B7EB;background:#22303d}.dbd .dc.dim{opacity:.38}
-#dz .dst.lg{color:#85B7EB}
+.dbd .dc.hl{box-shadow:inset 0 0 0 2.5px var(--fb);background:var(--fbb)}.dbd .dc.dim{opacity:.38}
+#dz .dst.lg{color:var(--fb)}
 #dz.v3 .dbx{position:relative}
 #dz .rcard{position:absolute;left:13px;right:0;top:12px;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;opacity:0;transform:scale(.86);transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1);z-index:6;
-  background:rgba(22,23,25,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:10px;border:1.5px solid rgba(201,177,122,.55)}
-#dz .rcard{overflow:hidden;visibility:hidden;transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1),visibility 0s .3s}#dz .rcard.on{transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1),visibility 0s}#dz .rcard.on{opacity:1;transform:none;visibility:visible}#dz .rcard.op{border-color:rgba(224,138,106,.6)}#dz .rcard.sunk{border-color:#e05a4a;box-shadow:0 0 0 3px rgba(224,90,74,.22)}
+  background:var(--rcb);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:10px;border:1.5px solid rgba(201,177,122,.55)}
+#dz .rcard{overflow:hidden;visibility:hidden;transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1),visibility 0s .3s}#dz .rcard.on{transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.4,1),visibility 0s}#dz .rcard.on{opacity:1;transform:none;visibility:visible}#dz .rcard.op{border-color:rgba(224,138,106,.6)}#dz .rcard.sunk{border-color:var(--re);box-shadow:0 0 0 3px rgba(224,90,74,.22)}
 #dz .rp{display:inline-flex;gap:4px;vertical-align:middle}#dz .rp i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center}#dz .rp i svg{width:13px;height:13px}
-#dz .rp i.h{background:#e05a4a;color:#fff3ec;box-shadow:0 0 8px rgba(224,90,74,.55)}#dz .rp i.w{background:#24465a;color:#9fd3ea}
+#dz .rp i.h{background:var(--re);color:#fff3ec;box-shadow:0 0 8px rgba(224,90,74,.55)}#dz .rp i.w{background:var(--wb);color:var(--wi)}
 #dz .rp.bg{gap:calc(9px*var(--k,1))}#dz .rp.bg i{width:calc(46px*var(--k,1));height:calc(46px*var(--k,1))}#dz .rp.bg i svg{width:60%;height:60%}
 #dz .rcard.on .rp.bg i{animation:rpIn .42s cubic-bezier(.2,1.4,.4,1) both}#dz .rcard.on .rp.bg i:nth-child(2){animation-delay:.12s}#dz .rcard.on .rp.bg i:nth-child(3){animation-delay:.24s}
 @keyframes rpIn{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
-#dz .rt{display:inline-flex;gap:8px;align-items:baseline;vertical-align:middle;margin-left:6px}#dz .rt b{color:#f0a08c}#dz .rt b.no{color:#d8d4ca}#dz .rt span{color:#9fd3ea;font-weight:600}
+#dz .rt{display:inline-flex;gap:8px;align-items:baseline;vertical-align:middle;margin-left:6px}#dz .rt b{color:var(--rt)}#dz .rt b.no{color:var(--rn)}#dz .rt span{color:var(--wt);font-weight:600}
 #dz .rcard .rt{margin:0;font-size:calc(20px*var(--k,1));white-space:nowrap}#dz .rcard .rt span{font-size:.85em}#dz .rcard{gap:calc(8px*var(--k,1))}
 #dz .rs{display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:center;vertical-align:middle;margin-left:6px}
 #dz .rs em{font-style:normal;font-weight:700;color:#fff;background:#c2473a;border-radius:20px;padding:2px 9px 2px 6px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
@@ -498,35 +506,101 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 #dz.v3 .dst{height:46px;min-height:46px;overflow:hidden;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center}#dz.v3 .dlog{height:56px;flex:none;align-items:stretch}#dz.v3 .dst .sr{flex-wrap:nowrap;white-space:nowrap}
 /* Duell 3 Schüsse: enemy board and fleet in front, own board small */
 #dz.v3{justify-content:flex-start}#dz.v3 #dpo{display:flex;flex-direction:column;align-items:center;gap:6px}#dz.v3 #dpo .dbx{margin:0 auto}
-.dbd .dc b.tn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 calc(var(--cs,30px)*.4) "Geist Mono",monospace;color:#EF9F27;pointer-events:none;letter-spacing:-.04em}
-.dbd .dc b.tn.m{font-size:calc(var(--cs,30px)*.27)}.dbd .dc.sh b.tn{color:#2a2416}.dbd .dc.sh.nt b.tn{color:#f3e9d8}.dbd .dc.wa b.tn{color:#cfe8f5;text-shadow:0 0 3px #10202a}.dbd .dc.sk b.tn{color:#fff}
-.dbd .dc b.tn.on{color:#85B7EB}.dbd .dc.sh b.tn.on{color:#1d3c5c}
+.dbd .dc b.tn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 calc(var(--cs,30px)*.4) "Geist Mono",monospace;color:var(--tn);pointer-events:none;letter-spacing:-.04em}
+.dbd .dc b.tn.m{font-size:calc(var(--cs,30px)*.27)}.dbd .dc.sh b.tn{color:var(--onp)}.dbd .dc.sh.nt b.tn{color:var(--nt)}.dbd .dc.wa b.tn{color:var(--wn);text-shadow:0 0 3px var(--ws)}.dbd .dc.sk b.tn{color:#fff}
+.dbd .dc b.tn.on{color:var(--fb)}.dbd .dc.sh b.tn.on{color:var(--fbp)}
 #dz .dfl3{display:flex;flex-wrap:wrap;gap:7px 12px;justify-content:center;max-width:100%}
 #dz .fs3{display:flex;gap:2px;align-items:center}#dz .fs3 small{display:none}
-#dz .fs3 span{width:var(--sg,18px);height:var(--sg,18px);border-radius:3px;background:#3b3c41;display:flex;align-items:center;justify-content:center;font:700 calc(var(--sg,18px)*.56) "Geist Mono",monospace;color:#fff;transition:background .3s}
+#dz .fs3 span{width:var(--sg,18px);height:var(--sg,18px);border-radius:3px;background:var(--ms2);display:flex;align-items:center;justify-content:center;font:700 calc(var(--sg,18px)*.56) "Geist Mono",monospace;color:#fff;transition:background .3s}
 #dz .fs3 span:first-child{border-radius:calc(var(--sg,18px)*.5) 3px 3px calc(var(--sg,18px)*.5)}#dz .fs3 span:nth-last-child(1 of :not(.ov)){border-radius:3px calc(var(--sg,18px)*.5) calc(var(--sg,18px)*.5) 3px}
 #dz .fs3 span:first-child:nth-last-child(1 of :not(.ov)){border-radius:50%}
-#dz .fs3 span.fnum{background:#9c4f46;cursor:pointer}#dz .fs3.x span{background:#e05a4a;box-shadow:0 0 6px rgba(224,90,74,.45)}
-#dz .fs3 span.ov{background:transparent;box-shadow:inset 0 0 0 1.5px #9c4f46;border-radius:50%!important;color:#f0a08c;width:calc(var(--sg,18px)*.85);height:calc(var(--sg,18px)*.85)}
-#dz .fs3 span.on{box-shadow:inset 0 0 0 2px #85B7EB;background:#2b4a66}
-#dz.v3 .dpan.mini{margin-top:auto}#dz .dpan.mini .drow{justify-content:flex-start;align-items:flex-start;gap:10px}#dz .dpan.mini .dbx .cl,#dz .dpan.mini .dbx .rl{visibility:hidden}
+#dz .fs3 span.fnum{background:var(--hn);cursor:pointer}#dz .fs3.x span{background:var(--re);box-shadow:0 0 6px rgba(224,90,74,.45)}
+#dz .fs3 span.ov{background:transparent;box-shadow:inset 0 0 0 1.5px var(--hn);border-radius:50%!important;color:var(--rt);width:calc(var(--sg,18px)*.85);height:calc(var(--sg,18px)*.85)}
+#dz .fs3 span.on{box-shadow:inset 0 0 0 2px var(--fb);background:var(--fbs)}
+#dz.v3.nolog .dlog,#dz.v3.noown #dpm{display:none}#dz.v3 .dpan.mini{margin-top:auto}#dz .dpan.mini .drow{justify-content:flex-start;align-items:flex-start;gap:10px}#dz .dpan.mini .dbx .cl,#dz .dpan.mini .dbx .rl{visibility:hidden}
 #dz .dpan.mini .dbx{grid-template-columns:2px auto;grid-template-rows:2px auto}#dz .dpan.mini .mcol{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}#dz .dpan.mini .dhd{display:flex;justify-content:space-between}
 #dz .dpan.mini .dfl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:4px 7px;--sg:7px}#dz .dpan.mini .fs2{gap:1px}
-#dz .dpan.mini .mcol{overflow:hidden}#dz .dlast{font-size:12.5px;line-height:1.5;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}#dz .dlast small{width:100%}#dz .dlast small{display:block;color:#e08a6a;font-weight:600;font-size:11.5px;margin-bottom:3px}#dz .dlast .rt{margin-left:0;display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:4px}#dz .dlast .rs{margin:4px 0 0}#dz .dlast .rs em{font-size:11px}
+#dz .dpan.mini .mcol{overflow:hidden}#dz .dlast{font-size:12.5px;line-height:1.5;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}#dz .dlast small{width:100%}#dz .dlast small{display:block;color:var(--co);font-weight:600;font-size:11.5px;margin-bottom:3px}#dz .dlast .rt{margin-left:0;display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:4px}#dz .dlast .rs{margin:4px 0 0}#dz .dlast .rs em{font-size:11px}
 #dz .rp i b{font:700 10px Geist,sans-serif;color:#fff;display:flex;align-items:baseline}#dz .rp i b small{font-size:.62em;font-weight:600;opacity:.85}
 #dz .rp.bg i b{font-size:calc(21px*var(--k,1))}
 #dz .lgi b{display:flex!important;align-items:center;gap:6px}#dz .lgi b>i{font-style:normal;font:700 13px "Geist Mono",monospace;color:var(--gold);min-width:14px}#dz .lgi .rp i{width:18px;height:18px}#dz .lgi .rp i svg{width:11px;height:11px}
-#dz .lgi .lsk{font-style:normal;font-size:11px;color:#f0a08c;font-weight:700}#dz .lgi>span{display:block;margin-top:3px}#dz .lgi .rp{display:inline-flex}
+#dz .lgi .lsk{font-style:normal;font-size:11px;color:var(--rt);font-weight:700}#dz .lgi>span{display:block;margin-top:3px}#dz .lgi .rp{display:inline-flex}
 #dz .d3t{display:flex;gap:5px;width:100%;transition:opacity .3s}#dz .d3t.off{opacity:.3;pointer-events:none}
 #dz .d3t .tb{flex:1;min-width:0;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;background:var(--tile);border:1px solid var(--line);font-size:10.5px;color:var(--dim);padding:0}
 #dz .d3t .tb b{display:flex}#dz .d3t .tb svg{width:20px;height:20px;color:var(--tx)}#dz .d3t .tb.on{border-color:var(--gold);background:var(--gold-d);color:var(--gold)}#dz .d3t .tb.on svg{color:var(--gold)}
-#dz .d3t .fire{flex:1.7;height:46px;border-radius:10px;border:0;background:#4a4232;color:#d9cfb5;font:600 14px Geist,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}#dz .d3t .fire svg{width:18px;height:18px}#dz .d3t .fire i{font-style:normal;font:500 12px "Geist Mono",monospace;opacity:.8}
-#dz .d3t .fire.rdy{background:var(--gold);color:#2a2416}
+#dz .d3t .fire{flex:1.7;height:46px;border-radius:10px;border:0;background:var(--f1);color:var(--f2);font:600 14px Geist,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}#dz .d3t .fire svg{width:18px;height:18px}#dz .d3t .fire i{font-style:normal;font:500 12px "Geist Mono",monospace;opacity:.8}
+#dz .d3t .fire.rdy{background:var(--gf);color:var(--onp)}
 #dz .dlog{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none;min-height:42px;flex:none}#dz .dlog::-webkit-scrollbar{display:none}
 #dz .lgi{flex:none;text-align:left;padding:5px 9px;border-radius:10px;background:var(--tile);border:1px solid var(--line);line-height:1.3}#dz .lgi b{display:block;font-size:12px;font-weight:600;color:var(--tx);white-space:nowrap}#dz .lgi>span{font:500 11px "Geist Mono",monospace;color:var(--dim)}
-#dz .lgi.op{border-left:3px solid #e08a6a}#dz .lgi.on{border-color:#85B7EB;background:#22303d}
+#dz .lgi.op{border-left:3px solid var(--co)}#dz .lgi.on{border-color:var(--fb);background:var(--fbb)}
 #dz .lge{font-size:12px;color:var(--dim);align-self:center}
 .hi .ic.tl svg{width:21px;height:21px}
+/* Darstellung (guide anleitungen/darstellung.md): choice in the settings */
+.thm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.tho{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;background:var(--tile);border:1px solid var(--line);text-align:left}
+.tho b{font-size:15px;font-weight:600;margin-top:8px}.tho small{font-size:12px;color:var(--dim)}
+.tho.on{background:var(--gold-d);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.tho.on b{color:var(--gold)}
+.thp{width:100%;height:84px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid}
+.thp i{display:block;font-style:normal}.thp .h{font:700 17px Geist,sans-serif;letter-spacing:-.02em}
+.thp>span{display:flex;gap:3px}.thp>span i{width:16px;height:16px;border-radius:4px}.thp i.c{background:#4f7a5a}.thp i.p{background:#a98a3f}
+.thp .b{width:62px;height:11px;border-radius:4px}
+.thp.dk{background:#1b1c1e;border-color:#3b3c40}.thp.dk .h{color:#c9b17a}.thp.dk>span i:last-child{background:#2d2e31;border:1px solid #3b3c40}.thp.dk .b{background:#c9b17a}
+.thp.lt0{background:#f0f0f2;border-color:#cfd0d6}.thp.lt0 .h{color:#876519}.thp.lt0>span i:last-child{background:#fff;border:1px solid #b9bbc3}.thp.lt0 .b{background:#d6b565}.thp.lt0 i.c{background:#4e9a5f}.thp.lt0 i.p{background:#c9a133}
+.thp.hc0{background:#fff;border:2px solid #000}.thp.hc0 .h{color:#000}.thp.hc0>span i:last-child{background:#fff;border:2px solid #000}.thp.hc0 .b{background:#ffd60a;border:1.5px solid #000}.thp.hc0 i.c{background:#178a3a}.thp.hc0 i.p{background:#ffc400}
+.wth{display:flex;gap:10px}.wth .thp{width:74px;height:58px;gap:4px}.wth .thp .h{font-size:12px}.wth .thp>span i{width:10px;height:10px;border-radius:3px}.wth .thp .b{width:38px;height:7px}
+.wend{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:250px}.wend span{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:12px;font-size:13px;font-weight:600;background:var(--gf);color:var(--ong)}.wend span:first-child{background:var(--panel);border:1px solid var(--line);color:var(--tx)}
+/* After the game (guide anleitungen/spielende.md): result bar and two buttons instead of the tools */
+#endb{flex:none;padding:6px 0 4px}
+#res{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px;padding:0 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:15px;color:var(--dim)}
+#res span{flex:none}#res b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(15px,4.6vw,20px) "Geist Mono",monospace;color:var(--gold)}
+.finb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+.finb .main{height:54px;min-width:0;max-width:none;margin:0;padding:0 8px;white-space:nowrap}
+.finb .ghost,#mb #cf.ghost{background:var(--panel);border:1px solid var(--line);color:var(--tx)}
+#finh,#mb #cf{display:flex;align-items:center;justify-content:center;gap:8px}
+#app.end .ctl,#app.end #d3t{display:none!important}
+#mb #cf.ghost{margin-top:10px}
+/* Light */
+html.lt{--bg:#f0f0f2;--panel:#ffffff;--tile:#ffffff;--line:#cfd0d6;--tx:#1d1e22;--dim:#5e616a;--gold:#8a6516;--gold-d:#f8eed5;color-scheme:light;background:var(--bg);
+  --gf:#d6b565;--ong:#2a2210;--gx:#c9a447;--cb:#fff;--cgv:#e9ebf0;--cgh:#ececef;--ca2:#e6e7ea;--cv:#fff;--gl:#b4b7bf;--gl2:#cfd0d6;--pc:#a88a45;--pg:#6e5520;--onp:#201a08;--wa:#4f7396;--ms:#b9bcc3;--ms2:#c4c7ce;--hn:#a4493d;--ok:#35774a;--er:#b9402f;--er2:#b3402f;--re:#cc4434;--rt:#b3402f;--cf:#c22f2e;--co:#b8522f;--q:#8f6200;--tn:#955200;--qb:#fbf0d6;--pv:#f8eed5;--fb:#2a66ad;--fbb:#dfebf8;--fbs:#2a66ad;--fbp:#fff;--s1:#dcedf1;--s2:#d3e6eb;--sd:#2a7383;--sr:#2a7383;--st0:#fff;--ht:#f6d5cf;--ht2:#f3c9c1;--sk:#fae3df;--hp:#dda795;--xx:#a8281b;--so2:#8f3529;--r1:#dfe3e5;--r2:#d6dadc;--r3:#ced2d5;--k1:#a39d90;--k2:#6f6a5e;--k3:#7d776b;--k4:#dcd8cd;--tx2:#33353b;--lb:#5e616a;--ex:#5e616a;--wi:#fff;--wt:#1f6a8c;--wb:#3a7796;--rn:#33353b;--nt:#201a08;--wn:#1f4f7a;--ws:#fff;--of:#9a9da6;--ck:#0f6e50;--f1:#e9dfc4;--f2:#6b5a30;--nb:#2456b3;--mb:#fff;--pp:#f5f5f7;--dv:#b0b2ba;--pt:#b3402f;--pb:#fff;--pl:#e0a596;--ov:#fff;--xb:#c5503f;--xf:#fff;--qx:#fbf0d6;--dp:#ece0bd;--dt:#3a3326;--tg:#c5503f;--ovl:rgba(20,21,24,.4);--ovl2:rgba(20,21,24,.28);--rcb:rgba(255,255,255,.86);--ntb:rgba(168,138,69,.3);--ntl:rgba(168,138,69,.9);
+  --v1:#6f4fc4;--v1l:#8569d2;--v1a:rgba(111,79,196,.25);--v2:#1a7898;--v2l:#2c86a5;--v2a:rgba(26,120,152,.25);--v3:#b83f6c;--v3l:#c6537d;--v3a:rgba(184,63,108,.25)}
+html.lt .main,html.lt #pzb,html.lt .wbt,html.lt .wpz{box-shadow:0 1px 2px rgba(90,65,10,.22),0 6px 16px rgba(90,65,10,.12)}
+html.lt .main.ghost,html.lt #start #ct:not([hidden])+#go,html.lt #res{box-shadow:0 1px 2px rgba(20,22,30,.06)}
+html.lt .main.dng{background:#b3402f;color:#fff}
+html.lt .len,html.lt .ib,html.lt .hx,html.lt #flb,html.lt .pb,html.lt #dly .dc,html.lt .swr,html.lt #dz .d3t .tb{box-shadow:0 1px 2px rgba(20,22,30,.06)}
+html.lt .len.on,html.lt #md,html.lt .mo.on,html.lt .pb.on,html.lt .hv.cur,html.lt .hero,html.lt #dz .d3t .tb.on{border-color:#b38a2c;box-shadow:inset 0 0 0 1px #b38a2c}
+html.lt .hs tr.hl td{border-color:#b38a2c}html.lt .hst{background:#f7f7f9}
+html.lt .swr i{background:#c4c6cc}html.lt .swr[aria-checked="true"] i{background:#d6b565}
+html.lt #pen{box-shadow:0 4px 14px rgba(20,22,30,.15)}html.lt #tm .mi{box-shadow:0 1px 2px rgba(20,22,30,.15)}
+html.lt .hbox,html.lt .spb{box-shadow:0 18px 50px rgba(20,22,30,.22)}html.lt .mdb{box-shadow:0 18px 44px rgba(20,22,30,.22)}
+html.lt .vbox{box-shadow:0 18px 50px rgba(20,22,30,.22),0 0 40px var(--ca)}
+html.lt .wnpic{background:#f5f5f7}html.lt #demo .dw{background:#fff;box-shadow:0 1px 2px rgba(20,22,30,.06),0 8px 22px rgba(20,22,30,.07)}
+html.lt #toast{box-shadow:0 8px 22px rgba(20,22,30,.15)}html.lt #upd{box-shadow:0 10px 30px rgba(40,60,110,.3)}
+html.lt #xs0{color:#3d4047}
+/* High contrast */
+html.hc{--bg:#fff;--panel:#fff;--tile:#fff;--line:#000;--tx:#000;--dim:#2b2b2b;--gold:#000;--gold-d:#fff4c2;color-scheme:light;background:#fff;
+  --gf:#ffd60a;--ong:#000;--gx:#000;--cb:#fff;--cgv:#d6d6d6;--cgh:#ececec;--ca2:#e4e4e4;--cv:#fff;--gl:#000;--gl2:#777;--pc:#000;--pg:#000;--onp:#fff;--wa:#0b57c0;--ms:#b4b4b4;--ms2:#b4b4b4;--hn:#a4493d;--ok:#12702e;--er:#c3200f;--er2:#c3200f;--re:#c3200f;--rt:#b01505;--cf:#c3200f;--co:#b03000;--q:#7a4300;--tn:#8a3c00;--qb:#fff4c2;--pv:#fff4c2;--fb:#0b3d91;--fbb:#cfe0ff;--fbs:#0b3d91;--fbp:#ffe14d;--s1:#d6f0f5;--s2:#d6f0f5;--sd:#00566b;--sr:#00566b;--st0:#fff;--ht:#ffc9c0;--ht2:#ffc9c0;--sk:#ffdcd6;--hp:#e8a696;--xx:#a00000;--so2:#7a1008;--r1:#e0e0e0;--r2:#e0e0e0;--r3:#e0e0e0;--k1:#6b6b6b;--k2:#000;--k3:#000;--k4:#fff;--tx2:#000;--lb:#000;--ex:#000;--wi:#fff;--wt:#00507a;--wb:#00507a;--rn:#000;--nt:#000;--wn:#003a80;--ws:#fff;--of:#000;--ck:#0a5c40;--f1:#e4e4e4;--f2:#4a4a4a;--nb:#0b3d91;--mb:#fff;--pp:#fff;--dv:#000;--pt:#a01000;--pb:#fff;--pl:#000;--ov:#fff;--xb:#c3200f;--xf:#fff;--qx:#fff4c2;--dp:#e4e4e4;--dt:#000;--tg:#c3200f;--ovl:rgba(0,0,0,.55);--ovl2:rgba(0,0,0,.55);--rcb:rgba(255,255,255,.95);--ntb:rgba(0,0,0,.18);--ntl:#000;
+  --v1:#5a2bc8;--v1l:#5a2bc8;--v1a:transparent;--v2:#00607a;--v2l:#00607a;--v2a:transparent;--v3:#b0104f;--v3l:#b0104f;--v3a:transparent}
+html.hc .main,html.hc #pzb,html.hc .wbt,html.hc .wpz{background:#ffd60a;border:2px solid #000;color:#000;font-weight:700;box-shadow:none}
+html.hc .main.ghost,html.hc #start #ct:not([hidden])+#go,html.hc #res{background:#fff;color:#000;border:2px solid #000}html.hc #res{font-weight:600}
+html.hc #mb #cf.ghost{border:2px solid #000}html.hc .c.err{box-shadow:inset 0 0 0 3px #c3200f}
+html.hc .main.dng{background:#8a4a4a;color:#fff}
+html.hc .len,html.hc .ib,html.hc .hx,html.hc #flb,html.hc .pb,html.hc #zsel,html.hc .st button,html.hc #dly .dc,html.hc .hsx0,html.hc .vb,html.hc #dz .d3t .tb,html.hc #dz .d3t .fire,html.hc .sw{border:2px solid #000}
+html.hc .len,html.hc .pb,html.hc #dz .d3t .tb,html.hc .h,html.hc #demo b{font-weight:700}
+html.hc .len.on,html.hc #md,html.hc .mo.on,html.hc .pb.on,html.hc .hv.cur,html.hc .hero,html.hc #dz .d3t .tb.on,html.hc #dz .dtray .sp.on{background:#fff4c2;border:2px solid #000;box-shadow:inset 0 0 0 2px #000}
+html.hc .pb{color:#000}html.hc #dz .d3t .fire.rdy{color:#000}
+html.hc .hbox,html.hc .mdb,html.hc .spb,html.hc #toast,html.hc .hst,html.hc .hv,html.hc .hlv div,html.hc #dz .lgi{border:2px solid #000}html.hc .hbox,html.hc .mdb,html.hc .spb{box-shadow:none}
+html.hc .vbox{border-color:var(--c)}html.hc .vb.pri{border-color:transparent}
+html.hc .swr{border:2px solid #000}html.hc .swr small{color:#000}html.hc .swr i{background:#fff;border:2px solid #000}html.hc .swr i::after{background:#000;top:1px;left:1px;box-shadow:none}html.hc .swr[aria-checked="true"] i{background:#ffd60a}
+html.hc #tm .mi{border:2px solid #000;color:#000;box-shadow:none;width:19px;height:19px}html.hc #pz small{color:#000;font-weight:700}
+html.hc #demo .dw{background:#fff;border:2px solid #000}html.hc .wnpic{background:#fff;border:2px solid #000}
+html.hc #g .c.gv.so,html.hc .c.rf{background:#e0e0e0}html.hc .c.so{background:#d6f0f5}
+html.hc #dz .lgi.on{box-shadow:inset 0 0 0 2px #0b3d91}html.hc #dz .dpan:not(.act){opacity:.6}html.hc #dz .dpan.sm{opacity:.8}
+html.hc .len small,html.hc .hero span,html.hc .dbd .dc s.f{opacity:1}html.hc .dbd .dc s.f{opacity:.6}
+html.hc #upd{border:2px solid #000}html.hc #xs0,html.hc #ver{color:#000;opacity:1}
+html.lt .tho{box-shadow:0 1px 2px rgba(20,22,30,.06)}
+html.lt .tho.on{border-color:#b38a2c;box-shadow:inset 0 0 0 1px #b38a2c}
+html.hc .tho{border:2px solid #000;background:#fff;color:#000}
+html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px #000}
 </style>
 </head>
 <body>
@@ -550,14 +624,14 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
   <div id="sft"><button id="xs0" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button id="ver" aria-label="Versionsverlauf anzeigen"></button></div>
 </section>
 <div id="app" hidden>
-  <div class="bar"><div><button class="ib" id="bk" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Spiel pausieren">00:00</button></div>
+  <div class="bar"><div><button class="ib" id="bk" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Spiel pausieren">00:00</button></div>
   <div id="pz" hidden><button id="pzb"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Weiterspielen</button><small>Pause</small></div>
   <div id="top"><i></i><div id="ch"></div></div>
   <div id="mid"><div id="rh"></div><div id="g"></div></div>
   <div id="dz" hidden></div>
   <div id="vt" aria-label="Varianten"></div>
   <div id="fl"></div>
-  <div id="pal">
+  <div id="pal" class="ctl">
     <div class="pr">
       <button class="pb" data-t="1" aria-label="Wasser"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5q2.25-3 4.5 0t4.5 0t4.5 0t4.5 0"/><path d="M3 15.5q2.25-3 4.5 0t4.5 0t4.5 0t4.5 0"/></svg></b>Wasser</button>
       <button class="pb" data-t="8" aria-label="Beliebige Form"><b><i class="pc an"></i></b>Schiff</button>
@@ -576,6 +650,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
       <button class="pb" id="ck"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></b>Prüfen</button>
     </div>
   </div>
+  <div id="endb" hidden><button id="res"></button><div class="finb"><button class="main ghost" id="finh"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg>Startseite</button><button class="main" id="fina">Neues Rätsel</button></div></div>
 </div>
 <button id="upd" aria-live="polite"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></button>
 <div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div id="wnv"></div><div id="wnb"></div><button class="main" id="wnok">Los geht’s</button></div></div>
@@ -593,7 +668,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-20.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-22.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&window.UIK===1&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -884,7 +959,7 @@ const MD={classic:{n:"Klassisch",d:"Gerade Schiffe, Zahlen am Rand"},riff:{n:"Ri
   daily:{n:"Tagesrätsel",d:"Jeden Tag ein neues Rätsel"},duel:{n:"Duell",d:"Gegen den Computer"},duel3:{n:"Duell 3 Schüsse",d:"Drei Schüsse pro Zug, nur die Summe als Antwort"}},MDK=Object.keys(MD);
 // Highscore key: the classic lists keep their old keys (sv-hs-klein ...), the other types get their own lists
 const hk=(m,z)=>m==="daily"?"daily":m&&m!=="classic"?m+"-"+z:z;
-const ROCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 16.8L5.6 9.6L10.9 5.2L17.3 7.4L20.8 13.6L17.6 19.2L7.4 19.9Z" fill="#4a463e" stroke="#7d7769" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.6 9.6L10.6 11.2L17.3 7.4M10.6 11.2L11.6 19.6" fill="none" stroke="#3a3731" stroke-width=".9"/><path d="M8.3 9.2L12.6 7.6" stroke="#aaa391" stroke-width="1.2" stroke-linecap="round"/></svg>';
+const ROCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 16.8L5.6 9.6L10.9 5.2L17.3 7.4L20.8 13.6L17.6 19.2L7.4 19.9Z" fill="var(--k1)" stroke="var(--k2)" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.6 9.6L10.6 11.2L17.3 7.4M10.6 11.2L11.6 19.6" fill="none" stroke="var(--k3)" stroke-width=".9"/><path d="M8.3 9.2L12.6 7.6" stroke="var(--k4)" stroke-width="1.2" stroke-linecap="round"/></svg>';
 // Joined ship cell: sides with a ship neighbor reach the cell edge, free corners are round, inner corners of a bend are cut back.
 // m: 1 up, 2 right, 4 down, 8 left, diagonals 16 up-right, 32 down-right, 64 down-left, 128 up-left
 const cTL=m=>(m&9)===9&&!(m&128),cTR=m=>(m&3)===3&&!(m&16),cBR=m=>(m&6)===6&&!(m&32),cBL=m=>(m&12)===12&&!(m&64);
@@ -919,23 +994,23 @@ function exSVG(m,cls){const b=EXB[m],h=b.length,w=b[0].length,u=10,ring=m==="rin
   const pz=ring?4.5:0,top=m==="hidden"?8:0,lf=m==="hidden"?8:0,W=w*u+2*pz+lf,H=h*u+2*pz+top;let s="";
   const cell=(r,c,x,y)=>{const q=b[(r+h)%h][(c+w)%w];
     if(q==="R")return'<g transform="translate('+(x+.6)+","+(y+.6)+') scale('+(u*.95/24).toFixed(3)+')">'+ROCK.replace(/<\/?svg[^>]*>/g,"")+"</g>";
-    if(q==="#")return'<path d="'+piecePath(x,y,u,pType(m8(sh)(r,c)),.1)+'" fill="#cdbf9c"/>';
-    if(/\d/.test(q))return'<circle cx="'+(x+5)+'" cy="'+(y+5)+'" r="4.1" fill="#1f4a55"/><text x="'+(x+5)+'" y="'+(y+7.1)+'" font-size="6.2" font-weight="600" text-anchor="middle" fill="#9FE1CB" font-family="Geist Mono,monospace">'+q+"</text>";
-    if(q==="X")return'<rect x="'+(x+.8)+'" y="'+(y+.8)+'" width="8.4" height="8.4" rx="1.5" fill="#7a3434"/><path d="M'+(x+3)+" "+(y+3)+"l4 4m0-4l-4 4\" stroke=\"#F7C1C1\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>";
-    if(q==="o")return'<circle cx="'+(x+5)+'" cy="'+(y+5)+'" r="1.4" fill="#85B7EB"/>';
-    if(q==="Q")return'<rect x="'+(x+.6)+'" y="'+(y+.6)+'" width="8.8" height="8.8" rx="1.5" fill="#3a3220"/><text x="'+(x+5)+'" y="'+(y+7.4)+'" font-size="7" font-weight="700" text-anchor="middle" fill="#EF9F27" font-family="Geist,sans-serif">?</text>';
-    if(q==="A")return'<rect x="'+(x+1)+'" y="'+(y+1)+'" width="8" height="8" rx="1.5" fill="none" stroke="#c9b17a" stroke-width="1.3"/>';return""};
-  s+='<rect x="'+lf+'" y="'+top+'" width="'+(W-lf)+'" height="'+(H-top)+'" rx="4" fill="#26272a"/>';
+    if(q==="#")return'<path d="'+piecePath(x,y,u,pType(m8(sh)(r,c)),.1)+'" fill="var(--pc)"/>';
+    if(/\d/.test(q))return'<circle cx="'+(x+5)+'" cy="'+(y+5)+'" r="4.1" fill="var(--sd)"/><text x="'+(x+5)+'" y="'+(y+7.1)+'" font-size="6.2" font-weight="600" text-anchor="middle" fill="var(--st0)" font-family="Geist Mono,monospace">'+q+"</text>";
+    if(q==="X")return'<rect x="'+(x+.8)+'" y="'+(y+.8)+'" width="8.4" height="8.4" rx="1.5" fill="var(--xb)"/><path d="M'+(x+3)+" "+(y+3)+"l4 4m0-4l-4 4\" stroke=\"var(--xf)\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>";
+    if(q==="o")return'<circle cx="'+(x+5)+'" cy="'+(y+5)+'" r="1.4" fill="var(--fb)"/>';
+    if(q==="Q")return'<rect x="'+(x+.6)+'" y="'+(y+.6)+'" width="8.8" height="8.8" rx="1.5" fill="var(--qx)"/><text x="'+(x+5)+'" y="'+(y+7.4)+'" font-size="7" font-weight="700" text-anchor="middle" fill="var(--tn)" font-family="Geist,sans-serif">?</text>';
+    if(q==="A")return'<rect x="'+(x+1)+'" y="'+(y+1)+'" width="8" height="8" rx="1.5" fill="none" stroke="var(--gx)" stroke-width="1.3"/>';return""};
+  s+='<rect x="'+lf+'" y="'+top+'" width="'+(W-lf)+'" height="'+(H-top)+'" rx="4" fill="var(--cb)"/>';
   const X0=lf+pz,Y0=top+pz;
   if(ring){s+='<clipPath id="rcx"><rect x="'+lf+'" y="'+top+'" width="'+(W-lf)+'" height="'+(H-top)+'" rx="4"/></clipPath><g clip-path="url(#rcx)" opacity=".45">';
     for(let r=-1;r<=h;r++)for(let c=-1;c<=w;c++)if(r<0||r>=h||c<0||c>=w)s+=cell(r,c,X0+c*u,Y0+r*u);s+="</g>"}
-  for(let k=0;k<=w;k++)s+='<line x1="'+(X0+k*u)+'" y1="'+Y0+'" x2="'+(X0+k*u)+'" y2="'+(Y0+h*u)+'" stroke="#3a3b40" stroke-width=".6"/>';
-  for(let k=0;k<=h;k++)s+='<line x1="'+X0+'" y1="'+(Y0+k*u)+'" x2="'+(X0+w*u)+'" y2="'+(Y0+k*u)+'" stroke="#3a3b40" stroke-width=".6"/>';
+  for(let k=0;k<=w;k++)s+='<line x1="'+(X0+k*u)+'" y1="'+Y0+'" x2="'+(X0+k*u)+'" y2="'+(Y0+h*u)+'" stroke="var(--gl2)" stroke-width=".6"/>';
+  for(let k=0;k<=h;k++)s+='<line x1="'+X0+'" y1="'+(Y0+k*u)+'" x2="'+(X0+w*u)+'" y2="'+(Y0+k*u)+'" stroke="var(--gl2)" stroke-width=".6"/>';
   for(let r=0;r<h;r++)for(let c=0;c<w;c++)s+=cell(r,c,X0+c*u,Y0+r*u);
   if(m==="hidden"){const rc=b.map(x=>[...x].filter(q=>q==="#").length),cc=[...b[0]].map((_,c)=>b.filter(x=>x[c]==="#").length),hr=[0,3],hc=[1,4];
-    const t=(x,y,v,q)=>'<text x="'+x+'" y="'+y+'" font-size="6.5" font-weight="600" text-anchor="middle" fill="'+(q?"#EF9F27":"#8a8a8a")+'" font-family="Geist Mono,monospace">'+v+"</text>";
+    const t=(x,y,v,q)=>'<text x="'+x+'" y="'+y+'" font-size="6.5" font-weight="600" text-anchor="middle" fill="'+(q?"var(--tn)":"var(--ex)")+'" font-family="Geist Mono,monospace">'+v+"</text>";
     rc.forEach((v,r)=>s+=t(lf/2,Y0+r*u+7.3,hr.includes(r)?"?":v,hr.includes(r)));cc.forEach((v,c)=>s+=t(X0+c*u+5,6.3,hc.includes(c)?"?":v,hc.includes(c)))}
-  if(m==="daily")s+='<g transform="translate('+(W-21)+' 3)"><rect width="18" height="19" rx="3" fill="#efe8d6"/><rect width="18" height="6" rx="3" fill="#c9b17a"/><rect y="3" width="18" height="3" fill="#c9b17a"/><text x="9" y="16.3" font-size="9" font-weight="700" text-anchor="middle" fill="#3a3326" font-family="Geist,sans-serif">'+new Date().getDate()+"</text></g>";
+  if(m==="daily")s+='<g transform="translate('+(W-21)+' 3)"><rect width="18" height="19" rx="3" fill="var(--dp)"/><rect width="18" height="6" rx="3" fill="var(--gx)"/><rect y="3" width="18" height="3" fill="var(--gx)"/><text x="9" y="16.3" font-size="9" font-weight="700" text-anchor="middle" fill="var(--dt)" font-family="Geist,sans-serif">'+new Date().getDate()+"</text></g>";
   return'<svg'+(cls?' class="'+cls+'"':"")+' viewBox="-1 -1 '+(W+2)+" "+(H+2)+'" aria-hidden="true">'+s+"</svg>"}
 // ---- Start screen example: a tiny 7x4 puzzle of the chosen game type that solves itself in a loop ----
 const DEMO={classic:{sh:[0,1,2,5,12,14,16,17,27],rf:[],ord:[4,11,18,25,0,1,2,5,12,16,17,14,27]},
@@ -1085,7 +1160,7 @@ function resume(){const o=loadGame();if(!o)return newGame();closeM();
   DU=null;clearTimeout(duT);$("app").classList.remove("duel");$("dz").hidden=true;gameDaily=o.daily||"";
   Z=o.z;S=o.S.split("").map(Number);T=o.T;R=o.R;C=o.C;giv=new Set(o.giv);RF=new Set(o.rf||[]);SON=new Map(o.son||[]);HR=o.hr||Array(Z).fill(false);HC=o.hc||Array(Z).fill(false);WRAPX=!!o.wrap;$("app").classList.toggle("ring",WRAPX);FL=o.fl;FLs=FL.join();gameSz=o.sz;gameMd=o.md;gameDiff=VO.includes(o.diff)?o.diff:"Mittel";TET=gameMd==="tetris";
   SHP=TET?o.shp:[];SHK=SHP.map(pKey);$("app").classList.toggle("tet",TET);gid++;clearTimeout(finT);NEED={};SIZES.forEach(L=>NEED[L]=FL.filter(x=>x===L).length);document.querySelector('#pal [data-t="2"]').disabled=!NEED[1];
-  g=o.g;hist=o.hist||[];VAR=o.VAR||[];lastCyc=-1;errs=new Set();t0=Date.now()-o.el;pzOff();tEnd=0;won=false;tool=1;
+  g=o.g;hist=o.hist||[];VAR=o.VAR||[];lastCyc=-1;errs=new Set();t0=Date.now()-o.el;pzOff();tEnd=0;won=false;endOff();tool=1;
   $("start").hidden=true;$("app").hidden=false;tl();render();tickT()}
 addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();else if((g&&!won||DU&&DU.phase==="play")&&!$("app").hidden){const o=loadGame();if(o){t0=Date.now()-o.el;if(pzAt)pzAt=Date.now()}}});
 
@@ -1109,7 +1184,7 @@ function build(){
   // Tetris: the fleet's shapes, largest first, each in its flattest orientation for the legend
   SHP=TET?p.shp.map(q=>pOrients(q).sort((a,b)=>(Math.max(...a.map(v=>v[0]))-Math.max(...b.map(v=>v[0])))||(Math.max(...a.map(v=>v[1]))-Math.max(...b.map(v=>v[1]))))[0]).sort((a,b)=>b.length-a.length||pKey(a).localeCompare(pKey(b))):[];SHK=SHP.map(pKey);
   $("app").classList.toggle("tet",TET);gameDiff=dk?"Mittel":cfg.diff;gid++;clearTimeout(finT);NEED={};SIZES.forEach(L=>NEED[L]=fl.filter(x=>x===L).length);document.querySelector('#pal [data-t="2"]').disabled=!NEED[1];
-  g=Array(Z*Z).fill(0);hist=[];VAR=[];lastCyc=-1;errs=new Set();t0=Date.now();pzOff();tEnd=0;won=false;tool=1;
+  g=Array(Z*Z).fill(0);hist=[];VAR=[];lastCyc=-1;errs=new Set();t0=Date.now();pzOff();tEnd=0;won=false;endOff();tool=1;
   $("start").hidden=true;$("app").hidden=false;tl();render();tickT();
   toast(p.uniq?"Rätsel bereit":"Hinweis: Eindeutigkeit konnte nicht garantiert werden")}
 // Connected ship groups (d=true: also diagonally), ok = straight line
@@ -1205,11 +1280,10 @@ function fin(){if(!won&&solved()){won=true;ls.del(SAVE_K);if(VAR.length){VAR=[];
   ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
   const dr=gameDaily?dSolve(gameDaily,ms):null;
   const hkey=gameDaily?"daily":hk(gameMd,gameSz),rank=dr&&!dr.first?0:hsAdd({day:gameDaily||undefined,f:FLs,z:Z,t:ms,d:Date.now(),m:gameMd,g:Array.from({length:Z*Z},(_,i)=>RF.has(i)?9:dt(i)).join("")},hkey);hsCur=gameSz;hsMd=gameDaily?"daily":gameMd;
-  const html=gameDaily?'<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Tagesrätsel vom '+dTxt(gameDaily)+' ('+MD[gameMd].n+') gelöst in '+fm1(ms)+'.'+(dr.first?' Serie: '+dStreak(dr.o)+(dStreak(dr.o)===1?' Tag':' Tage')+' in Folge.':' Gewertet wird nur die erste Lösung des Tages.')+'</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · Bestenliste Tagesrätsel</div>'+hsTable("daily",rank-1,true):'')+'<button class="main" id="cf">Zur Startseite</button>':'<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Schiffe gefunden ('+(gameMd!=="classic"?MD[gameMd].n+', ':'')+'Spielgröße '+SZ[gameSz].n+', Vorgaben '+VG[gameDiff]+', '+Z+'×'+Z+') in '+fm1(ms)+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName(gameMd,gameSz)+'</div>'+hsTable(hkey,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button>';
+  const html=gameDaily?'<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Tagesrätsel vom '+dTxt(gameDaily)+' ('+MD[gameMd].n+') gelöst in '+fm1(ms)+'.'+(dr.first?' Serie: '+dStreak(dr.o)+(dStreak(dr.o)===1?' Tag':' Tage')+' in Folge.':' Gewertet wird nur die erste Lösung des Tages.')+'</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · Bestenliste Tagesrätsel</div>'+hsTable("daily",rank-1,true):'')+'<button class="main" id="cf">'+HOME_SVG+'Zur Startseite</button>':'<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>Alle Schiffe gefunden ('+(gameMd!=="classic"?MD[gameMd].n+', ':'')+'Spielgröße '+SZ[gameSz].n+', Vorgaben '+VG[gameDiff]+', '+Z+'×'+Z+') in '+fm1(ms)+'.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName(gameMd,gameSz)+'</div>'+hsTable(hkey,rank-1,true)+'<div style="height:6px"></div>':'')+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">'+HOME_SVG+'Zur Startseite</button>';
   // First the fireworks over the finished board, then a short pause, then the result dialog
   const my=gid;clearTimeout(finT);
-  fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;showM(html);
-    if(rank){const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst");p.scrollTop=Math.max(0,h.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-p.clientHeight/2+17)}}},350)})}}
+  fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;endOn(html,{l:"Gelöst",w:fmt(ms),nw:gameDaily?"":"Neues Rätsel"})},350)})}}
 // ---- Tagesrätsel: one puzzle per day (same seed for everyone), the game type changes every day ----
 const DTYPES=["classic","riff","tetris","hidden","sonar","ring"];
 const dKey=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -1274,7 +1348,7 @@ function duStart(){const fl=fleetOf(cfg.cnt);let z=cfg.size,a=duPlace(z,fl),b=a&
   if(!a||!b){toast("Die Flotte passt nicht aufs Feld. Bitte Feld vergrößern oder Schiffe reduzieren.");return}
   DU={z,fl,sz:cfg.sz,ai:AIS.includes(cfg.ai)?cfg.ai:"Mittel",me:Array(z*z).fill(0),tool:"draw",focus:"me",op:b,ms:Array(z*z).fill(0),os:Array(z*z).fill(0),turn:"me",phase:"setup",shots:0,hits:0,last:-1,lastOp:-1,msg:""};
   if(cfg.md==="duel3")v3Init(DU);$("dz").dataset.ph="";
-  gameMd=DU.v3?"duel3":"duel";gameSz=cfg.sz;g=null;won=false;VAR=[];t0=0;pzOff();tEnd=0;gid++;clearTimeout(finT);clearTimeout(duT);
+  gameMd=DU.v3?"duel3":"duel";gameSz=cfg.sz;g=null;won=false;endOff();VAR=[];t0=0;pzOff();tEnd=0;gid++;clearTimeout(finT);clearTimeout(duT);
   $("start").hidden=true;$("app").hidden=false;$("app").classList.add("duel");$("app").classList.remove("tet","ring");duRender();duSave()}
 const duSunk=(S,shots,z)=>duShips(S,z).filter(cs=>cs.every(i=>shots[i]===2));
 function duMarkSunk(S,shots,z){duSunk(S,shots,z).forEach(cs=>cs.forEach(i=>{const r=i/z|0,c=i%z;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,x=c+b,k=y*z+x;if(y>=0&&y<z&&x>=0&&x<z&&!shots[k])shots[k]=3}}))}
@@ -1316,9 +1390,9 @@ function duEnd(win){const D=DU;D.phase="end";D.win=win;tEnd=Date.now();ls.del(SA
   const ms=tEnd-t0,q=D.shots?Math.round(D.hits/D.shots*100):0;let rank=0,hkey=hk("duel",D.sz);
   const turns=D.v3?D.log.filter(e=>e.w==="me").length:D.shots;if(D.v3)hkey=hk("duel3",D.sz);
   if(win)rank=hsAdd({f:D.fl.join(),z:D.z,t:ms,s:turns,d:Date.now(),ai:D.ai},hkey);hsCur=D.sz;hsMd=D.v3?"duel3":"duel";
-  const html='<div class="hh"><h2>'+(win?"Gewonnen!":"Verloren")+'</h2><button class="hx">✕</button></div><p>'+(win?"Alle gegnerischen Schiffe versenkt":"Der Computer hat deine Flotte versenkt")+' (Gegner '+D.ai+', '+D.z+'×'+D.z+'). '+(D.v3?turns+" Züge mit "+D.shots+" Schüssen":D.shots+" Schüsse")+', '+q+' % Treffer, '+fm1(ms)+'. Bilanz gegen „'+D.ai+'“: '+st.w+' gewonnen, '+st.l+' verloren.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName("duel",D.sz)+'</div>'+hsTable(hkey,rank-1,true):"")+'<button class="main" id="nwd">Neues Duell</button>';
+  const html='<div class="hh"><h2>'+(win?"Gewonnen!":"Verloren")+'</h2><button class="hx">✕</button></div><p>'+(win?"Alle gegnerischen Schiffe versenkt":"Der Computer hat deine Flotte versenkt")+' (Gegner '+D.ai+', '+D.z+'×'+D.z+'). '+(D.v3?turns+" Züge mit "+D.shots+" Schüssen":D.shots+" Schüsse")+', '+q+' % Treffer, '+fm1(ms)+'. Bilanz gegen „'+D.ai+'“: '+st.w+' gewonnen, '+st.l+' verloren.</p>'+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+' · '+hsName("duel",D.sz)+'</div>'+hsTable(hkey,rank-1,true):"")+'<button class="main" id="nwd">Neues Duell</button><button class="main ghost" id="cf">'+HOME_SVG+'Zur Startseite</button>';
   if(D.v3)du3Render();
-  const my=gid;clearTimeout(finT);const go=()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;showM(html)},win?350:900)};if(win)fireworks(go);else go()}
+  const my=gid;clearTimeout(finT);const go=()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;endOn(html,{l:win?"Gewonnen":"Verloren",w:fmt(ms),nw:"Neues Duell"})},win?350:900)};if(win)fireworks(go);else go()}
 function duPiece(S,i,z){return shape(i,j=>S[j],z)}
 function duRender(){if(DU&&DU.v3&&DU.phase!=="setup")return du3Render();const D=DU,z=D.z,dz=$("dz");dz.classList.remove("v3");dz.hidden=false;const N=z*z,end=D.phase==="end";
   const cell=(own,i)=>{const S=own?D.me:D.op,sh=own?D.os:D.ms,v=sh[i],sk=S[i]&&duSunk(S,sh,z).some(cs=>cs.includes(i));let c="dc",x="";
@@ -1385,7 +1459,7 @@ $("dz").addEventListener("click",e=>{const D=DU;if(!D)return;
     const c3=e.target.closest("#deb .dc");if(c3)v3Tap(+c3.dataset.i);return}
   const c=e.target.closest("#deb .dc");if(c)duShoot(+c.dataset.i)});
 function duSave(){const D=DU;if(!D||D.phase==="end")return;ls.set(SAVE_K,JSON.stringify({v:1,duel:1,md:"duel",sz:D.sz,z:D.z,D:Object.assign({},D,{t:D.phase==="play"?elT():0}),el:D.phase==="play"?elT():0,pz:pzAt?1:0}))}
-function duResume(o){DU=Object.assign({},o.D);delete DU.t;gameMd=DU.v3?"duel3":"duel";$("dz").dataset.ph="";gameSz=DU.sz;g=null;won=false;VAR=[];gid++;clearTimeout(finT);clearTimeout(duT);t0=DU.phase==="play"?Date.now()-o.el:0;pzOff();tEnd=0;
+function duResume(o){DU=Object.assign({},o.D);delete DU.t;gameMd=DU.v3?"duel3":"duel";$("dz").dataset.ph="";gameSz=DU.sz;g=null;won=false;endOff();VAR=[];gid++;clearTimeout(finT);clearTimeout(duT);t0=DU.phase==="play"?Date.now()-o.el:0;pzOff();tEnd=0;
   $("start").hidden=true;$("app").hidden=false;$("app").classList.add("duel");$("app").classList.remove("tet","ring");
   if(DU.v3){DU.aimOp=[];DU.sel=-1}
   if(DU.turn==="op"&&DU.phase==="play"){DU.focus="op";duT=setTimeout(DU.v3?v3Op:duOp,1000)}else DU.focus="me";duRender();tickT();if(DU.v3&&DU.phase==="play")v3Assist()}
@@ -1397,7 +1471,7 @@ function duMenu(){const v3=DU&&DU.v3,st=a=>{try{const o=JSON.parse(ls.get((v3?"s
 const cName=(i,z)=>String.fromCharCode(65+i%z)+(Math.floor(i/z)+1);
 const ICO={aim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
   water:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5q2.25-3 4.5 0t4.5 0t4.5 0t4.5 0"/><path d="M3 15.5q2.25-3 4.5 0t4.5 0t4.5 0t4.5 0"/></svg>',
-  ship:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" fill="#cdbf9c"/></svg>',
+  ship:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" fill="var(--pc)"/></svg>',
   erase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9l-6-6.5z"/><path d="M13 9.8l4.4 4.4M17.4 9.8L13 14.2"/></svg>',
   heat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.2 1.7 1 2.8 2.3 3.3C11 9 11.2 6 12 3z"/></svg>',
   fire:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 6l-1.6 4.7L21 13l-4.6 1.3.8 4.9-4.2-2.6L9 19.6l.2-5L4 13l4.3-2.4L6.5 6l4.7 1.6z"/></svg>',
@@ -1571,7 +1645,10 @@ function duFit3(){const dz=$("dz"),W=dz.clientWidth,D=DU;if(!D)return;const bo=$
   const set=s=>{const sm=Math.max(72,Math.min(124,Math.round(s*.36)));bm.style.width=bm.style.height=sm+"px";$("dpm").querySelector(".mcol").style.height=(sm+2)+"px";bo.style.width=bo.style.height=s+"px";bo.style.setProperty("--cs",(s/D.z).toFixed(1)+"px");fl.style.setProperty("--sg",segFor(s)+"px");fl.style.width=(s+13)+"px"};
   // Sticky: within one game and window size the board only shrinks, so it does not jump from turn to turn
   const key=W+"x"+dz.clientHeight+"x"+D.z;let s=Math.floor(Math.min(W-16,420));if(D._fk===key&&D._fs)s=Math.min(s,D._fs);
-  set(s);while(s>150&&dz.scrollHeight>dz.clientHeight+1){s-=4;set(s)}D._fk=key;D._fs=s}
+  const run=(v,min)=>{s=v;set(s);while(s>min&&dz.scrollHeight>dz.clientHeight+1){s-=4;set(s)}return dz.scrollHeight<=dz.clientHeight+1};
+  // After the duel the result bar needs room: on short screens the log and then the own board make way before the enemy board gets tiny
+  dz.classList.remove("nolog","noown");const v=s,end=D.phase==="end";
+  if(!run(v,end?200:150)&&end){dz.classList.add("nolog");if(!run(v,200)){dz.classList.add("noown");run(v,110)}}D._fk=key;D._fs=s}
 // ---- Variants ----
 // A variant saves the current board as a starting point. Everything entered afterwards is shown in the variant color.
 // Discard returns to the saved board, adopt keeps the moves. Up to three nested levels, each with its own color.
@@ -1612,6 +1689,16 @@ function vMenu(){const n=VAR.length,L=vLvl();let ch=0,sh=0;for(let i=0;i<Z*Z;i++
 $("va").onclick=()=>{if(won||!g)return;if(!VAR.length)vOpen();else vMenu()};
 $("vt").onclick=e=>{if(e.target.closest(".vn")&&VAR.length&&!won)vMenu()};
 function showM(h){$("mb").className="hbox";$("mb").innerHTML=h;$("mo").hidden=false}
+// After the game: result bar and buttons below the finished board; the bar opens the same result window again
+const HOME_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg>';
+let endHtml="";
+function endOn(html,o){endHtml=html;$("res").innerHTML="<span>"+o.l+"</span><b>"+o.w+"</b><span>▲ Ergebnis</span>";
+  $("fina").hidden=!o.nw;$("fina").textContent=o.nw||"";$("finh").classList.toggle("ghost",!!o.nw);
+  $("app").classList.add("end");$("endb").hidden=false;dispatchEvent(new Event("resize"));endOpen()}
+function endOff(){$("app").classList.remove("end");$("endb").hidden=true}
+function endOpen(){showM(endHtml);const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst"),r=p.getBoundingClientRect(),z=r.height/p.offsetHeight||1;p.scrollTop=Math.max(0,(h.getBoundingClientRect().top-r.top)/z+p.scrollTop-p.clientHeight/2+17)}}
+$("res").onclick=endOpen;$("finh").onclick=showStart;$("fina").onclick=()=>DU?newDuel():newGame();
+function newDuel(){closeM();if(cfg.md!=="duel3")cfg.md=DU&&DU.v3?"duel3":"duel";saveCfg();duStart()}
 function closeM(){$("mo").hidden=true}
 // Highscores (stored locally in the browser): one independent list of 20 places per game size, ranked by time
 const HS_N=20;let hsRs=false,hsCur="mittel",hsMd="classic";
@@ -1659,7 +1746,7 @@ function fireworks(done){
   const c=document.createElement("canvas"),dpr=Math.min((devicePixelRatio||1)*(window.UIK||1),3),W=innerWidth,H=innerHeight;
   c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30";c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
   const x=c.getContext("2d");x.scale(dpr,dpr);
-  const cols=["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
+  const cols=thGet()==="dark"?["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"]:["#b38a2c","#d6a93a","#4e9a5f","#c9a133","#8a6516"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
   function burst(){const cx=W*(.2+Math.random()*.6),cy=H*(.1+Math.random()*.35),col=R(cols),n=48;
     for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.2,v=70+Math.random()*140;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.8+Math.random()*.7,c:Math.random()<.75?col:R(cols)})}}
   [0,450,900,1500,2100].forEach(d=>setTimeout(burst,d));
@@ -1672,13 +1759,21 @@ function fireworks(done){
 function menu(){const st=d=>{const n=ls.get("sv-n-"+d)||0,b=+ls.get("sv-b-"+d);return VG[d]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
   showM('<div class="hh"><h2>Menü</h2><button class="hx">✕</button></div><div class="lbl">Vorgaben (gelten ab dem nächsten Rätsel)</div><div class="df">'+VO.map(d=>'<button class="len'+(d===cfg.diff?" on":"")+'" data-d="'+d+'">'+vl(d)+"</button>").join("")+"</div><p>"+VO.map(st).join("<br>")+'</p><button class="main" id="nw">Neues Rätsel</button><button class="main" id="cf" style="background:var(--tile);color:var(--tx);border:1px solid var(--line)">Flotte und Feld ändern</button>')}
 // Settings (gear at the bottom left of the start screen, as in Sudoku): clock, opponent, assistance, statistics
+// Darstellung: dark, light or high contrast (sv-th), applied at once and before the first paint (script in the head)
+function thGet(){const t=ls.get("sv-th");return t==="light"||t==="contrast"?t:"dark"}
+function thSet(t){ls.set("sv-th",t);const r=document.documentElement;
+  r.classList.toggle("lt",t==="light");r.classList.toggle("hc",t==="contrast");
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#f0f0f2":t==="contrast"?"#ffffff":"#1b1c1e";
+  const b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content=t==="dark"?"black-translucent":"default";
+  document.querySelectorAll(".tho").forEach(o=>{const on=o.dataset.th===t;o.classList.toggle("on",on);o.setAttribute("aria-checked",on)})}
+const TH_CARDS='<div class="thm" role="radiogroup" aria-label="Darstellung"><button class="tho" role="radio" data-th="dark"><span class="thp dk"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Dunkel</b><small>Anthrazit mit Gold</small></button><button class="tho" role="radio" data-th="light"><span class="thp lt0"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Hell</b><small>Hellgrau mit Gold</small></button><button class="tho" role="radio" data-th="contrast"><span class="thp hc0"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Kontrast</b><small>Schwarz auf Weiß, kräftige Farben</small></button></div>';
 function settings(){const st=d=>{const n=ls.get("sv-n-"+d)||0,b=+ls.get("sv-b-"+d);return VG[d]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")},
   rec=(k,a)=>{try{const o=JSON.parse(ls.get(k+a))||{};return a+": "+(o.w||0)+" gewonnen, "+(o.l||0)+" verloren"}catch(e){return a}},
   tg=(id,on,t)=>'<button class="tgl'+(on?" on":"")+'" id="'+id+'" role="switch" aria-checked="'+(on?"true":"false")+'"><span class="sw"></span>'+t+"</button>";
-  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Spiel</div><button class="swr" id="sclk" role="switch" aria-checked="'+(!clkHide)+'"><span><b>Uhr anzeigen</b><small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span><i></i></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p>'+
+  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Darstellung</div>'+TH_CARDS+'<div class="lbl">Spiel</div><button class="swr" id="sclk" role="switch" aria-checked="'+(!clkHide)+'"><span><b>Uhr anzeigen</b><small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span><i></i></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p>'+
     '<div class="lbl">Duell</div><div class="df" style="margin-bottom:10px">'+AIS.map(a=>'<button class="len'+(a===(cfg.ai||"Mittel")?" on":"")+'" data-sai="'+a+'">'+a+"</button>").join("")+"</div>"+
     '<button class="swr" id="sast" role="switch" aria-checked="'+(cfg.asst!==false)+'"><span><b>Assistenz</b><small>Bei Duell 3 Schüsse: sichere Felder und Wärmekarte.</small></span><i></i></button>'+
-    '<div class="lbl">Statistik</div><p class="sst">'+VO.map(st).join("<br>")+"</p><p class=\"sst\"><b>Duell</b><br>"+AIS.map(a=>rec("sv-duel-",a)).join("<br>")+"</p><p class=\"sst\"><b>Duell 3 Schüsse</b><br>"+AIS.map(a=>rec("sv-duel3-",a)).join("<br>")+"</p>"+(DU&&DU.phase==="play"?'<button class="main ghost" id="dgv" style="margin-top:6px">Laufendes Duell aufgeben</button>':""))}
+    '<div class="lbl">Statistik</div><p class="sst">'+VO.map(st).join("<br>")+"</p><p class=\"sst\"><b>Duell</b><br>"+AIS.map(a=>rec("sv-duel-",a)).join("<br>")+"</p><p class=\"sst\"><b>Duell 3 Schüsse</b><br>"+AIS.map(a=>rec("sv-duel3-",a)).join("<br>")+"</p>"+(DU&&DU.phase==="play"?'<button class="main ghost" id="dgv" style="margin-top:6px">Laufendes Duell aufgeben</button>':""));thSet(thGet())}
 $("xs0").onclick=settings;
 $("bk").onclick=showStart;
 // ---- Anleitung: game types first (each with its small example), then rules, pieces and tools with icons ----
@@ -1691,14 +1786,14 @@ const HV={classic:["Alle Schiffe sind gerade, waagerecht oder senkrecht.","Die Z
   daily:["Jeden Tag ein neues Rätsel in Größe Mittel, die Spielart wechselt täglich.","Es zählt die erste Lösung des Tages.","Jeder Tag in Folge verlängert deine Serie."],
   duel3:["Jeder Zug hat drei Schüsse. Die Antwort nennt nur die Summe, zum Beispiel „1 Treffer, 2× Wasser“, und ob ein Schiff versenkt wurde.","Welcher Schuss getroffen hat, musst du selbst herausfinden: Das Gegnerfeld ist dein Notizblock."],
   duel:["Du spielst gegen den Computer, jeder hat dieselbe Flotte.","Deine Flotte zeichnest du selbst: Mit dem Finger in einer Linie über die Felder wischen setzt ein Schiff, Antippen entfernt es.","Unter dem Feld steht, welche Schiffe noch fehlen. „Zufällig“ stellt alles auf einmal auf, „Leeren“ räumt das Feld."]};
-const HI={classic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="20" height="6" rx="3" fill="#cdbf9c"/></svg>',
-  riff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 16.8L5.6 9.6L10.9 5.2L17.3 7.4L20.8 13.6L17.6 19.2L7.4 19.9Z" fill="#4a463e" stroke="#7d7769" stroke-width="1.1"/></svg>',
-  tetris:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="#cdbf9c"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="#cdbf9c"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="#cdbf9c"/></svg>',
-  hidden:'<b class="num" style="color:#c9a04a">?</b>',sonar:'<b class="son">3</b>',
+const HI={classic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="20" height="6" rx="3" fill="var(--pc)"/></svg>',
+  riff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 16.8L5.6 9.6L10.9 5.2L17.3 7.4L20.8 13.6L17.6 19.2L7.4 19.9Z" fill="var(--k1)" stroke="var(--k2)" stroke-width="1.1"/></svg>',
+  tetris:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="var(--pc)"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="var(--pc)"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="var(--pc)"/></svg>',
+  hidden:'<b class="num" style="color:var(--q)">?</b>',sonar:'<b class="son">3</b>',
   ring:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>',
-  daily:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" fill="#efe8d6"/><rect x="3" y="4" width="18" height="6" rx="3" fill="#c9b17a"/><rect x="3" y="7" width="18" height="3" fill="#c9b17a"/></svg>',
-  duel:'<svg viewBox="0 0 24 24" fill="none" stroke="#e06a5c" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>',
-  duel3:'<b class="num" style="color:#EF9F27">3×</b>'};
+  daily:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3" fill="var(--dp)"/><rect x="3" y="4" width="18" height="6" rx="3" fill="var(--gx)"/><rect x="3" y="7" width="18" height="3" fill="var(--gx)"/></svg>',
+  duel:'<svg viewBox="0 0 24 24" fill="none" stroke="var(--tg)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>',
+  duel3:'<b class="num" style="color:var(--tn)">3×</b>'};
 function helpH(){const cur=DU?(DU.v3?"duel3":"duel"):gameDaily?"daily":gameMd,ic=sel=>{const e=document.querySelector(sel+" b");return e?e.innerHTML:""};
   const row=(i,t)=>'<div class="hi"><span class="ic">'+i+"</span><p>"+t+"</p></div>";
   const pc=(st,l)=>'<span><i class="pc"'+(st?' style="'+st+'"':"")+"></i>"+l+"</span>";
@@ -1711,7 +1806,7 @@ function helpH(){const cur=DU?(DU.v3?"duel3":"duel"):gameDaily?"daily":gameMd,ic
     tr(ICO.aim,"<b>Zielen</b>: drei Felder antippen, sie bekommen die Marken 1 bis 3. Auch schon beschossene Felder gehen: ein zweiter Schuss verrät mehr über die Summe. Nochmal antippen nimmt eine Marke weg.")+
     tr(ICO.fire,"<b>Feuer!</b> schießt alle drei. Die Antwort nennt die Treffer mit Schiffslänge, z. B. „1 Treffer (3er), 2× Wasser“ – aber nicht, welches Feld getroffen hat. Die drei Felder bekommen die Zugnummer. „3× Wasser“ und „3 Treffer“ werden sofort eingetragen.")+
     '<div class="hsec">Gegner-Flotte</div>'+
-    tr('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="6.2" height="8" rx="4" fill="#9c4f46"/><rect x="8.9" y="8" width="6.2" height="8" rx="1.2" fill="#9c4f46"/><rect x="15.8" y="8" width="6.2" height="8" rx="4" fill="#3b3c41"/><text x="5.1" y="14.3" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Geist Mono,monospace">2</text><text x="12" y="14.3" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Geist Mono,monospace">5</text></svg>',"Jeder Treffer trägt seine Zugnummer ins getroffene Schiff unter dem Feld ein, von links nach rechts. Gibt es mehrere Schiffe dieser Länge, landet sie im ersten mit Platz; eine Nummer antippen schiebt sie ins nächste gleich lange Schiff. Versenkte Schiffe leuchten rot.")+
+    tr('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="6.2" height="8" rx="4" fill="var(--hn)"/><rect x="8.9" y="8" width="6.2" height="8" rx="1.2" fill="var(--hn)"/><rect x="15.8" y="8" width="6.2" height="8" rx="4" fill="var(--ms2)"/><text x="5.1" y="14.3" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Geist Mono,monospace">2</text><text x="12" y="14.3" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Geist Mono,monospace">5</text></svg>',"Jeder Treffer trägt seine Zugnummer ins getroffene Schiff unter dem Feld ein, von links nach rechts. Gibt es mehrere Schiffe dieser Länge, landet sie im ersten mit Platz; eine Nummer antippen schiebt sie ins nächste gleich lange Schiff. Versenkte Schiffe leuchten rot.")+
     '<div class="hsec">Notizen</div>'+
     tr(ICO.water,"<b>Wasser</b> und <b>Schiff</b> tragen deine Schlüsse ein, auf „?“-Feldern oder freien Feldern. Notizen sind halb durchsichtig, sicher Bekanntes voll gefärbt.")+
     tr(ICO.ship,"Sind in einem Zug alle Treffer (oder alle Wasser) markiert, ergänzt das Spiel die übrigen Felder des Zugs. Widersprüche werden rot umrandet.")+
@@ -1722,48 +1817,49 @@ function helpH(){const cur=DU?(DU.v3?"duel3":"duel"):gameDaily?"daily":gameMd,ic
     '<div class="hsec">Logbuch</div>'+
     tr('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 8h6M10 11h4"/></svg>',"Unter den Werkzeugen stehen deine Züge, der neueste vorn. Antippen zeigt die drei Felder (blau) und die Zugnummer in der Flotte, oben die Antwort; nochmal antippen schaltet zurück.")+
     '<div class="hsec">Felder</div>'+
-    tr('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="13" height="13" rx="2" fill="none" stroke="#c9b17a" stroke-width="1.8"/><rect x="16" y="14" width="6" height="6" rx="1.2" fill="none" stroke="#8a8a8a" stroke-width="1.5"/></svg>',"Oben groß das Feld des Gegners mit seiner Flotte, unten klein deine eigene Flotte mit der letzten Antwort an den Computer. Er schießt ebenfalls dreimal und bekommt dieselben Antworten. In der Bestenliste zählen die wenigsten Züge bis zum Sieg.")+
+    tr('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="13" height="13" rx="2" fill="none" stroke="var(--gx)" stroke-width="1.8"/><rect x="16" y="14" width="6" height="6" rx="1.2" fill="none" stroke="var(--ex)" stroke-width="1.5"/></svg>',"Oben groß das Feld des Gegners mit seiner Flotte, unten klein deine eigene Flotte mit der letzten Antwort an den Computer. Er schießt ebenfalls dreimal und bekommt dieselben Antworten. In der Bestenliste zählen die wenigsten Züge bis zum Sieg.")+
     '<button class="main" id="hpok" style="margin-top:14px">Los geht’s</button>';
   if(cur==="duel")return h+'<div class="hsec">So geht’s</div>'+
     row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.5-1.7L9 16"/></svg>',"Oben das Feld des Gegners, unten deine Flotte, beide gleich groß. Wer dran ist, dessen Feld ist hell und umrandet. Tippe aufs Gegnerfeld, um zu schießen.")+
-    row('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#ff9a8a" stroke-width="3" stroke-linecap="round"/></svg>',"Treffer: Du darfst nochmal schießen. Das gilt auch für den Computer.")+
-    row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="3" fill="#c0645c"/><circle cx="3" cy="4" r="1.3" fill="#6b7c8f"/><circle cx="12" cy="4" r="1.3" fill="#6b7c8f"/><circle cx="21" cy="4" r="1.3" fill="#6b7c8f"/><circle cx="3" cy="20" r="1.3" fill="#6b7c8f"/><circle cx="12" cy="20" r="1.3" fill="#6b7c8f"/><circle cx="21" cy="20" r="1.3" fill="#6b7c8f"/></svg>',"Versenkt: Das Schiff wird aufgedeckt, die Felder drumherum werden als Wasser markiert, weil sich Schiffe nie berühren.")+
-    row('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="#6b7c8f"/></svg>',"Wasser: Der Computer ist dran. Wer zuerst alle gegnerischen Schiffe versenkt, gewinnt.")+
+    row('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="var(--xx)" stroke-width="3" stroke-linecap="round"/></svg>',"Treffer: Du darfst nochmal schießen. Das gilt auch für den Computer.")+
+    row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="3" fill="var(--er)"/><circle cx="3" cy="4" r="1.3" fill="var(--wa)"/><circle cx="12" cy="4" r="1.3" fill="var(--wa)"/><circle cx="21" cy="4" r="1.3" fill="var(--wa)"/><circle cx="3" cy="20" r="1.3" fill="var(--wa)"/><circle cx="12" cy="20" r="1.3" fill="var(--wa)"/><circle cx="21" cy="20" r="1.3" fill="var(--wa)"/></svg>',"Versenkt: Das Schiff wird aufgedeckt, die Felder drumherum werden als Wasser markiert, weil sich Schiffe nie berühren.")+
+    row('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="var(--wa)"/></svg>',"Wasser: Der Computer ist dran. Wer zuerst alle gegnerischen Schiffe versenkt, gewinnt.")+
     '<div class="hsec">Gegner</div><div class="hlv"><div><b>Leicht</b><span>schießt meist zufällig</span></div><div><b>Mittel</b><span>sucht im Schachbrettmuster und verfolgt Treffer</span></div><div><b>Schwer</b><span>rechnet aus, wo die restlichen Schiffe am wahrscheinlichsten liegen</span></div></div>'+
     '<div class="hsec">Bestenliste</div>'+row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',"Bei einem Sieg zählen die wenigsten Schüsse, danach die Zeit. Ein laufendes Duell setzt du auf der Startseite fort.")+
     '<button class="main" id="hpok" style="margin-top:14px">Los geht’s</button>';
   return h+
   '<div class="hsec">So geht’s</div>'+
   row('<b class="num">3</b>',"Die Zahlen am Rand zeigen, wie viele Schiffsfelder in der Zeile oder Spalte liegen. <span class=\"gn\">Grün</span>: stimmt, <span class=\"rd\">rot</span>: zu viele.")+
-  row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="#cdbf9c"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#cdbf9c"/><path d="M15 4l5 5M20 4l-5 5" stroke="#e06a5c" stroke-width="2" stroke-linecap="round"/></svg>',"Schiffe berühren sich nie, auch nicht diagonal.")+
-  row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="20" height="6" rx="3" fill="#efe8d6"/></svg>',"Hellere Teile sind vorgegeben, von keinem Schiff alle. Jedes Rätsel hat genau eine Lösung.")+
-  row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="5" rx="2.5" fill="#c9b17a"/><rect x="2" y="14" width="9" height="5" rx="2.5" fill="#4b4c51"/><rect x="13" y="14" width="9" height="5" rx="2.5" fill="#4b4c51"/></svg>',"Unter dem Raster steht die Flotte. Ein Schiff wird golden, sobald es komplett eingetragen ist.")+
-  '<div class="hsec">Teile setzen</div><div class="hpcs">'+'<span><i class="wv">'+ic('#pal [data-t="1"]')+"</i>Wasser</span>"+pc("background:transparent;border:2px solid #cdbf9c;border-radius:6px;box-sizing:border-box","Schiff")+pc("border-radius:50%","1er")+pc("","Mitte")+pc("border-radius:50% 50% 0 0","Ende")+pc("border-radius:0 50% 50% 0","Ende")+pc("border-radius:0 0 50% 50%","Ende")+pc("border-radius:50% 0 0 50%","Ende")+"</div>"+
+  row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="var(--pc)"/><rect x="13" y="13" width="8" height="8" rx="2" fill="var(--pc)"/><path d="M15 4l5 5M20 4l-5 5" stroke="var(--tg)" stroke-width="2" stroke-linecap="round"/></svg>',"Schiffe berühren sich nie, auch nicht diagonal.")+
+  row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="20" height="6" rx="3" fill="var(--pg)"/></svg>',"Teile auf getöntem Feld sind vorgegeben, von keinem Schiff alle. Jedes Rätsel hat genau eine Lösung.")+
+  row('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="5" rx="2.5" fill="var(--gx)"/><rect x="2" y="14" width="9" height="5" rx="2.5" fill="var(--ms)"/><rect x="13" y="14" width="9" height="5" rx="2.5" fill="var(--ms)"/></svg>',"Unter dem Raster steht die Flotte. Ein Schiff wird golden, sobald es komplett eingetragen ist.")+
+  '<div class="hsec">Teile setzen</div><div class="hpcs">'+'<span><i class="wv">'+ic('#pal [data-t="1"]')+"</i>Wasser</span>"+pc("background:transparent;border:2px solid var(--pc);border-radius:6px;box-sizing:border-box","Schiff")+pc("border-radius:50%","1er")+pc("","Mitte")+pc("border-radius:50% 50% 0 0","Ende")+pc("border-radius:0 50% 50% 0","Ende")+pc("border-radius:0 0 50% 50%","Ende")+pc("border-radius:50% 0 0 50%","Ende")+"</div>"+
   row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.5-1.7L9 16"/></svg>',"Stück unten wählen, dann Feld antippen oder über mehrere Felder wischen. Nochmal tippen schaltet zum nächsten Stück.")+
   row('<i class="pc" style="border-radius:0 50% 50% 0;width:18px;height:18px"></i>',"Beim Ende zeigt die runde Seite nach außen, die gerade dorthin, wo das Schiff weitergeht.")+
-  row('<i class="pc" style="background:transparent;border:2px solid #cdbf9c;border-radius:5px;box-sizing:border-box;width:18px;height:18px"></i>',"„Schiff“ setzt ein Schiffsteil, dessen Form noch offen ist. Gelöst ist das Rätsel erst, wenn jedes Teil seine Form hat.")+
+  row('<i class="pc" style="background:transparent;border:2px solid var(--pc);border-radius:5px;box-sizing:border-box;width:18px;height:18px"></i>',"„Schiff“ setzt ein Schiffsteil, dessen Form noch offen ist. Gelöst ist das Rätsel erst, wenn jedes Teil seine Form hat.")+
   '<div class="hsec">Werkzeuge</div>'+
   row(ic("#un"),"<b>Zurück</b> nimmt den letzten Schritt zurück.")+
   row(ic("#hi"),"<b>Tipp</b> setzt ein richtiges Feld und kostet 30 Sekunden.")+
   row(ic("#va"),"<b>Variante</b> merkt sich den Stand, damit du eine Annahme farbig ausprobieren kannst. Danach verwerfen oder übernehmen, bis zu drei Ebenen.")+
   row(ic("#ck"),"<b>Prüfen</b> markiert falsche Felder rot.")+
   '<div class="hsec">Startseite</div>'+
-  row('<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="7" width="20" height="4.4" rx="2.2" fill="#cdbf9c"/><rect x="5" y="13" width="14" height="4.4" rx="2.2" fill="#cdbf9c"/><rect x="5" y="19" width="8" height="4.4" rx="2.2" fill="#cdbf9c"/></svg>',"Spielgröße, Flotte und Feld (5×5 bis 14×14) wählst du vor dem Start. <b>Vorgaben</b>: Minimal (nur so viele wie nötig), Mittel (15 %) oder Viel (30 %).")+
+  row('<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="7" width="20" height="4.4" rx="2.2" fill="var(--pc)"/><rect x="5" y="13" width="14" height="4.4" rx="2.2" fill="var(--pc)"/><rect x="5" y="19" width="8" height="4.4" rx="2.2" fill="var(--pc)"/></svg>',"Spielgröße, Flotte und Feld (5×5 bis 14×14) wählst du vor dem Start. <b>Vorgaben</b>: Minimal (nur so viele wie nötig), Mittel (15 %) oder Viel (30 %).")+
   row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',"Jede Spielart und Größe hat eine eigene Bestenliste. Ein laufendes Spiel setzt du mit „Spiel fortsetzen“ fort, die Uhr pausiert solange.")+
   '<button class="main" id="hpok" style="margin-top:14px">Los geht’s</button>'}
 $("hp").onclick=()=>showM(helpH());
 $("mo").onclick=e=>{const t=e.target;
   if(t.id==="mo"||t.closest(".hx")||t.id==="hpok")closeM();
+  else if(t.closest(".tho"))thSet(t.closest(".tho").dataset.th);
   else if(t.dataset.d){cfg.diff=t.dataset.d;saveCfg();menu()}
   else if(t.closest("#vdis"))vDiscard();
   else if(t.closest("#vadp"))vAdopt();
   else if(t.closest("#vnew"))vOpen();
   else if(t.id==="nw")newGame()
-  else if(t.id==="nwd"){closeM();if(cfg.md!=="duel3")cfg.md=DU&&DU.v3?"duel3":"duel";saveCfg();duStart()}
+  else if(t.id==="nwd")newDuel()
   else if(t.closest("#das")){cfg.asst=cfg.asst===false;saveCfg();if(DU&&DU.v3){DU.asst=cfg.asst;if(!DU.asst)DU.heat=false;v3Assist();du3Render()}duMenu()}
   else if(t.id==="dgv"){closeM();$("start").hidden=true;$("app").hidden=false;duEnd(false)}
   else if(t.dataset.ai){cfg.ai=t.dataset.ai;saveCfg();duMenu()}
-  else if(t.id==="cf")showStart()
+  else if(t.closest("#cf"))showStart()
   else if(t.closest("#sclk")){clkHide=!clkHide;ls.set("sv-clk",clkHide?"1":"0");$("tm").dataset.ic="";$("tm").dataset.mi="";tickT();settings()}
   else if(t.closest("#sast")){cfg.asst=cfg.asst===false;saveCfg();if(DU&&DU.v3){DU.asst=cfg.asst;if(!DU.asst)DU.heat=false;duSave()}settings()}
   else if(t.dataset.sai){cfg.ai=t.dataset.sai;saveCfg();settings()}};
@@ -1801,6 +1897,8 @@ const WN_TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const WN_SHIP='<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="4" y="12" width="7" height="7" rx="3.5" fill="#cdbf9c"/><rect x="12" y="12" width="6" height="7" rx="1" fill="#cdbf9c"/><path d="M19 12h3.5a3.5 3.5 0 0 1 0 7H19z" fill="#cdbf9c"/></svg>';
 const wPB=(a,on)=>'<div class="wpb">'+a.map((x,k)=>'<span'+(k===on?' class="on"':"")+">"+x[0]+x[1]+"</span>").join("")+"</div>";
 const WN_PIC={
+  th:wP('<div class="wth"><span class="thp dk"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><span class="thp lt0"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><span class="thp hc0"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span></div>'),
+  end:wP('<div class="wend"><span>'+HOME_SVG.replace('width="20" height="20"','width="16" height="16"')+'Startseite</span><span>Neues Rätsel</span></div>'),
   d3new:wP('<div class="wfs"><div><span class="n">2</span><span class="n">5</span><span></span><span></span></div><div class="x"><span class="n">1</span><span class="n">3</span></div></div><div class="wrp"><i class="h">4er</i><i class="w">'+ICO.water+'</i><i class="w">'+ICO.water+"</i></div>"),
   ipad:wP('<div class="wdev ph"><span class="wex">'+exSVG("classic")+'</span></div><div class="wdev pad"><span class="wex">'+exSVG("classic")+"</span></div>"),
   duel3:wP(wX("duel3","l")),
@@ -1813,8 +1911,8 @@ const WN_PIC={
   vari:wP(wPB([[wIc("#va"),"Variante"]],0)+'<div class="wvr"><i style="background:var(--v1)"></i><i style="background:var(--v2)"></i><i style="background:var(--v3)"></i></div>'),
   install:wP('<div class="wapp"><div class="wico">'+WN_SHIP+"</div><small>Schiffe</small></div>"),
   sizes:wP('<div class="wch"><span>Klein</span><span class="on">Mittel</span><span>Groß</span><span>Mega</span></div>'),
-  pieces:wP(wPB([[wIc('#pal [data-t="1"]'),"Wasser"],['<i class="pc" style="background:transparent;border:2px solid #cdbf9c;border-radius:4px"></i>',"Schiff"],['<i class="pc"></i>',"Mitte"],['<i class="pc" style="border-radius:50% 50% 0 0"></i>',"Ende"]],1)),
-  hint:wP(wPB([[wIc("#hi"),"Tipp"]],0)+'<span class="wclk">01:12 <b style="color:#e08a6a">+30</b></span>'),
+  pieces:wP(wPB([[wIc('#pal [data-t="1"]'),"Wasser"],['<i class="pc" style="background:transparent;border:2px solid var(--pc);border-radius:4px"></i>',"Schiff"],['<i class="pc"></i>',"Mitte"],['<i class="pc" style="border-radius:50% 50% 0 0"></i>',"Ende"]],1)),
+  hint:wP(wPB([[wIc("#hi"),"Tipp"]],0)+'<span class="wclk">01:12 <b style="color:var(--co)">+30</b></span>'),
   hs:wP('<div class="whs"><b>'+WN_TROPHY+'Bestenliste</b><div class="on"><span>1. 8×8</span><span>02:41</span></div><div><span>2. 8×8</span><span>03:05</span></div><div><span>3. 8×8</span><span>03:52</span></div></div>'),
   first:wP(wX("classic","l")),
   pause:wP('<span class="wtm">01:12<i>'+'<svg viewBox="0 0 10 12" width="7" height="8" fill="currentColor"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg>'+'</i></span><span class="wpz"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Weiterspielen</span>'),
@@ -1824,6 +1922,9 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-22.1":[
+    {img:WN_PIC.th,h:"Dunkel, Hell oder Kontrast",t:"Über das Zahnrad stellst du die Darstellung ein."},
+    {img:WN_PIC.end,h:"Nach dem Spiel geht es klarer weiter",t:"Unter dem fertigen Spielfeld stehen jetzt zwei Knöpfe: „Startseite“ und „Neues Rätsel“. Auch oben links führt ein Haus statt des Pfeils zur Startseite."}],
   "2026-12-20.2":[{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.1":[
     {img:WN_PIC.pause,h:"Pause",t:"Tippe oben rechts auf die Uhr, dann hält die Zeit an und das Spielfeld wird verdeckt."},
