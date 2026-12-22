@@ -348,6 +348,7 @@ html.hc .hbox,html.hc .mdb,html.hc .wmenu{border:2px solid #000;background:#fff;
 html.hc #xs0{color:#000}
 html.hc .wnh strong{color:#0b3d91}html.hc .wnpic{background:#fff;border-color:#000}html.hc .wnb{box-shadow:none}
 html.hc #upd{border:2px solid #000}
+#hsmv{margin:10px 0 12px;text-align:center}#hsmv button{height:44px;padding:0 18px;margin-top:4px;border-radius:12px;background:var(--gold-d);border:1px solid var(--gold);color:var(--gold);font-size:15px;font-weight:600}#hsmv .hint{margin:0 0 6px;font-size:13px;color:var(--tx)}html.hc #hsmv button{border:2px solid #000;background:#fff4c2;color:#000}
 </style>
 </head>
 <body>
@@ -386,7 +387,7 @@ html.hc #upd{border:2px solid #000}
 <div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div class="wv" id="wnv"></div><div id="wnb"></div><button id="wnok">Los geht’s</button></div></div>
 <div id="toast"></div>
 <div id="mo" hidden><div class="hbox" id="mb"></div></div>
-<div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
+<div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsmv"><button>In Denkart Games mitnehmen</button></div><div id="hsbody"></div></div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
 /* Hashi (Brückenrätsel): Generator, Löser, Eindeutigkeitsprüfung.
@@ -778,7 +779,7 @@ html.hc #upd{border:2px solid #000}
 
 </script>
 <script>
-const APP_VER="2026-12-22.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-22.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 // iPad im Hochformat: Faktor, mit dem das Layout die Fläche füllt; 1 auf dem iPhone und im Querformat.
 // getBoundingClientRect() und innerWidth/innerHeight liefern Bildschirm-px, darum für Layoutmaße durch Z teilen (VW, VH)
 let Z=1;const VW=()=>innerWidth/Z,VH=()=>innerHeight/Z;
@@ -1318,6 +1319,15 @@ $("hsbody").onclick=e=>{const id=e.target.id;
   if(id==="hsrst")$("hsbody").querySelector(".hsf").outerHTML=hsFoot(hk(hsMd,hsCur),true);
   else if(id==="hsno")openHs(hsCur);
   else if(id==="hsyes"){const z=hsCur;ls.set("hb-hs-"+hk(hsMd,z),"[]");openHs(z);toast("Liste „"+hsName(hsMd,z)+"“ zurückgesetzt")}};
+// Take the scores along to Denkart Games: every home screen icon has its own storage, so they travel as text through the
+// clipboard. dk-xid names this storage; Denkart Games uses it to count nothing twice.
+$("hsmv").onclick=async e=>{if(!e.target.closest("button"))return;const box=$("hsmv"),say=t=>{box.innerHTML='<div class="hint">'+t+'</div><button>Noch einmal kopieren</button>'};
+  let id=ls.get("dk-xid");if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);ls.set("dk-xid",id)}
+  const k={};for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(/^hb-(hs|n|b)-/.test(q))k[q]=localStorage.getItem(q)}
+  if(!Object.keys(k).length){box.innerHTML='<div class="hint">Hier gibt es noch nichts zum Mitnehmen.</div>';return}
+  const tx="DENKART1"+JSON.stringify({g:"bruecken",id,k});let ok=true;
+  try{await navigator.clipboard.writeText(tx)}catch(x){const a=document.createElement("textarea");a.value=tx;a.style.cssText="position:fixed;top:0;opacity:0;font-size:16px";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
+  say(ok?"<b>Kopiert.</b> Öffne jetzt Denkart Games, tippe auf „Einstellungen“ und dann bei „Alte Bestenlisten“ auf „Einfügen“.":"Das Kopieren hat nicht geklappt.")};
 $("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
 function fireworks(done){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
@@ -1388,6 +1398,7 @@ const WN_PIC={
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
+  "2026-12-22.2":[{h:"Umzug zu Denkart Games",t:"In der Bestenliste kannst du deine Bestzeiten nach Denkart Games mitnehmen. Hier bleiben sie erhalten."}],
   "2026-12-22.1":[{img:"theme",h:"Dunkel, Hell oder Kontrast",t:"Über das Zahnrad stellst du die Darstellung ein."},{img:"end",h:"Nach dem Spiel geht es klarer weiter",t:"Unter dem fertigen Spielfeld stehen jetzt zwei Knöpfe: „Startseite“ und „Neues Rätsel“. Auch oben links führt ein Haus statt des Pfeils zur Startseite."}],
   "2026-12-21.1":[{img:"ipad",h:"iPad: alles größer",t:"Im Hochformat füllt das Spiel jetzt den ganzen Bildschirm, mit größerem Spielfeld, Knöpfen und Schrift."}],
   "2026-12-20.4":[{h:"Ruhigeres Ziehen",t:"Beim Ziehen einer Brücke wird die Start-Insel nicht mehr gelb umrandet."}],
