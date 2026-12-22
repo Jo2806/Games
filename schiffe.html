@@ -601,6 +601,7 @@ html.lt .tho{box-shadow:0 1px 2px rgba(20,22,30,.06)}
 html.lt .tho.on{border-color:#b38a2c;box-shadow:inset 0 0 0 1px #b38a2c}
 html.hc .tho{border:2px solid #000;background:#fff;color:#000}
 html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px #000}
+#hsmv{margin:10px 0 12px;text-align:center}#hsmv button{height:44px;padding:0 18px;margin-top:4px;border-radius:12px;background:var(--gold-d);border:1px solid var(--gold);color:var(--gold);font-size:15px;font-weight:600}#hsmv .hint{margin:0 0 6px;font-size:13px;color:var(--tx)}html.hc #hsmv button{border:2px solid #000;background:#fff4c2;color:#000}
 </style>
 </head>
 <body>
@@ -656,7 +657,7 @@ html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px 
 <div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div id="wnv"></div><div id="wnb"></div><button class="main" id="wnok">Los geht’s</button></div></div>
 <div id="toast"></div>
 <div id="mo" hidden><div class="hbox" id="mb"></div></div>
-<div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
+<div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsmv"><button>In Denkart Games mitnehmen</button></div><div id="hsbody"></div></div></div>
 <div id="sp" hidden><div class="spb" id="spb"></div></div>
 <div id="fz" hidden role="dialog" aria-modal="true" aria-labelledby="fzt"><div class="hbox"><div class="hh"><h2 id="fzt">Flotte und Feld</h2><button class="hx" id="fzx" aria-label="Schließen">✕</button></div>
   <div class="lbl">Flotte</div>
@@ -668,7 +669,7 @@ html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px 
 </div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
-const APP_VER="2026-12-22.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-22.2";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&window.UIK===1&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
@@ -1740,6 +1741,15 @@ $("hsbody").onclick=e=>{const id=e.target.id;
   if(id==="hsrst")$("hsbody").querySelector(".hsf").outerHTML=hsFoot(hk(hsMd,hsCur),true);
   else if(id==="hsno")openHs(hsCur);
   else if(id==="hsyes"){const z=hsCur;ls.set("sv-hs-"+hk(hsMd,z),"[]");openHs(z);toast("„"+hsName(hsMd,z)+"“ zurückgesetzt")}};
+// Take the scores along to Denkart Games: every home screen icon has its own storage, so they travel as text through the
+// clipboard. dk-xid names this storage; Denkart Games uses it to count nothing twice.
+$("hsmv").onclick=async e=>{if(!e.target.closest("button"))return;const box=$("hsmv"),say=t=>{box.innerHTML='<div class="hint">'+t+'</div><button>Noch einmal kopieren</button>'};
+  let id=ls.get("dk-xid");if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);ls.set("dk-xid",id)}
+  const k={};for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(/^sv-((hs|n|b|duel|duel3)-|daily$)/.test(q))k[q]=localStorage.getItem(q)}
+  if(!Object.keys(k).length){box.innerHTML='<div class="hint">Hier gibt es noch nichts zum Mitnehmen.</div>';return}
+  const tx="DENKART1"+JSON.stringify({g:"schiffe",id,k});let ok=true;
+  try{await navigator.clipboard.writeText(tx)}catch(x){const a=document.createElement("textarea");a.value=tx;a.style.cssText="position:fixed;top:0;opacity:0;font-size:16px";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
+  say(ok?"<b>Kopiert.</b> Öffne jetzt Denkart Games, tippe auf „Einstellungen“ und dann bei „Alte Bestenlisten“ auf „Einfügen“.":"Das Kopieren hat nicht geklappt.")};
 $("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
 function fireworks(done){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
@@ -1922,6 +1932,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-22.2":[{h:"Umzug zu Denkart Games",t:"In der Bestenliste kannst du deine Bestzeiten nach Denkart Games mitnehmen. Hier bleiben sie erhalten."}],
   "2026-12-22.1":[
     {img:WN_PIC.th,h:"Dunkel, Hell oder Kontrast",t:"Über das Zahnrad stellst du die Darstellung ein."},
     {img:WN_PIC.end,h:"Nach dem Spiel geht es klarer weiter",t:"Unter dem fertigen Spielfeld stehen jetzt zwei Knöpfe: „Startseite“ und „Neues Rätsel“. Auch oben links führt ein Haus statt des Pfeils zur Startseite."}],

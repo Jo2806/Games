@@ -9,7 +9,6 @@ Live (GitHub Pages):
 - Schiffe versenken (Battleship Solitaire): https://jo2806.github.io/Games/schiffe.html
 - Brücken (Hashi bridge puzzle game): https://jo2806.github.io/Games/bruecken.html
 - Sudoku: https://jo2806.github.io/Games/sudoku.html
-- Denkart Games (prototype of a shared start page, see `puzzle-games/README.md`): https://jo2806.github.io/Games/puzzle-games/
 - Brücken Generator (printable bridge puzzles, formerly Hashi Generator): https://jo2806.github.io/Games/hashi.html
 
 The user interface is in German. Umlauts are typed as AE, OE, UE and the sharp s as SS.

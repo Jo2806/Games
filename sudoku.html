@@ -456,6 +456,7 @@ html.lt .tho{box-shadow:0 1px 2px rgba(20,22,30,.06)}
 html.lt .tho.on{border-color:#b38a2c;box-shadow:inset 0 0 0 1px #b38a2c}
 html.hc .tho{border:2px solid #000;background:#fff;color:#000}
 html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px #000}
+#hsmv{margin:10px 0 12px;text-align:center}#hsmv button{height:44px;padding:0 18px;margin-top:4px;border-radius:12px;background:var(--gold-d);border:1px solid var(--gold);color:var(--gold);font-size:15px;font-weight:600}#hsmv .hint{margin:0 0 6px;font-size:13px;color:var(--tx)}html.hc #hsmv button{border:2px solid #000;background:#fff4c2;color:#000}
 </style>
 </head>
 <body>
@@ -496,7 +497,7 @@ html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px 
 <div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div class="wv" id="wnv"></div><div id="wnb"></div><button id="wnok">Los geht’s</button></div></div>
 <div id="toast"></div>
 <div id="mo" hidden><div class="hbox" id="mb"></div></div>
-<div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsbody"></div></div></div>
+<div id="hs" hidden><div class="hbox"><div class="hh"><h2 id="hst">Bestenliste</h2><button class="hx" id="hsx">✕</button></div><div class="hsn" id="hsn"></div><div id="hsmv"><button>In Denkart Games mitnehmen</button></div><div id="hsbody"></div></div></div>
 <div id="sp" hidden><div class="spb" id="spb"></div></div>
 <div id="mdl" hidden><div class="mdb" id="mdb" role="listbox" aria-label="Spielart"></div></div>
 <script>
@@ -745,7 +746,7 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-22.1";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-22.2";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 // iPad portrait (wide and upright screen): scale the layout so it fills the screen; 1 on the iPhone and in landscape.
 // Rects and innerWidth/innerHeight are screen px, everything placed by script is layout px: divide by Z
 let Z=1;function setZ(){const w=innerWidth,h=innerHeight;Z=w>=700&&h>w?Math.max(1,Math.min(w/520,h/820)):1;
@@ -1194,6 +1195,15 @@ $("hsbody").onclick=e=>{const id=e.target.id;
   if(id==="hsrst")$("hsbody").querySelector(".hsf").outerHTML=hsFoot(true);
   else if(id==="hsno")openHs(hsCur);
   else if(id==="hsyes"){ls.set("sd-hs-"+hk(hsMd,hsCur),"[]");const nm=hsName(hsMd,hsCur);openHs(hsCur);toast("Liste „"+nm+"“ zurückgesetzt")}};
+// Take the scores along to Denkart Games: every home screen icon has its own storage, so they travel as text through the
+// clipboard. dk-xid names this storage; Denkart Games uses it to count nothing twice.
+$("hsmv").onclick=async e=>{if(!e.target.closest("button"))return;const box=$("hsmv"),say=t=>{box.innerHTML='<div class="hint">'+t+'</div><button>Noch einmal kopieren</button>'};
+  let id=ls.get("dk-xid");if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);ls.set("dk-xid",id)}
+  const k={};for(let i=0;i<localStorage.length;i++){const q=localStorage.key(i);if(/^sd-(hs|n|b)-/.test(q))k[q]=localStorage.getItem(q)}
+  if(!Object.keys(k).length){box.innerHTML='<div class="hint">Hier gibt es noch nichts zum Mitnehmen.</div>';return}
+  const tx="DENKART1"+JSON.stringify({g:"sudoku",id,k});let ok=true;
+  try{await navigator.clipboard.writeText(tx)}catch(x){const a=document.createElement("textarea");a.value=tx;a.style.cssText="position:fixed;top:0;opacity:0;font-size:16px";document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
+  say(ok?"<b>Kopiert.</b> Öffne jetzt Denkart Games, tippe auf „Einstellungen“ und dann bei „Alte Bestenlisten“ auf „Einfügen“.":"Das Kopieren hat nicht geklappt.")};
 $("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
 function fireworks(done){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
@@ -1283,6 +1293,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-22.2":[{h:"Umzug zu Denkart Games",t:"In der Bestenliste kannst du deine Bestzeiten nach Denkart Games mitnehmen. Hier bleiben sie erhalten."}],
   "2026-12-22.1":[{img:WN_PIC.theme,h:"Dunkel, Hell oder Kontrast",t:"Über das Zahnrad stellst du die Darstellung ein."},{img:WN_PIC.end,h:"Nach dem Spiel geht es klarer weiter",t:"Unter dem fertigen Spielfeld stehen jetzt zwei Knöpfe: „Startseite“ und „Neues Rätsel“. Auch oben links führt ein Haus statt des Pfeils zur Startseite."}],
   "2026-12-21.1":[{img:WN_PIC.ipad,h:"iPad: alles größer",t:"Im Hochformat füllen Startseite, Spielfeld und Tasten jetzt den ganzen Bildschirm."}],
   "2026-12-20.2":[{h:"Einstellungen nur auf der Startseite",t:"Das Zahnrad oben im Spiel ist weg. Die Einstellungen findest du unten links auf der Startseite."},{h:"Kleine Anpassungen am Layout"}],
