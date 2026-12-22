@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sudoku</title>
-<meta name="claude:search" content="Sudoku for iPhone and iPad (portrait): fill the grid so that every digit appears once in each row, column and box. Five game types (classic, diagonal, Windoku, jigsaw, killer with cage sums), four sizes (6x6, 9x9, 12x12, 16x16), three difficulty levels graded by solving techniques, notes, variants to try out assumptions, local highscores. Dark anthracite design with champagne gold, installable as a home screen web app.">
+<meta name="claude:search" content="Sudoku for iPhone and iPad (portrait): fill the grid so that every digit appears once in each row, column and box. Five game types (classic, diagonal, Windoku, jigsaw, killer with cage sums), four sizes (6x6, 9x9, 12x12, 16x16), three difficulty levels graded by solving techniques, notes, variants to try out assumptions, local highscores. Three looks: dark anthracite with champagne gold, light, and high contrast. Installable as a home screen web app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="description" content="Sudoku von 6×6 bis 16×16 mit Varianten, Notizen und Bestenliste.">
 <meta property="og:title" content="Sudoku">
@@ -18,6 +18,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sudoku">
+<script>
+// Theme (sd-th: dark, light, contrast): set before the first paint, so nothing flashes in the wrong colors
+(function(){var t="dark";try{t=localStorage.getItem("sd-th")||"dark"}catch(e){}
+var r=document.documentElement,m=document.querySelector('meta[name="theme-color"]'),b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+if(t==="light"){r.classList.add("lt");if(m)m.content="#f0f0f2";if(b)b.content="default"}
+else if(t==="contrast"){r.classList.add("hc");if(m)m.content="#ffffff";if(b)b.content="default"}})();
+</script>
 <link rel="manifest" href="sudoku.webmanifest">
 <link rel="apple-touch-icon" id="icon" href="">
 <link rel="icon" id="fav" href="data:,">
@@ -28,6 +35,8 @@
 </script>
 <style>
 :root{--bg:#1b1c1e;--panel:#252628;--tile:#2d2e31;--line:#3b3c40;--tx:#ece8df;--dim:#8d8b86;--gold:#c9b17a;--gold-d:#2a2519;--red:#c0645c;--cu:#7cc4a4;color-scheme:dark;box-sizing:border-box;--z:1;--sab:calc(env(safe-area-inset-bottom,0px) / var(--z));--sat:calc(env(safe-area-inset-top,0px) / var(--z));--st:calc(var(--sat) + 20px);--bp:max(0px,calc(var(--sab) - var(--gapb,0px)))}
+/* Colors of the board, the digits and the gold buttons; the themes Hell (html.lt) and Kontrast (html.hc) at the end of this style set their own */
+:root{--c0:#26272a;--cg:#2e2f33;--gl:#35363a;--gb:#5a5b60;--gr:#63646a;--ow:#c9b17a;--gv:#f1ece1;--bd:#ef8a7e;--er:#b5544c;--er2:#e07a6c;--ar:#24303d;--arg:#2b3846;--sm:#355270;--smg:#3b5b7c;--smt:#e4f0ff;--sl:#2f4257;--sls:#40658c;--sr:#c9b17a;--nt:#a7a39a;--nh:#4d78a3;--fl:#5a4a28;--wc:#c9b17a;--wg:#d8c391;--wb:#8f7c50;--wt:#1b1c1e;--xr:rgba(201,177,122,.12);--xd:rgba(201,177,122,.2);--xm:rgba(201,177,122,.17);--xl:rgba(214,192,140,.28);--xw:rgba(201,177,122,.6);--ct:#ddd7c9;--ml:#3a3b3f;--mb:#66676c;--vh:#28292d;--vt:#17181a;--go:#c9b17a;--gt:#1b1c1e;--bt:#cfcac0;--pp:#232427;--ti:#e2ddd2;--vs:#fff;--ms:#463b26;--cgl:#9c978d;--cgs:#c9b17a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;margin:0;color:var(--tx);font-family:Geist,-apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
 html{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='matrix' values='0.02 0 0 0 0.0959 0.02 0 0 0 0.0998 0.02 0 0 0 0.1076 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -69,7 +78,7 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 #md .chv{flex:none;color:var(--gold);transition:transform .2s}#md.open .chv{transform:rotate(180deg)}
 #mdl{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));z-index:12;background:rgba(10,10,11,.6);animation:mdf .18s ease-out}
 @keyframes mdf{from{opacity:0}}
-.mdb{position:absolute;background:#232427;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow-y:auto;animation:mdu .2s cubic-bezier(.2,.8,.3,1)}
+.mdb{position:absolute;background:var(--pp);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow-y:auto;animation:mdu .2s cubic-bezier(.2,.8,.3,1)}
 @keyframes mdu{from{opacity:0;transform:translateY(10px)}}
 .mo{width:100%;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 12px;border-radius:11px;text-align:left;min-height:64px;background:transparent;border:1px solid transparent}
 .mo+.mo{margin-top:2px}
@@ -78,7 +87,7 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 @media (max-height:720px){.mo{min-height:58px;padding-block:5px}.mo svg{width:46px;height:46px}}
 .mo.on{background:var(--gold-d);border-color:var(--gold)}.mo.on b{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){#mdl,.mdb{animation:none}#md .chv{transition:none}}
-.main{width:100%;height:50px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin-top:6px}
+.main{width:100%;height:50px;border-radius:14px;background:var(--go);color:var(--gt);font-weight:600;font-size:16px;margin-top:6px}
 .main.ghost{background:var(--panel);border:1px solid var(--line);color:var(--tx)}
 .main.dng{background:#8a4a4a;color:#fff}
 #start .main{margin-top:8px}
@@ -107,7 +116,7 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 #app.pz #tm{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 #pz{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
 #pz[hidden]{display:none}
-#pzb{display:flex;align-items:center;gap:10px;height:56px;padding:0 28px;border-radius:16px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:18px;border:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#pzb{display:flex;align-items:center;gap:10px;height:56px;padding:0 28px;border-radius:16px;background:var(--go);color:var(--gt);font-weight:600;font-size:18px;border:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #pz small{color:var(--dim);font:500 13px "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
 @keyframes bump{0%{transform:scale(1)}18%{transform:scale(1.14);color:#e08a6a}100%{transform:scale(1)}}
 #pen{position:absolute;right:6px;top:44px;z-index:5;pointer-events:none;opacity:0;font:600 13px "Geist Mono",monospace;color:#e8a283;background:#2a2220;border:1px solid #7a4d3c;border-radius:999px;padding:3px 9px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
@@ -117,7 +126,7 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 #bd{flex:1;min-height:0;display:flex;flex-direction:column}
 /* Title, info line and variant strip are centered in the free space above the board */
 #hd{flex:1;min-height:104px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0 16px}
-#ttl{text-align:center;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:0 0 12px;color:#e2ddd2}
+#ttl{text-align:center;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1;margin:0 0 12px;color:var(--ti)}
 #ttl span{color:var(--gold)}
 #info{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;height:26px;flex:none;font:500 12.5px "Geist Mono",monospace;color:var(--dim)}
 #info b{color:var(--gold);font-weight:500}
@@ -125,80 +134,80 @@ svg.ms text.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both;transform-box
 /* iPad: slightly tighter around the board, so the board itself gets larger */
 body.zm #hd{min-height:88px;padding-bottom:12px}body.zm #bw{padding-bottom:34px}
 /* Board: boxes with a wider gap than the cells, so the box borders stand out */
-#brd{position:relative;display:grid;gap:2px;padding:2px;background:#5a5b60;border-radius:5px;touch-action:none;--cs:36px}
+#brd{position:relative;display:grid;gap:2px;padding:2px;background:var(--gb);border-radius:5px;touch-action:none;--cs:36px}
 /* Jigsaw: one flat grid, the region borders are drawn on top */
-#brd.jg{gap:1px;background:#35363a;box-shadow:inset 0 0 0 2px #5a5b60}
+#brd.jg{gap:1px;background:var(--gl);box-shadow:inset 0 0 0 2px var(--gb)}
 #ov{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 #brd.won #ov{opacity:.35;transition:opacity .5s}
 /* Extra units (diagonals, Windoku blocks): a warm champagne veil that the blue highlights and the variant hatching keep their own color under */
-#brd .c.xr:not(.v1):not(.v2):not(.v3){background-image:linear-gradient(rgba(201,177,122,.12),rgba(201,177,122,.12))}
-#brd.dg .c.xr:not(.v1):not(.v2):not(.v3){background-image:linear-gradient(rgba(201,177,122,.2),rgba(201,177,122,.2))}
+#brd .c.xr:not(.v1):not(.v2):not(.v3){background-image:linear-gradient(var(--xr),var(--xr))}
+#brd.dg .c.xr:not(.v1):not(.v2):not(.v3){background-image:linear-gradient(var(--xd),var(--xd))}
 #brd.won .c.xr{background-image:none}
 /* Killer: notes move down in cells that carry a cage sum */
 #brd.kl .nt{inset:calc(var(--cs)*.09)}
 #brd.kl .c.ks .nt{top:calc(var(--cs)*.38);bottom:calc(var(--cs)*.07)}
 #brd.kl .c.ks .nt.k5 i{font-size:calc(var(--cs)*.205)}
 .c.ks .v{transform:translate(calc(var(--cs)*.06),calc(var(--cs)*.09));font-size:calc(var(--cs)*.54)}
-.bx{display:grid;gap:1px;background:#35363a}
-.c{position:relative;background:#26272a;display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0;min-height:0}
-.c .v{font:500 calc(var(--cs)*.6)/1 "Geist Mono",ui-monospace,monospace;color:var(--gold);pointer-events:none}
-.c.gv{background:#2e2f33}
-.c.gv .v{color:#f1ece1;font-weight:600}
-.c.hn .v{color:#f1ece1;font-weight:600}
+.bx{display:grid;gap:1px;background:var(--gl)}
+.c{position:relative;background:var(--c0);display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0;min-height:0}
+.c .v{font:500 calc(var(--cs)*.6)/1 "Geist Mono",ui-monospace,monospace;color:var(--ow);pointer-events:none}
+.c.gv{background:var(--cg)}
+.c.gv .v{color:var(--gv);font-weight:600}
+.c.hn .v{color:var(--gv);font-weight:600}
 /* Highlights: row, column and box of the selected cell in a cool slate blue (as the group highlight in Brücken),
    equal digits in a lighter blue, the selected cell with a gold frame */
-.c.ar{background:#24303d}
-.c.gv.ar{background:#2b3846}
-.c.sm{background:#355270}
-.c.gv.sm{background:#3b5b7c}
-.c.sm .v,.c.gv.sm .v{color:#e4f0ff}
-.c.sel{background:#2f4257;box-shadow:inset 0 0 0 2px var(--gold)}
-.c.sel.sm{background:#40658c}
-.c.cf .v{color:#ef8a7e}
-.c.er{box-shadow:inset 0 0 0 2px #b5544c}
-.c.sel.er{box-shadow:inset 0 0 0 2px #e07a6c}
+.c.ar{background:var(--ar)}
+.c.gv.ar{background:var(--arg)}
+.c.sm{background:var(--sm)}
+.c.gv.sm{background:var(--smg)}
+.c.sm .v,.c.gv.sm .v{color:var(--smt)}
+.c.sel{background:var(--sl);box-shadow:inset 0 0 0 2px var(--sr)}
+.c.sel.sm{background:var(--sls)}
+.c.cf .v{color:var(--bd)}
+.c.er{box-shadow:inset 0 0 0 2px var(--er)}
+.c.sel.er{box-shadow:inset 0 0 0 2px var(--er2)}
 .nt{position:absolute;inset:1px;display:grid;pointer-events:none}
-.nt i{display:flex;align-items:center;justify-content:center;font:500 var(--nf,10px)/1 "Geist Mono",ui-monospace,monospace;font-style:normal;color:#a7a39a}
-.nt i.h{color:#fff;background:#4d78a3;border-radius:3px}
+.nt i{display:flex;align-items:center;justify-content:center;font:500 var(--nf,10px)/1 "Geist Mono",ui-monospace,monospace;font-style:normal;color:var(--nt)}
+.nt i.h{color:#fff;background:var(--nh);border-radius:3px}
 /* Own note of a digit that is already placed in a row, column or box: stays, but clearly faded */
 .nt i.x{opacity:.28}
 .c.fl{animation:fl .9s ease-out both}
-@keyframes fl{0%{background:#5a4a28}100%{}}
-#brd.won .c .v{color:#1b1c1e}
-#brd.won .c{background:var(--gold);transition:background .5s}
-#brd.won .c.gv{background:#d8c391}
-#brd.won{background:#8f7c50}
+@keyframes fl{0%{background:var(--fl)}100%{}}
+#brd.won .c .v{color:var(--wt)}
+#brd.won .c{background:var(--wc);transition:background .5s}
+#brd.won .c.gv{background:var(--wg)}
+#brd.won{background:var(--wb)}
 /* Variants: every level has its own jewel tone (amethyst, aqua, rose). Changed cells are hatched, digits glow in the level color,
    the board gets a glowing frame and the header shows the levels as a branch strip. */
 :root{--v1:#ab93ea;--v1l:#d3c4fb;--v1a:rgba(171,147,234,.34);--v2:#5fbad8;--v2l:#b2e4f3;--v2a:rgba(95,186,216,.32);--v3:#e68ba8;--v3l:#f8c6d6;--v3a:rgba(230,139,168,.32)}
 .c.v1{--c:var(--v1);--cl:var(--v1l);--ca:var(--v1a)}.c.v2{--c:var(--v2);--cl:var(--v2l);--ca:var(--v2a)}.c.v3{--c:var(--v3);--cl:var(--v3l);--ca:var(--v3a)}
-.c.v1,.c.v2,.c.v3{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,transparent) 0 3px,transparent 3px 8px),#28292d}
+.c.v1,.c.v2,.c.v3{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,transparent) 0 3px,transparent 3px 8px),var(--vh)}
 .c.v1.sel,.c.v2.sel,.c.v3.sel{box-shadow:inset 0 0 0 2px var(--c)}
 /* Helping highlights stay visible inside a variant: the blue tone shows through the hatching */
-.c.v1.ar,.c.v2.ar,.c.v3.ar{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,transparent) 0 3px,transparent 3px 8px),#24303d}
-.c.v1.sel,.c.v2.sel,.c.v3.sel{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,transparent) 0 3px,transparent 3px 8px),#2f4257}
-.c.v1.sm,.c.v2.sm,.c.v3.sm{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent) 0 3px,transparent 3px 8px),#355270}
-.c.v1.sel.sm,.c.v2.sel.sm,.c.v3.sel.sm{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent) 0 3px,transparent 3px 8px),#40658c}
-.c.v1.sm .v,.c.v2.sm .v,.c.v3.sm .v{color:#fff}
+.c.v1.ar,.c.v2.ar,.c.v3.ar{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,transparent) 0 3px,transparent 3px 8px),var(--ar)}
+.c.v1.sel,.c.v2.sel,.c.v3.sel{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,transparent) 0 3px,transparent 3px 8px),var(--sl)}
+.c.v1.sm,.c.v2.sm,.c.v3.sm{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent) 0 3px,transparent 3px 8px),var(--sm)}
+.c.v1.sel.sm,.c.v2.sel.sm,.c.v3.sel.sm{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent) 0 3px,transparent 3px 8px),var(--sls)}
+.c.v1.sm .v,.c.v2.sm .v,.c.v3.sm .v{color:var(--vs)}
 .c.v1 .v,.c.v2 .v,.c.v3 .v{color:var(--cl);text-shadow:0 0 10px var(--ca),0 0 2px var(--c)}
 /* Notes: only the note digits added inside a variant take its color */
 .nt i.q1{color:var(--v1)}.nt i.q2{color:var(--v2)}.nt i.q3{color:var(--v3)}
 .nt i.q1,.nt i.q2,.nt i.q3{font-weight:600}
-.c.cf.v1 .v,.c.cf.v2 .v,.c.cf.v3 .v{color:#ef8a7e;text-shadow:none}
+.c.cf.v1 .v,.c.cf.v2 .v,.c.cf.v3 .v{color:var(--bd);text-shadow:none}
 #brd.vl1{--c:var(--v1);--ca:var(--v1a)}#brd.vl2{--c:var(--v2);--ca:var(--v2a)}#brd.vl3{--c:var(--v3);--ca:var(--v3a)}
-#brd.vl1,#brd.vl2,#brd.vl3{outline:2px solid var(--c);outline-offset:3px;box-shadow:0 0 0 3px #1b1c1e,0 0 30px 4px var(--ca);transition:box-shadow .4s}
+#brd.vl1,#brd.vl2,#brd.vl3{outline:2px solid var(--c);outline-offset:3px;box-shadow:0 0 0 3px var(--bg),0 0 30px 4px var(--ca);transition:box-shadow .4s}
 #brd.vin{animation:vin .9s cubic-bezier(.2,.8,.3,1)}
-@keyframes vin{0%{outline-offset:12px;outline-color:transparent;box-shadow:0 0 0 3px #1b1c1e,0 0 0 0 transparent}45%{box-shadow:0 0 0 3px #1b1c1e,0 0 46px 10px var(--ca)}100%{outline-offset:3px}}
+@keyframes vin{0%{outline-offset:12px;outline-color:transparent;box-shadow:0 0 0 3px var(--bg),0 0 0 0 transparent}45%{box-shadow:0 0 0 3px var(--bg),0 0 46px 10px var(--ca)}100%{outline-offset:3px}}
 .c.vx .v,.c.vx .nt{animation:vx .32s ease-in forwards}
 @keyframes vx{to{transform:scale(.2) rotate(-8deg);opacity:0;filter:blur(2px)}}
 .c.ad .v{animation:adv .8s cubic-bezier(.2,.8,.3,1)}
 @keyframes adv{0%{color:var(--f);text-shadow:0 0 14px var(--fa);transform:scale(1.35)}100%{transform:scale(1)}}
 .vtr{display:flex;align-items:center;justify-content:center;animation:vtin .4s cubic-bezier(.2,.8,.3,1)}
 @keyframes vtin{from{opacity:0;transform:translateY(-6px)}}
-.vn{--c:var(--gold);--ca:rgba(201,177,122,.3);height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,#1b1c1e);display:flex;align-items:center;gap:6px;font:500 12px Geist,system-ui,sans-serif;white-space:nowrap;flex:none;transition:.3s}
+.vn{--c:var(--gold);--ca:rgba(201,177,122,.3);height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg));display:flex;align-items:center;gap:6px;font:500 12px Geist,system-ui,sans-serif;white-space:nowrap;flex:none;transition:.3s}
 .vn i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.vn.cur{background:linear-gradient(155deg,var(--cl,var(--c)),var(--c) 70%);color:#17181a;font-weight:600;box-shadow:0 0 16px var(--ca);animation:vnin .45s cubic-bezier(.2,.8,.3,1)}
-.vn.cur i{background:#17181a}
+.vn.cur{background:linear-gradient(155deg,var(--cl,var(--c)),var(--c) 70%);color:var(--vt);font-weight:600;box-shadow:0 0 16px var(--ca);animation:vnin .45s cubic-bezier(.2,.8,.3,1)}
+.vn.cur i{background:var(--vt)}
 .vn.bad{animation:vbad 1.2s ease-in-out 2}
 @keyframes vbad{50%{box-shadow:0 0 0 3px rgba(224,110,96,.55),0 0 18px rgba(224,110,96,.6)}}
 @keyframes vnin{from{transform:scale(.6);opacity:0}}
@@ -216,8 +225,8 @@ body.zm #hd{min-height:88px;padding-bottom:12px}body.zm #bw{padding-bottom:34px}
 .vb{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:11px 14px;margin-top:8px;border-radius:14px;background:var(--tile);border:1px solid var(--line);color:var(--tx);font-size:16px;font-weight:600}
 .vb svg{flex:none}
 .vb small{display:block;font-size:12.5px;font-weight:400;color:var(--dim);margin-top:2px}
-.vb.pri{background:linear-gradient(155deg,var(--cl),var(--c) 70%);border-color:transparent;color:#17181a;box-shadow:0 6px 22px var(--ca)}
-.vb.pri small{color:rgba(23,24,26,.72)}
+.vb.pri{background:linear-gradient(155deg,var(--cl),var(--c) 70%);border-color:transparent;color:var(--vt);box-shadow:0 6px 22px var(--ca)}
+.vb.pri small{color:inherit;opacity:.8}
 /* ---- Digit pad and actions ---- */
 #pad{display:grid;gap:4px;flex:none;margin-bottom:14px}
 .nb{-webkit-touch-callout:none;height:52px;min-width:0;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;position:relative}
@@ -251,11 +260,11 @@ body.zm #hd{min-height:88px;padding-bottom:12px}body.zm #bw{padding-bottom:34px}
 #wn{position:fixed;inset:0;bottom:calc(-1*var(--gapb,0px));background:rgba(10,10,11,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--st) + 8px) 16px calc(var(--bp) + var(--gapb,0px) + 16px);z-index:16}
 #wn .hbox{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px;text-align:left}#wnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}
 #wn .wv{font:500 12px "Geist Mono",monospace;color:var(--gold);letter-spacing:.04em;margin:-6px 0 12px}
-#wnok{flex:none;width:100%;height:48px;border-radius:14px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:16px;margin:12px 0 0}
-.wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:#cfcac0}
+#wnok{flex:none;width:100%;height:48px;border-radius:14px;background:var(--go);color:var(--gt);font-weight:600;font-size:16px;margin:12px 0 0}
+.wni{margin:0 0 18px}.wni>b{display:block;font-size:16px;font-weight:600;margin:0 0 4px;color:var(--tx)}#wn .wni p{margin:0;font-size:14.5px;line-height:1.45;color:var(--bt)}
 .wns{margin:0 0 6px}.wns+.wns{border-top:1px solid var(--line);padding-top:16px}.wnh{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}.wnh span{font:600 12.5px "Geist Mono",monospace;color:var(--gold);padding:0;letter-spacing:.02em}.wnh small{font-size:13px;color:var(--dim)}
 details.wns summary{list-style:none;cursor:pointer;flex-wrap:wrap;margin:0}details.wns summary::-webkit-details-marker{display:none}
-details.wns summary em{flex-basis:100%;font-style:normal;font-size:13.5px;color:#cfcac0;margin-top:6px;padding-right:24px;position:relative}
+details.wns summary em{flex-basis:100%;font-style:normal;font-size:13.5px;color:var(--bt);margin-top:6px;padding-right:24px;position:relative}
 details.wns summary em::after{content:"";position:absolute;right:4px;top:3px;width:7px;height:7px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);transition:transform .2s}
 details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wns[open] summary{margin-bottom:12px}details.wns:not([open]){padding-bottom:14px}
 .wnh strong{margin-left:auto;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(58,111,208,.18);color:#8fb0ee;border:1px solid rgba(58,111,208,.5)}.wns:not(.nw) .wnh span{color:var(--dim)}
@@ -324,12 +333,12 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .spb{background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.6);text-align:center}
 .spt{font:500 13px "Geist Mono",monospace;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:6px}
 /* Mini board (start screen, solution view, help) */
-.mb{display:grid;gap:2px;padding:2px;background:#5a5b60;border-radius:4px;aspect-ratio:1}
+.mb{display:grid;gap:2px;padding:2px;background:var(--gb);border-radius:4px;aspect-ratio:1}
 .mb .bx{gap:1px}
-.mb i{display:flex;align-items:center;justify-content:center;background:#26272a;font:500 var(--mf,12px)/1 "Geist Mono",ui-monospace,monospace;font-style:normal;color:var(--gold);aspect-ratio:1;min-width:0}
-.mb i.g{background:#2e2f33;color:#f1ece1;font-weight:600}
-.mb i.h{color:#ef8a7e}
-.mb i.s{background:#463b26;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.mb i{display:flex;align-items:center;justify-content:center;background:var(--c0);font:500 var(--mf,12px)/1 "Geist Mono",ui-monospace,monospace;font-style:normal;color:var(--ow);aspect-ratio:1;min-width:0}
+.mb i.g{background:var(--cg);color:var(--gv);font-weight:600}
+.mb i.h{color:var(--bd)}
+.mb i.s{background:var(--ms);box-shadow:inset 0 0 0 1.5px var(--sr)}
 .mb i.pop{animation:pop .55s cubic-bezier(.2,.8,.3,1.4) both}
 @keyframes pop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.mb i.pop{animation:none}}
@@ -354,6 +363,99 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
 .hi .ic{flex:none;width:44px;height:40px;display:flex;align-items:center;justify-content:center;color:var(--tx)}
 .hi .ic.k{width:40px;border-radius:10px;background:var(--tile);border:1px solid var(--line);margin:0 2px}
 .hi .ic svg{display:block;overflow:visible}
+/* ---- Darstellung: Dunkel, Hell, Kontrast (guide anleitungen/darstellung.md, colors as in Wordle) ---- */
+.thm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.tho{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;background:var(--tile);border:1px solid var(--line);text-align:left}
+.tho b{font-size:15px;font-weight:600;margin-top:8px}.tho small{font-size:12px;color:var(--dim)}
+.tho.on{background:var(--gold-d);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.tho.on b{color:var(--gold)}
+.thp{width:100%;height:84px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid}
+.thp i{display:block;font-style:normal}.thp .h{font:700 17px Geist,sans-serif;letter-spacing:-.02em}
+.thp>span{display:flex;gap:3px}.thp>span i{width:16px;height:16px;border-radius:4px}.thp i.c{background:#4f7a5a}.thp i.p{background:#a98a3f}
+.thp .b{width:62px;height:11px;border-radius:4px}
+.thp.dk{background:#1b1c1e;border-color:#3b3c40}.thp.dk .h{color:#c9b17a}.thp.dk>span i:last-child{background:#2d2e31;border:1px solid #3b3c40}.thp.dk .b{background:#c9b17a}
+.thp.lt0{background:#f0f0f2;border-color:#cfd0d6}.thp.lt0 .h{color:#876519}.thp.lt0>span i:last-child{background:#fff;border:1px solid #b9bbc3}.thp.lt0 .b{background:#d6b565}.thp.lt0 i.c{background:#4e9a5f}.thp.lt0 i.p{background:#c9a133}
+.thp.hc0{background:#fff;border:2px solid #000}.thp.hc0 .h{color:#000}.thp.hc0>span i:last-child{background:#fff;border:2px solid #000}.thp.hc0 .b{background:#ffd60a;border:1.5px solid #000}.thp.hc0 i.c{background:#178a3a}.thp.hc0 i.p{background:#ffc400}
+.wcog{display:flex;align-items:center;gap:12px}.wcog .thp{width:74px;height:58px;gap:4px}.wcog .thp .h{font-size:12px}.wcog .thp>span i{width:10px;height:10px;border-radius:3px}.wcog .thp .b{width:38px;height:7px}
+/* After the game: result bar and two buttons in place of the digit pad (guide anleitungen/spielende.md) */
+#endb{flex:none;padding:6px 0 4px}
+#res{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;height:52px;padding:0 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:15px;color:var(--dim)}
+#res span{flex:none}#res b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(15px,4.6vw,20px) "Geist Mono",monospace;color:var(--gold)}
+.finb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+.finb .main{height:54px;min-width:0;max-width:none;margin:0;padding:0 8px;white-space:nowrap}
+#finh,#mb #cf{display:flex;align-items:center;justify-content:center;gap:8px}
+#app.end .ctl{display:none!important}
+.finb .wfb{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-size:14px}
+/* Settings: "Fertig" stays visible at the bottom, the options above it scroll */
+.xokb{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:4px 20px 20px;background:var(--panel)}
+/* Hell: soft neutral grey and white, dark grey text; gold stays the accent */
+html.lt{--bg:#f0f0f2;--panel:#ffffff;--tile:#ffffff;--line:#cfd0d6;--tx:#1d1e22;--dim:#5e616a;--gold:#8a6516;--gold-d:#f8eed5;--red:#b3402f;color-scheme:light;background:var(--bg);
+  --c0:#ffffff;--cg:#e9eaee;--gl:#c6c8cf;--gb:#6b6e78;--gr:#5e616a;--ow:#8a6516;--gv:#1d1e22;--bd:#b3402f;--er:#a4493d;--er2:#b3402f;--ar:#e0eaf6;--arg:#cfdded;--sm:#a9c9ed;--smg:#98bce4;--smt:#10294a;--sl:#cbdff5;--sls:#8fb7e3;--sr:#b38a2c;--nt:#5e616a;--nh:#3a70ab;--fl:#f3dfa2;--wc:#d6b565;--wg:#e6cf94;--wb:#a07c2c;--wt:#2a2210;--xr:rgba(201,161,51,.2);--xd:rgba(201,161,51,.27);--xm:rgba(201,161,51,.26);--xl:rgba(138,101,22,.45);--xw:#b38a2c;--ct:#33353b;--ml:#cfd0d6;--mb:#6b6e78;--vh:#ffffff;--vt:#ffffff;--go:#d6b565;--gt:#2a2210;--bt:#33353b;--pp:#ffffff;--ti:#1d1e22;--vs:#10294a;--ms:#f8eed5;--cgl:#6b6e78;--cgs:#8a6516;
+  --v1:#7a55d6;--v1l:#5b34bb;--v1a:rgba(122,85,214,.25);--v2:#17809f;--v2l:#0d6480;--v2a:rgba(23,128,159,.25);--v3:#c4436f;--v3l:#a82a58;--v3a:rgba(196,67,111,.25)}
+html.lt .main,html.lt #wnok,html.lt #pzb{box-shadow:0 1px 2px rgba(90,65,10,.22),0 6px 16px rgba(90,65,10,.12)}
+html.lt .main.ghost,html.lt .len,html.lt .ib,html.lt .hx,html.lt .nb,html.lt .pb,html.lt .vb,html.lt #res{box-shadow:0 1px 2px rgba(20,22,30,.06)}
+html.lt .main.dng{background:#b3402f;box-shadow:none}
+html.lt .len.on,html.lt #md,html.lt .mo.on,html.lt .hsp.on,html.lt .nb.on,html.lt .pb.on,html.lt #app.pz #tm{border-color:#b38a2c;box-shadow:inset 0 0 0 1px #b38a2c}
+html.lt #tm .mi{box-shadow:0 1px 2px rgba(20,22,30,.15)}
+html.lt .hs tr.hl td{border-color:#b38a2c}
+html.lt .hst{background:#f7f7f9}
+html.lt #demo{background:#fff;box-shadow:0 1px 2px rgba(20,22,30,.06),0 8px 22px rgba(20,22,30,.07)}
+html.lt #mo,html.lt #hs,html.lt #sp,html.lt #wn{background:rgba(20,21,24,.4)}html.lt #mdl{background:rgba(20,21,24,.28)}
+html.lt .hbox{box-shadow:0 18px 50px rgba(20,22,30,.22)}
+html.lt .vbox{box-shadow:0 18px 50px rgba(20,22,30,.22),0 0 30px var(--ca)}
+html.lt .mdb,html.lt .spb{box-shadow:0 18px 44px rgba(20,22,30,.22)}
+html.lt .spb{border-color:#b38a2c}
+html.lt #toast{box-shadow:0 8px 22px rgba(20,22,30,.15)}
+html.lt #pen{color:#b3402f;background:#fff;border-color:#e0a596;box-shadow:0 4px 14px rgba(20,22,30,.15)}
+html.lt #xs0{color:#3d4047}
+html.lt #upd{box-shadow:0 10px 30px rgba(40,60,110,.3)}
+html.lt .wnh strong{color:#2456b3}
+html.lt .wnpic{background:#f5f5f7}html.lt .wdev{border-color:#b0b2ba;background:var(--bg)}
+html.lt .wnb{box-shadow:0 6px 16px rgba(40,60,110,.25)}
+html.lt .sw{background:#c4c6cc;border-color:#c4c6cc}html.lt .sw::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+html.lt .tgl.on .sw{background:#d6b565;border-color:#d6b565}html.lt .tgl.on .sw::after{background:#fff}
+html.lt .nb.dn:not(.on){background:#b9bcc3;border-color:#b9bcc3;box-shadow:none}html.lt .nb.dn:not(.on) b,html.lt .nb.dn:not(.on) small{color:#fff}
+html.lt #pad.nm .nb{border-color:#b38a2c}
+html.lt #brd.won .bx,html.lt #brd.won.jg{background:#b8954a}html.lt .c.sel{box-shadow:inset 0 0 0 3px #b38a2c}
+html.lt .c .v{text-shadow:none!important}
+/* Light backgrounds: no yellow veil over the blue highlights, the mix would turn olive */
+html.lt #brd .c.xr.ar:not(.v1):not(.v2):not(.v3),html.lt #brd .c.xr.sm:not(.v1):not(.v2):not(.v3),html.lt #brd .c.xr.sel:not(.v1):not(.v2):not(.v3),html.hc #brd .c.xr.ar:not(.v1):not(.v2):not(.v3),html.hc #brd .c.xr.sm:not(.v1):not(.v2):not(.v3),html.hc #brd .c.xr.sel:not(.v1):not(.v2):not(.v3){background-image:none!important}
+/* Kontrast: for players who see poorly (white background, black text, black outlines, strong colors, no shadows) */
+html.hc{--bg:#fff;--panel:#fff;--tile:#fff;--line:#000;--tx:#000;--dim:#2b2b2b;--gold:#000;--gold-d:#fff4c2;--red:#a4493d;color-scheme:light;background:#fff;
+  --c0:#ffffff;--cg:#e6e6e6;--gl:#767676;--gb:#000;--gr:#000;--ow:#0b3d91;--gv:#000;--bd:#a4493d;--er:#a4493d;--er2:#a4493d;--ar:#d6e6ff;--arg:#bdd5fa;--sm:#1f5fbf;--smg:#1f5fbf;--smt:#ffffff;--sl:#fff4c2;--sls:#1f5fbf;--sr:#000;--nt:#000;--nh:#1f5fbf;--fl:#ffd60a;--wc:#ffd60a;--wg:#ffe97a;--wb:#000;--wt:#000;--xr:rgba(255,196,0,.32);--xd:rgba(255,196,0,.4);--xm:rgba(255,196,0,.4);--xl:rgba(0,0,0,.6);--xw:#000;--ct:#000;--ml:#9a9a9a;--mb:#000;--vh:#ffffff;--vt:#ffffff;--go:#ffd60a;--gt:#000;--bt:#000;--pp:#fff;--ti:#000;--vs:#fff;--ms:#fff4c2;--cgl:#000;--cgs:#000;
+  --v1:#6a2bd9;--v1l:#4a12b8;--v1a:transparent;--v2:#00738a;--v2l:#005568;--v2a:transparent;--v3:#c2004f;--v3l:#9a0040;--v3a:transparent}
+html.hc .main,html.hc #wnok,html.hc #pzb{border:2px solid #000;font-weight:700;box-shadow:none}
+html.hc .main.ghost,html.hc .len,html.hc .ib,html.hc .hx,html.hc .nb,html.hc .pb,html.hc .vb,html.hc #res,html.hc .hsx0{border:2px solid #000}
+html.hc .main.dng{border-color:#8a4a4a}
+html.hc .len.on,html.hc #md,html.hc .mo.on,html.hc .hsp.on,html.hc .nb.on,html.hc .pb.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px #000}
+html.hc .len,html.hc .nb b{font-weight:700}html.hc .pb{font-weight:600;letter-spacing:-.04em}html.hc .len small,html.hc .cont small{opacity:1}
+html.hc #demo{background:#fff;border:2px solid #000;padding:11px;box-shadow:none}
+html.hc #mo,html.hc #hs,html.hc #sp,html.hc #wn,html.hc #mdl{background:rgba(0,0,0,.55)}
+html.hc .hbox,html.hc .mdb,html.hc .spb{border:2px solid #000;box-shadow:none}
+html.hc .vbox{border-color:var(--c)}
+html.hc #toast{border:2px solid #000}html.hc #toast.vt{border-color:var(--tc)}
+html.hc #pen{color:#a4493d;background:#fff;border:2px solid #a4493d;box-shadow:none}
+html.hc #tm{font-weight:600}html.hc #tm .mi{border:2px solid #000;width:19px;height:19px;box-shadow:none}
+html.hc #app.pz #tm{box-shadow:inset 0 0 0 2px #000}html.hc #pz small{color:#000;font-weight:700}
+html.hc #xs0,html.hc #ver{opacity:1}
+html.hc #upd{border:2px solid #000;box-shadow:none}html.hc .wnb{border:2px solid #000;box-shadow:none}
+html.hc .wnh strong{color:#0b3d91}
+html.hc .wnpic{background:#fff}html.hc .wdev{border-color:#000;background:#fff}
+html.hc .sw{border:2px solid #000;background:#fff}html.hc .sw::after{background:#000;top:2px;left:2px}
+html.hc .tgl.on .sw{background:#ffd60a}html.hc .tgl.on .sw::after{left:24px;background:#000}
+html.hc .nb.dn:not(.on){background:#c4c4c4;border-color:#c4c4c4}html.hc .nb.dn:not(.on) b,html.hc .nb.dn:not(.on) small{color:#555}
+html.hc #pad.nm .nb{border-color:#000}
+html.hc .vn{border-width:2px;font-weight:600}
+html.hc .hs{font-weight:600}
+html.hc .c .v{font-weight:600;text-shadow:none!important}html.hc .c.gv .v{font-weight:700}
+html.hc .nt i{font-weight:600}html.hc .nt i.x{opacity:.4}
+html.hc .c.sel,html.hc .c.sel.er{box-shadow:inset 0 0 0 3px #000}html.hc .c.er{box-shadow:inset 0 0 0 3px #a4493d}
+html.hc .c.cf.sm .v{color:#fff;text-decoration:underline}
+/* Kontrast: the solid blue of equal digits carries no hatching or veil, so the white digit stays readable */
+html.hc .c.sm{background:var(--sm)!important}
+html.lt .tho{box-shadow:0 1px 2px rgba(20,22,30,.06)}
+html.lt .tho.on{border-color:#b38a2c;box-shadow:inset 0 0 0 1px #b38a2c}
+html.hc .tho{border:2px solid #000;background:#fff;color:#000}
+html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px #000}
 </style>
 </head>
 <body>
@@ -375,11 +477,11 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
   <div id="sft"><button id="xs0" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.33 5.30L10.72 2.89L13.28 2.89L13.67 5.30A6.9 6.9 0 0 1 15.55 6.09L15.55 6.09L17.54 4.65L19.35 6.46L17.91 8.45A6.9 6.9 0 0 1 18.70 10.33L18.70 10.33L21.11 10.72L21.11 13.28L18.70 13.67A6.9 6.9 0 0 1 17.91 15.55L17.91 15.55L19.35 17.54L17.54 19.35L15.55 17.91A6.9 6.9 0 0 1 13.67 18.70L13.67 18.70L13.28 21.11L10.72 21.11L10.33 18.70A6.9 6.9 0 0 1 8.45 17.91L8.45 17.91L6.46 19.35L4.65 17.54L6.09 15.55A6.9 6.9 0 0 1 5.30 13.67L5.30 13.67L2.89 13.28L2.89 10.72L5.30 10.33A6.9 6.9 0 0 1 6.09 8.45L6.09 8.45L4.65 6.46L6.46 4.65L8.45 6.09A6.9 6.9 0 0 1 10.33 5.30z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button id="ver" aria-label="Versionsverlauf anzeigen"></button></div>
 </section>
 <div id="app" hidden>
-  <div class="bar"><div><button class="ib" id="bk" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5L8.75 12l6.5 6.5"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#c9b17a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Spiel pausieren">00:00</button></div>
+  <div class="bar"><div><button class="ib" id="bk" aria-label="Zur Startseite"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg></button><button class="ib" id="hp" aria-label="Hilfe"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.2a4 4 0 0 1 8 0c0 2.7-4 2.9-4 5.6"/><path d="M12 19h.01"/></svg></button><button class="ib" id="hsb" aria-label="Bestenliste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9.5 17h5M8.5 20h7"/></svg></button></div><div id="pen" aria-hidden="true">+30″</div><button class="ib" id="tm" aria-label="Spiel pausieren">00:00</button></div>
   <div id="bd"><div id="bw"><div id="hd"><div id="ttl">Su<span>doku</span></div><div id="info"></div></div><div id="brd"></div></div></div>
-  <div id="pad"></div>
+  <div id="pad" class="ctl"></div>
   <div id="pz" hidden><button id="pzb"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Weiterspielen</button><small>Pause</small></div>
-  <div class="pr" id="act">
+  <div class="pr ctl" id="act">
     <button class="pb" id="un"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></b>Zurück</button>
     <button class="pb" id="er"><b><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 4.5h10.8a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H8.7a2.2 2.2 0 0 1-1.6-.7l-5-5.9a1.4 1.4 0 0 1 0-1.8l5-5.9a2.2 2.2 0 0 1 1.6-.7z"/><path d="M12.6 9.3l5.4 5.4M18 9.3l-5.4 5.4"/></svg></b>Löschen</button>
     <button class="pb" id="nm" aria-pressed="false"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20z"/><path d="M14 6.8l3.2 3.2"/></svg></b>Notizen</button>
@@ -388,6 +490,7 @@ details.wns[open] summary em::after{transform:rotate(-135deg);top:7px}details.wn
     <button class="pb" id="va" aria-label="Variante"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10"/><path d="M18 10c0 4-6 3-11.2 7.6"/></svg></b><span>Variante</span></button>
     <button class="pb" id="ck"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></b>Prüfen</button>
   </div>
+  <div id="endb" hidden><button id="res"></button><div class="finb"><button class="main ghost" id="finh"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg>Startseite</button><button class="main" id="fina">Neues Rätsel</button></div></div>
 </div>
 <button id="upd" aria-live="polite"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Neue Version verfügbar<small>Tippen zum Aktualisieren</small></span></button>
 <div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div class="wv" id="wnv"></div><div id="wnb"></div><button id="wnok">Los geht’s</button></div></div>
@@ -642,7 +745,7 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-21.1";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-22.1";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 // iPad portrait (wide and upright screen): scale the layout so it fills the screen; 1 on the iPhone and in landscape.
 // Rects and innerWidth/innerHeight are screen px, everything placed by script is layout px: divide by Z
 let Z=1;function setZ(){const w=innerWidth,h=innerHeight;Z=w>=700&&h>w?Math.max(1,Math.min(w/520,h/820)):1;
@@ -652,6 +755,13 @@ function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Theme "Darstellung": Dunkel (default), Hell, Kontrast; only colors, borders and shadows change
+function thGet(){const t=ls.get("sd-th");return t==="light"||t==="contrast"?t:"dark"}
+function thSet(t){ls.set("sd-th",t);const r=document.documentElement;
+  r.classList.toggle("lt",t==="light");r.classList.toggle("hc",t==="contrast");
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="light"?"#f0f0f2":t==="contrast"?"#ffffff":"#1b1c1e";
+  const b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content=t==="dark"?"black-translucent":"default";
+  document.querySelectorAll(".tho").forEach(o=>{const on=o.dataset.th===t;o.classList.toggle("on",on);o.setAttribute("aria-checked",on)})}
 // Did this device play Sudoku before? (checked before anything is saved, for the "Was ist neu" note)
 const SD_SEEN=(()=>{try{for(let i=0;i<localStorage.length;i++)if(/^sd-/.test(localStorage.key(i)))return true}catch(e){}return false})();
 const SC=SudokuCore,SYM=SC.SYM;
@@ -737,17 +847,17 @@ function cageSvg(g,R,ins,fs,col,lc){let p="",t="";const N=g.N,co=g.cageOf;
   if(fs)g.cages.forEach(cg=>{const [x,y]=R(cg.c[0]);t+='<text x="'+(x+ins+fs*.18).toFixed(1)+'" y="'+(y+ins+fs*1.02).toFixed(1)+'" font-size="'+fs.toFixed(1)+'" fill="'+lc+'" font-family="Geist Mono,ui-monospace,monospace" font-weight="600">'+cg.s+"</text>"});
   return'<path d="'+p+'" fill="none" stroke="'+col+'" stroke-width="'+(fs?Math.max(.8,ins*.32):.7).toFixed(2)+'" stroke-dasharray="'+(fs?(ins*1.1).toFixed(1)+" "+(ins*.8).toFixed(1):"1.4 1")+'" stroke-linecap="butt"/>'+t}
 // Small board as SVG in the look of the mini board: f(i) returns [text, class, delay]; class g = given, h = hint (red), else gold; "pop" lets it pop in
-function mbSvg(p,f,o){o=o||{};const N=p.N,C=10,W=N*C,g=geoOf(p),XR=xrCells(g),bo=g.boxOf,sums=g.cages&&!o.small&&!o.nosum,KC=new Set(sums?g.cages.map(c=>c.c[0]):[]);let s='<rect width="'+W+'" height="'+W+'" rx="3" fill="#26272a"/>',d="",tx="";
+function mbSvg(p,f,o){o=o||{};const N=p.N,C=10,W=N*C,g=geoOf(p),XR=xrCells(g),bo=g.boxOf,sums=g.cages&&!o.small&&!o.nosum,KC=new Set(sums?g.cages.map(c=>c.c[0]):[]);let s='<rect width="'+W+'" height="'+W+'" rx="3" fill="var(--c0)"/>',d="",tx="";
   const R=i=>[i%N*C,(i/N|0)*C,C,C];
-  for(let i=0;i<N*N;i++){const [x,y]=R(i),r=f?f(i):null;if(r&&/\bg\b/.test(r[1]))s+='<rect x="'+x+'" y="'+y+'" width="'+C+'" height="'+C+'" fill="#2e2f33"/>';if(XR.has(i))s+='<rect x="'+x+'" y="'+y+'" width="'+C+'" height="'+C+'" fill="rgba(201,177,122,.17)"/>';
-    if(r&&r[0]){const cl=r[1]||"",gv=/\bg\b/.test(cl),col=gv?"#f1ece1":/\bh\b/.test(cl)?"#ef8a7e":"#c9b17a";const ks=KC.has(i);tx+='<text x="'+(x+C*(ks?.58:.5))+'" y="'+(y+C*(ks?.84:.72))+'" font-size="'+(C*(ks?.5:.6))+'" text-anchor="middle" fill="'+col+'" font-family="Geist Mono,ui-monospace,monospace" font-weight="'+(gv?600:500)+'"'+(/pop/.test(cl)?' class="pop" style="animation-delay:'+(r[2]||0)+'s"':"")+">"+r[0]+"</text>"}}
+  for(let i=0;i<N*N;i++){const [x,y]=R(i),r=f?f(i):null;if(r&&/\bg\b/.test(r[1]))s+='<rect x="'+x+'" y="'+y+'" width="'+C+'" height="'+C+'" fill="var(--cg)"/>';if(XR.has(i))s+='<rect x="'+x+'" y="'+y+'" width="'+C+'" height="'+C+'" fill="var(--xm)"/>';
+    if(r&&r[0]){const cl=r[1]||"",gv=/\bg\b/.test(cl),col=gv?"var(--gv)":/\bh\b/.test(cl)?"var(--bd)":"var(--ow)";const ks=KC.has(i);tx+='<text x="'+(x+C*(ks?.58:.5))+'" y="'+(y+C*(ks?.84:.72))+'" font-size="'+(C*(ks?.5:.6))+'" text-anchor="middle" fill="'+col+'" font-family="Geist Mono,ui-monospace,monospace" font-weight="'+(gv?600:500)+'"'+(/pop/.test(cl)?' class="pop" style="animation-delay:'+(r[2]||0)+'s"':"")+">"+r[0]+"</text>"}}
   for(let k=1;k<N;k++)d+="M0 "+k*C+"H"+W+"M"+k*C+" 0V"+W;
-  s+='<path d="'+d+'" stroke="#3a3b3f" stroke-width=".6"/>';
+  s+='<path d="'+d+'" stroke="var(--ml)" stroke-width=".6"/>';
   let b="";for(let i=0;i<N*N;i++){const x=i%N*C,y=(i/N|0)*C;if(i%N<N-1&&bo[i]!==bo[i+1])b+="M"+(x+C)+" "+y+"v"+C;if(i<N*N-N&&bo[i]!==bo[i+N])b+="M"+x+" "+(y+C)+"h"+C}
-  s+='<path d="'+b+'" stroke="#66676c" stroke-width="'+(o.small?1.5:1.3)+'" stroke-linecap="square"/>';
-  if(g.mode==="windoku")g.units.forEach((u,k)=>{if(g.kind[k]==="win")s+='<rect x="'+(u[0]%N*C+.6)+'" y="'+((u[0]/N|0)*C+.6)+'" width="'+(3*C-1.2)+'" height="'+(3*C-1.2)+'" rx="1.5" fill="none" stroke="rgba(201,177,122,.6)" stroke-width="'+(o.small?1.1:.8)+'"/>'});
-  if(g.cages)s+=cageSvg(g,R,o.small?1.4:1.25,sums?2.9:0,o.small?"#c9b17a":"#a9a49a","#ddd7c9");
-  s+='<rect x=".5" y=".5" width="'+(W-1)+'" height="'+(W-1)+'" rx="3" fill="none" stroke="#5a5b60" stroke-width="1.2"/>';
+  s+='<path d="'+b+'" stroke="var(--mb)" stroke-width="'+(o.small?1.5:1.3)+'" stroke-linecap="square"/>';
+  if(g.mode==="windoku")g.units.forEach((u,k)=>{if(g.kind[k]==="win")s+='<rect x="'+(u[0]%N*C+.6)+'" y="'+((u[0]/N|0)*C+.6)+'" width="'+(3*C-1.2)+'" height="'+(3*C-1.2)+'" rx="1.5" fill="none" stroke="var(--xw)" stroke-width="'+(o.small?1.1:.8)+'"/>'});
+  if(g.cages)s+=cageSvg(g,R,o.small?1.4:1.25,sums?2.9:0,o.small?"var(--cgs)":"var(--cgl)","var(--ct)");
+  s+='<rect x=".5" y=".5" width="'+(W-1)+'" height="'+(W-1)+'" rx="3" fill="none" stroke="var(--gb)" stroke-width="1.2"/>';
   return'<svg class="ms" viewBox="-1 -1 '+(W+2)+" "+(W+2)+'" aria-hidden="true">'+s+tx+"</svg>"}
 // Example puzzles per game type (same seed every time, so the start screen looks the same)
 const DEMO={};function demoP(m){if(!DEMO[m])DEMO[m]=SC.generate(9,3,3,1,4711,400,{mode:m});return DEMO[m]}
@@ -767,7 +877,7 @@ let tt;function toast(m,c){const t=$("toast");t.textContent=m;t.classList.toggle
 function newGame(){closeM();toast("Rätsel wird erzeugt …");setTimeout(()=>{const m=szOk(cfg.md,cfg.sz)?cfg.md:"classic",s=SZ[cfg.sz],p=SC.generate(s.N,s.br,s.bc,LVN[cfg.lv],null,null,{mode:m});
   if(!p){toast("Rätsel konnte nicht erzeugt werden");return}
   setup({N:p.N,br:p.br,bc:p.bc,giv:p.giv,sol:p.sol,mode:m,reg:p.reg,cages:p.cages},cfg.sz,cfg.lv,null,0,0);toast("Rätsel bereit")},40)}
-function setup(p,sz,lv,st,el,hn,pz){P=p;N=p.N;if(!MD[P.mode])P.mode="classic";G=geoOf(P);gMd=P.mode;gSz=sz;gLv=lv;gid++;clearTimeout(finT);
+function setup(p,sz,lv,st,el,hn,pz){P=p;N=p.N;if(!MD[P.mode])P.mode="classic";G=geoOf(P);gMd=P.mode;gSz=sz;gLv=lv;gid++;clearTimeout(finT);endOff();
   XR=xrCells(G);KS=new Set(G.cages?G.cages.map(c=>c.c[0]):[]);
   v=st?st.cur.v.slice():p.giv.slice();nt=st?st.cur.n.slice():new Array(N*N).fill(0);ex=st&&st.cur.x?st.cur.x.slice():new Array(N*N).fill(0);hc=new Set(st?st.cur.h:[]);
   hist=st?st.hist:[];VAR=st?st.VAR:[];nmode=!!(st&&st.nm);sel=-1;fdg=0;errs=new Set();won=false;tEnd=0;hints=hn||0;t0=Date.now()-(el||0);pzAt=pz?Date.now():0;$("app").classList.toggle("pz",!!pzAt);$("pz").hidden=!pzAt;vWarnSig="";
@@ -786,10 +896,10 @@ function drawOv(){const o=$("ov");if(!o||!P)return;const b=$("brd"),W=b.clientWi
   if(P.reg){let d="";const bo=G.boxOf;for(let i=0;i<N*N;i++){const [x,y,w,h]=R(i);
       if(i%N<N-1&&bo[i]!==bo[i+1]){const xx=(x+w+R(i+1)[0])/2;d+="M"+xx.toFixed(1)+" "+(y-1).toFixed(1)+"V"+(y+h+1).toFixed(1)}
       if(i<N*N-N&&bo[i]!==bo[i+N]){const yy=(y+h+R(i+N)[1])/2;d+="M"+(x-1).toFixed(1)+" "+yy.toFixed(1)+"H"+(x+w+1).toFixed(1)}}
-    s+='<path d="'+d+'" stroke="#63646a" stroke-width="3" stroke-linecap="square" fill="none"/>'}
-  if(G.mode==="diag"){const a=R(0),z=R(N*N-1),c=R(N-1),e=R(N*N-N);s+='<path d="M'+(a[0]+3)+" "+(a[1]+3)+"L"+(z[0]+z[2]-3)+" "+(z[1]+z[3]-3)+"M"+(c[0]+c[2]-3)+" "+(c[1]+3)+"L"+(e[0]+3)+" "+(e[1]+e[3]-3)+'" stroke="rgba(214,192,140,.28)" stroke-width="1.2" stroke-linecap="round" fill="none"/>'}
-  if(G.mode==="windoku")G.units.forEach((u,k)=>{if(G.kind[k]!=="win")return;const a=R(u[0]),z=R(u[8]);s+='<rect x="'+(a[0]+1).toFixed(1)+'" y="'+(a[1]+1).toFixed(1)+'" width="'+(z[0]+z[2]-a[0]-2).toFixed(1)+'" height="'+(z[1]+z[3]-a[1]-2).toFixed(1)+'" rx="3" fill="none" stroke="rgba(201,177,122,.55)" stroke-width="1.5"/>'});
-  if(G.cages){const cs=R(0)[2];s+=cageSvg(G,R,Math.max(2.2,cs*.08),Math.max(8.5,cs*.27),"#9c978d","#ddd7c9")}
+    s+='<path d="'+d+'" stroke="var(--gr)" stroke-width="3" stroke-linecap="square" fill="none"/>'}
+  if(G.mode==="diag"){const a=R(0),z=R(N*N-1),c=R(N-1),e=R(N*N-N);s+='<path d="M'+(a[0]+3)+" "+(a[1]+3)+"L"+(z[0]+z[2]-3)+" "+(z[1]+z[3]-3)+"M"+(c[0]+c[2]-3)+" "+(c[1]+3)+"L"+(e[0]+3)+" "+(e[1]+e[3]-3)+'" stroke="var(--xl)" stroke-width="1.2" stroke-linecap="round" fill="none"/>'}
+  if(G.mode==="windoku")G.units.forEach((u,k)=>{if(G.kind[k]!=="win")return;const a=R(u[0]),z=R(u[8]);s+='<rect x="'+(a[0]+1).toFixed(1)+'" y="'+(a[1]+1).toFixed(1)+'" width="'+(z[0]+z[2]-a[0]-2).toFixed(1)+'" height="'+(z[1]+z[3]-a[1]-2).toFixed(1)+'" rx="3" fill="none" stroke="var(--xw)" stroke-width="1.5"/>'});
+  if(G.cages){const cs=R(0)[2];s+=cageSvg(G,R,Math.max(2.2,cs*.08),Math.max(8.5,cs*.27),"var(--cgl)","var(--ct)")}
   o.innerHTML=s}
 function buildPad(){const p=$("pad"),cols=N<=9?N:N/2;p.style.gridTemplateColumns="repeat("+cols+",1fr)";p.classList.toggle("two",N>9);
   let h="";for(let d=1;d<=N;d++)h+='<button class="nb" data-d="'+d+'"><b>'+SYM[d-1]+"</b><small></small></button>";p.innerHTML=h}
@@ -959,10 +1069,9 @@ function fin(){if(won||!solved())return;won=true;tEnd=Date.now();VAR=[];sel=-1;f
   const K=hk(gMd,gSz),ms=tEnd-t0,k="sd-n-"+K+"-"+gLv,b="sd-b-"+K+"-"+gLv;ls.set(k,(+ls.get(k)||0)+1);if(!(+ls.get(b))||ms<+ls.get(b))ls.set(b,ms);
   const e={l:gLv,k:hints,t:ms,d:Date.now(),z:N,g:enc(P.giv),s:enc(P.sol),h:[...hc]};if(gMd!=="classic")Object.assign(e,{m:gMd},geoEnc(P));
   const rank=hsAdd(e,K);hsCur=gSz;hsMd=gMd;
-  const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>'+(gMd!=="classic"?MD[gMd].n+"-":"")+"Sudoku gelöst ("+SZ[gSz].n+" "+N+"×"+N+", Stufe "+LV[gLv]+") in <b>"+fm1(ms)+"</b>"+(hints?" mit "+hints+(hints===1?" Tipp":" Tipps"):"")+".</p>"+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+" · Bestenliste "+hsName(gMd,gSz)+"</div>"+hsTable(K,rank-1,true,gMd,gSz)+'<div style="height:6px"></div>':"")+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">Einstellungen</button>';
+  const html='<div class="hh"><h2>Geschafft!</h2><button class="hx">✕</button></div><p>'+(gMd!=="classic"?MD[gMd].n+"-":"")+"Sudoku gelöst ("+SZ[gSz].n+" "+N+"×"+N+", Stufe "+LV[gLv]+") in <b>"+fm1(ms)+"</b>"+(hints?" mit "+hints+(hints===1?" Tipp":" Tipps"):"")+".</p>"+(rank?'<div class="nhs">Neuer Highscore · Platz '+rank+" · Bestenliste "+hsName(gMd,gSz)+"</div>"+hsTable(K,rank-1,true,gMd,gSz)+'<div style="height:6px"></div>':"")+'<button class="main" id="nw">Neues Rätsel</button><button class="main ghost" id="cf">'+HOME_SVG+'Zur Startseite</button>';
   const my=gid;clearTimeout(finT);
-  fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;showM(html);
-    if(rank){const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst");p.scrollTop=Math.max(0,h.getBoundingClientRect().top-p.getBoundingClientRect().top+p.scrollTop-p.clientHeight/2+17)}}},350)})}
+  fireworks(()=>{finT=setTimeout(()=>{if(gid!==my||$("app").hidden)return;endOn(html,{l:"Gelöst",w:fmt(ms),nw:"Neues Rätsel"})},350)})}
 
 // ---- Saving the running game (board, notes, undo steps and variants) ----
 const e36=a=>a.map(m=>m?m.toString(36):"").join(","),d36=s=>s.split(",").map(x=>x?parseInt(x,36):0);
@@ -982,18 +1091,30 @@ addEventListener("pagehide",()=>{if(!$("app").hidden)save()});
 
 // ---- Dialogs ----
 function showM(h){$("mb").className="hbox";$("mb").innerHTML=h;$("mo").hidden=false}
+// End of the game: endOn shows the result window with the bar and the buttons behind it, endOpen shows the same window again (no second highscore entry), endOff brings the controls back
+const HOME_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg>';
+let endHtml="";
+function endOn(html,o){endHtml=html;$("res").innerHTML="<span>"+o.l+"</span><b>"+o.w+"</b><span>▲ Ergebnis</span>";
+  $("fina").hidden=!o.nw;$("fina").textContent=o.nw||"";$("finh").classList.toggle("ghost",!!o.nw);
+  $("app").classList.add("end");$("endb").hidden=false;fitK="";fit();endOpen()}
+function endOff(){$("app").classList.remove("end");$("endb").hidden=true}
+function endOpen(){showM(endHtml);const h=$("mb").querySelector(".hl");if(h){const p=h.closest(".hst"),r=p.getBoundingClientRect(),z=r.height/p.offsetHeight||1;p.scrollTop=Math.max(0,(h.getBoundingClientRect().top-r.top)/z+p.scrollTop-p.clientHeight/2+17)}}
+$("res").onclick=endOpen;$("finh").onclick=showStart;$("fina").onclick=()=>newGame();
 function closeM(){$("mo").hidden=true}
 // Extended settings (gear on the start screen): the helping highlights and the statistics of the game size
+const THM='<div class="thm" role="radiogroup" aria-label="Darstellung"><button class="tho" role="radio" data-th="dark"><span class="thp dk"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Dunkel</b><small>Anthrazit mit Gold</small></button><button class="tho" role="radio" data-th="light"><span class="thp lt0"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Hell</b><small>Hellgrau mit Gold</small></button><button class="tho" role="radio" data-th="contrast"><span class="thp hc0"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><b>Kontrast</b><small>Schwarz auf Weiß, kräftige Farben</small></button></div>';
 function settings(){const z=$("app").hidden?cfg.sz:gSz,m=$("app").hidden?cfg.md:gMd,K=hk(m,z),stt=l=>{const n=ls.get("sd-n-"+K+"-"+l)||0,b=+ls.get("sd-b-"+K+"-"+l);return dia(l,11)+" "+LV[l]+": "+n+" gelöst"+(b?" · Bestzeit "+fmt(b):"")};
   const tg=(k,t)=>'<button class="tgl'+(cfg[k]?" on":"")+'" data-o="'+k+'" role="switch" aria-checked="'+(cfg[k]?"true":"false")+'"><span class="sw"></span>'+t+"</button>";
-  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Hilfen</div>'+tg("ha","Zeile, Spalte und Box hervorheben")+tg("hz","Gleiche Ziffern hervorheben")+tg("lp","Langes Drücken hebt Ziffer hervor")+tg("cf","Doppelte Ziffern rot markieren")+tg("an","Erledigte Notizen blass zeigen")+'<div class="lbl" style="margin-top:12px">Spiel</div><button class="tgl tx'+(clkHide?"":" on")+'" id="clkSw" role="switch" aria-checked="'+!clkHide+'"><span class="sw"></span><span class="t">Uhr anzeigen<small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p><div class="lbl" style="margin-top:12px">Statistik · '+(m!=="classic"?MD[m].n+" ":"")+SZ[z].n+" "+SZ[z].N+"×"+SZ[z].N+"</div><p class=stt>"+LVK.map(stt).join("<br>")+'</p><button class="main" id="xok">Fertig</button>')}
+  showM('<div class="hh"><h2>Einstellungen</h2><button class="hx">✕</button></div><div class="lbl">Darstellung</div>'+THM+'<div class="lbl">Hilfen</div>'+tg("ha","Zeile, Spalte und Box hervorheben")+tg("hz","Gleiche Ziffern hervorheben")+tg("lp","Langes Drücken hebt Ziffer hervor")+tg("cf","Doppelte Ziffern rot markieren")+tg("an","Erledigte Notizen blass zeigen")+'<div class="lbl" style="margin-top:12px">Spiel</div><button class="tgl tx'+(clkHide?"":" on")+'" id="clkSw" role="switch" aria-checked="'+!clkHide+'"><span class="sw"></span><span class="t">Uhr anzeigen<small>Aus: Oben rechts siehst du statt der Zeit nur ein Pause-Symbol. Die Zeit läuft trotzdem.</small></span></button><p class="thn">Tippe im Spiel oben rechts auf die Uhr oder das Pause-Symbol, um eine Pause zu machen.</p><div class="lbl" style="margin-top:12px">Statistik · '+(m!=="classic"?MD[m].n+" ":"")+SZ[z].n+" "+SZ[z].N+"×"+SZ[z].N+"</div><p class=stt>"+LVK.map(stt).join("<br>")+'</p><div class="xokb"><button class="main" id="xok">Fertig</button></div>');thSet(thGet())}
 $("al").onclick=toggleAuto;$("bk").onclick=showStart;
+// The digit colors in words: [givens, own digits], they differ per theme
+const thWords=()=>({dark:["weiß","Gold"],light:["schwarz","Gold"],contrast:["schwarz","Blau"]})[thGet()];
 function helpEx(){try{const p=SC.generate(6,2,3,1,99);return'<div class="ex">'+miniBoard(6,2,3,i=>p.giv[i]?[SYM[p.giv[i]-1],"g"]:[SYM[p.sol[i]-1],""],13)+"</div>"}catch(e){return""}}
-const MDR={classic:"Jede Ziffer steht in jeder Zeile, jeder Spalte und jeder umrandeten Box genau einmal. Bei 12×12 und 16×16 stehen A bis G für 10 bis 16.",diag:"Wie Klassisch, und auch auf den beiden langen Diagonalen steht jede Ziffer genau einmal.",windoku:"Wie Klassisch, dazu enthalten vier champagnerfarbene Zusatzblöcke jede Ziffer einmal. Nur 9×9.",jigsaw:"Statt Boxen gibt es unregelmäßige Bereiche, jeder enthält jede Ziffer genau einmal. 6×6 und 9×9.",killer:"Die Ziffern in einem gestrichelten Käfig ergeben die Zahl in seiner Ecke, ohne doppelte Ziffer im Käfig. Kaum Vorgaben. 6×6 und 9×9."};
+const MDR={classic:"Jede Ziffer steht in jeder Zeile, jeder Spalte und jeder umrandeten Box genau einmal. Bei 12×12 und 16×16 stehen A bis G für 10 bis 16.",diag:"Wie Klassisch, und auch auf den beiden langen Diagonalen steht jede Ziffer genau einmal.",windoku:"Wie Klassisch, dazu enthalten vier farbige Zusatzblöcke jede Ziffer einmal. Nur 9×9.",jigsaw:"Statt Boxen gibt es unregelmäßige Bereiche, jeder enthält jede Ziffer genau einmal. 6×6 und 9×9.",killer:"Die Ziffern in einem gestrichelten Käfig ergeben die Zahl in seiner Ecke, ohne doppelte Ziffer im Käfig. Kaum Vorgaben. 6×6 und 9×9."};
 // Help symbols: one cell of the board in its real colors (bg, digit color, optional frame)
-function hCell(t,bg,fg,fr,w){return'<svg viewBox="0 0 36 36" width="34" height="34"><rect x="1" y="1" width="34" height="34" rx="5" fill="'+bg+'"'+(fr?' stroke="'+fr+'" stroke-width="2.4"':' stroke="#3b3c40"')+'/><text x="18" y="25" text-anchor="middle" font-family="Geist Mono,ui-monospace,monospace" font-size="20" font-weight="'+(w||500)+'" fill="'+fg+'">'+t+"</text></svg>"}
-function hNotes(){let t="";[1,3,4,7,9].forEach(d=>{const r=Math.floor((d-1)/3),c=(d-1)%3;t+='<text x="'+(8+c*10)+'" y="'+(11.5+r*10)+'" text-anchor="middle" font-family="Geist Mono,ui-monospace,monospace" font-size="8.5" fill="#a7a39a">'+d+"</text>"});return'<svg viewBox="0 0 36 36" width="34" height="34"><rect x="1" y="1" width="34" height="34" rx="5" fill="#26272a" stroke="#3b3c40"/>'+t+"</svg>"}
-function hDots(){return'<svg viewBox="0 0 40 14" width="40" height="14">'+["#ab93ea","#5fbad8","#e68ba8"].map((c,i)=>'<circle cx="'+(7+i*13)+'" cy="7" r="5" fill="'+c+'"/>').join("")+"</svg>"}
+function hCell(t,bg,fg,fr,w){return'<svg viewBox="0 0 36 36" width="34" height="34"><rect x="1" y="1" width="34" height="34" rx="5" fill="'+bg+'"'+(fr?' stroke="'+fr+'" stroke-width="2.4"':' stroke="var(--line)"')+'/><text x="18" y="25" text-anchor="middle" font-family="Geist Mono,ui-monospace,monospace" font-size="20" font-weight="'+(w||500)+'" fill="'+fg+'">'+t+"</text></svg>"}
+function hNotes(){let t="";[1,3,4,7,9].forEach(d=>{const r=Math.floor((d-1)/3),c=(d-1)%3;t+='<text x="'+(8+c*10)+'" y="'+(11.5+r*10)+'" text-anchor="middle" font-family="Geist Mono,ui-monospace,monospace" font-size="8.5" fill="var(--nt)">'+d+"</text>"});return'<svg viewBox="0 0 36 36" width="34" height="34"><rect x="1" y="1" width="34" height="34" rx="5" fill="var(--c0)" stroke="var(--line)"/>'+t+"</svg>"}
+function hDots(){return'<svg viewBox="0 0 40 14" width="40" height="14">'+["var(--v1)","var(--v2)","var(--v3)"].map((c,i)=>'<circle cx="'+(7+i*13)+'" cy="7" r="5" fill="'+c+'"/>').join("")+"</svg>"}
 function hRow(ic,t,k){return'<div class="hi"><div class="ic'+(k?" k":"")+'">'+ic+"</div><div>"+t+"</div></div>"}
 function help(){
   showM('<div class="hh"><h2>Anleitung</h2><button class="hx">✕</button></div>'+
@@ -1001,15 +1122,15 @@ function help(){
   MDK.map(k=>'<div class="hsp'+(k===gMd?" on":"")+'"><div class="mi">'+mbSvg(demoP(k),null,{small:1})+'</div><div><h3>'+MD[k].n+(k===gMd?" <small>· dein Spiel</small>":"")+"</h3><p>"+MDR[k]+"</p></div></div>").join("")+
   '<p class="hn2">Die Spielart wählst du auf der Startseite. Jedes Rätsel hat genau eine Lösung, die sich ohne Raten finden lässt.</p>'+
   '<h3 class="sc">Felder</h3>'+
-  hRow(hCell(7,"#2e2f33","#f1ece1",0,600),"<b>Vorgabe</b> oder Tipp-Ziffer, fest und weiß.")+
-  hRow(hCell(4,"#26272a","#c9b17a"),"<b>Deine Ziffer</b> in Gold.")+
-  hRow(hCell("","#2f4257","",'#c9b17a'),"<b>Gewähltes Feld.</b> Alle Felder, die es „sieht“, sind blau hinterlegt, auch Diagonale, Zusatzblock oder Käfig.")+
-  hRow(hCell(4,"#355270","#e4f0ff"),"<b>Gleiche Ziffern</b> leuchten hellblau. Beides lässt sich in den Einstellungen abschalten.")+
+  hRow(hCell(7,"var(--cg)","var(--gv)",0,600),"<b>Vorgabe</b> oder Tipp-Ziffer, fest und "+thWords()[0]+".")+
+  hRow(hCell(4,"var(--c0)","var(--ow)"),"<b>Deine Ziffer</b> in "+thWords()[1]+".")+
+  hRow(hCell("","var(--sl)","",'var(--sr)'),"<b>Gewähltes Feld.</b> Alle Felder, die es „sieht“, sind blau hinterlegt, auch Diagonale, Zusatzblock oder Käfig.")+
+  hRow(hCell(4,"var(--sm)","var(--smt)"),"<b>Gleiche Ziffern</b> sind kräftiger blau. Beides lässt sich in den Einstellungen abschalten.")+
   hRow(hNotes(),"<b>Notizen</b>: kleine Kandidaten im Feld.")+
-  hRow(hCell(5,"#26272a","#ef8a7e","#b5544c"),"<b>Rot</b>: Widerspruch oder falsche Ziffer nach Prüfen.")+
+  hRow(hCell(5,"var(--c0)","var(--bd)","var(--er)"),"<b>Rot</b>: Widerspruch oder falsche Ziffer nach Prüfen.")+
   '<h3 class="sc">Bedienung</h3>'+
-  hRow(hCell(3,"#2f4257","#c9b17a","#c9b17a"),"Feld antippen, dann unten die Ziffer. Dieselbe Ziffer nochmal löscht sie. Unter jeder Taste steht, wie oft die Ziffer noch fehlt.")+
-  hRow(hCell(6,"#2d2e31","#ece8df",0,600),"Ziffer gedrückt halten, oder tippen, wenn kein Feld gewählt ist: hebt nur alle passenden Felder hervor.")+
+  hRow(hCell(3,"var(--sl)","var(--ow)","var(--sr)"),"Feld antippen, dann unten die Ziffer. Dieselbe Ziffer nochmal löscht sie. Unter jeder Taste steht, wie oft die Ziffer noch fehlt.")+
+  hRow(hCell(6,"var(--tile)","var(--tx)",0,600),"Ziffer gedrückt halten, oder tippen, wenn kein Feld gewählt ist: hebt nur alle passenden Felder hervor.")+
   '<h3 class="sc">Tasten</h3>'+
   hRow('<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',"<b>Zurück</b> nimmt den letzten Zug zurück.",1)+
   hRow('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 4.5h10.8a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H8.7a2.2 2.2 0 0 1-1.6-.7l-5-5.9a1.4 1.4 0 0 1 0-1.8l5-5.9a2.2 2.2 0 0 1 1.6-.7z"/><path d="M12.6 9.3l5.4 5.4M18 9.3l-5.4 5.4"/></svg>',"<b>Löschen</b> leert das gewählte Feld.",1)+
@@ -1029,7 +1150,8 @@ function help(){
   $("mb").classList.add("hlp");$("mb").scrollTop=0}
 $("hp").onclick=help;
 $("mo").onclick=e=>{const t=e.target.closest("button")||e.target;
-  if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok"||t.id==="xok")closeM();
+  if(t.dataset&&t.dataset.th)thSet(t.dataset.th);
+  else if(t.id==="mo"||t.classList.contains("hx")||t.id==="hpok"||t.id==="xok")closeM();
   else if(t.id==="clkSw"){clkHide=!clkHide;ls.set("sd-clk",clkHide?"1":"0");$("tm").dataset.ic="";$("tm").dataset.mi="";settings();tickT()}
   else if(t.dataset&&t.dataset.o){cfg[t.dataset.o]=!cfg[t.dataset.o];saveCfg();settings();if(P)render()}
   else if(t.closest("#vdis"))vDiscard();
@@ -1062,7 +1184,7 @@ function openHs(z,rs,m){if(rs!==undefined)hsRs=!!rs;if(m&&MD[m])hsMd=m;if(!szOk(
 function showSol(k,i,z){const e=hsLoad(k)[i];if(!e||typeof e.s!=="string"||!SZ[z])return;const s=SZ[z],g=e.g||"",h=new Set(e.h||[]),m=MD[e.m]?e.m:"classic";
   const f=j=>[e.s[j],g[j]&&g[j]!=="."?"g":h.has(j)?"h":""];
   const bd=m==="classic"?miniBoard(s.N,s.br,s.bc,f,s.N>12?9:s.N>9?11:13):mbSvg(geoDec(e,{N:s.N,br:s.br,bc:s.bc,mode:m}),f,{nosum:1});
-  $("spb").innerHTML='<div class="spt">'+(LV[e.l]?dia(e.l,11):"")+(m!=="classic"?MD[m].n+" · ":"")+LV[e.l]+" · "+s.N+"×"+s.N+" · "+fm1(e.t)+"</div>"+bd+'<div class="hint">Weiß: Vorgaben · Gold: deine Ziffern · Rot: Tipps<br>Antippen zum Schließen</div>';$("sp").hidden=false}
+  $("spb").innerHTML='<div class="spt">'+(LV[e.l]?dia(e.l,11):"")+(m!=="classic"?MD[m].n+" · ":"")+LV[e.l]+" · "+s.N+"×"+s.N+" · "+fm1(e.t)+"</div>"+bd+'<div class="hint">'+thWords()[0].replace(/^./,c=>c.toUpperCase())+': Vorgaben · '+thWords()[1]+': deine Ziffern · Rot: Tipps<br>Antippen zum Schließen</div>';$("sp").hidden=false}
 $("sp").onclick=()=>{$("sp").hidden=true};
 document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("tr.rw");if(r)showSol(r.dataset.k,+r.dataset.i,r.dataset.z)});
 $("hsn").onclick=e=>{const b=e.target.closest("[data-n],[data-hm]");if(!b)return;if(b.dataset.hm)openHs(hsCur,undefined,b.dataset.hm);else openHs(b.dataset.n)};
@@ -1078,7 +1200,7 @@ function fireworks(done){
   const c=document.createElement("canvas"),dpr=Math.min(devicePixelRatio||1,2)*Z,W=innerWidth/Z,H=innerHeight/Z;
   c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30";c.width=W*dpr;c.height=H*dpr;document.body.appendChild(c);
   const x=c.getContext("2d");x.scale(dpr,dpr);
-  const cols=["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
+  const cols=thGet()==="dark"?["#c9b17a","#e8d9a8","#6fa27c","#d4a94a","#f4f0e6"]:["#b38a2c","#d6b565","#4e9a5f","#c9a133","#8a6516"],R=a=>a[Math.floor(Math.random()*a.length)];let ps=[];const s0=performance.now();let last=s0;
   function burst(){const cx=W*(.2+Math.random()*.6),cy=H*(.1+Math.random()*.35),col=R(cols),n=48;
     for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.2,v=70+Math.random()*140;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.8+Math.random()*.7,c:Math.random()<.75?col:R(cols)})}}
   [0,450,900,1500,2100].forEach(d=>setTimeout(burst,d));
@@ -1133,21 +1255,23 @@ const wP=h=>'<div class="wnpic">'+h+'</div>';
 // Real buttons of the game, copied without their ids
 const wBtn=(...ids)=>'<div class="wpb">'+ids.map(id=>{const e=$(id);if(!e)return"";const c=e.cloneNode(true);c.removeAttribute("id");c.classList.add("on");c.setAttribute("tabindex","-1");return c.outerHTML}).join("")+'</div>';
 // A 4×4 board with 2×2 boxes in the board's colors. Codes: "." empty, "a" row/column/box, "s" equal digit, "x" selected; d: digits ("." none, g = given)
-function wG(n,code,dig){const C=12,W=n*C;let s='<rect width="'+W+'" height="'+W+'" rx="2" fill="#26272a"/>',t="";
-  const bg={a:"#24303d",s:"#355270",x:"#2f4257"};
+function wG(n,code,dig){const C=12,W=n*C;let s='<rect width="'+W+'" height="'+W+'" rx="2" fill="var(--c0)"/>',t="";
+  const bg={a:"var(--ar)",s:"var(--sm)",x:"var(--sl)"};
   for(let i=0;i<n*n;i++){const x=i%n*C,y=(i/n|0)*C,k=code[i];if(bg[k])s+='<rect x="'+x+'" y="'+y+'" width="'+C+'" height="'+C+'" fill="'+bg[k]+'"/>';
-    if(k==="x")s+='<rect x="'+(x+.8)+'" y="'+(y+.8)+'" width="'+(C-1.6)+'" height="'+(C-1.6)+'" fill="none" stroke="#c9b17a" stroke-width="1.4"/>';
-    const d=dig[i];if(d&&d!==".")t+='<text x="'+(x+C/2)+'" y="'+(y+C*.74)+'" font-size="7.4" text-anchor="middle" font-family="Geist Mono,ui-monospace,monospace" font-weight="600" fill="'+(k==="s"?"#e4f0ff":"#f1ece1")+'">'+d+"</text>"}
+    if(k==="x")s+='<rect x="'+(x+.8)+'" y="'+(y+.8)+'" width="'+(C-1.6)+'" height="'+(C-1.6)+'" fill="none" stroke="var(--sr)" stroke-width="1.4"/>';
+    const d=dig[i];if(d&&d!==".")t+='<text x="'+(x+C/2)+'" y="'+(y+C*.74)+'" font-size="7.4" text-anchor="middle" font-family="Geist Mono,ui-monospace,monospace" font-weight="600" fill="'+(k==="s"?"var(--smt)":"var(--gv)")+'">'+d+"</text>"}
   let d="";for(let k=1;k<n;k++)d+="M0 "+k*C+"H"+W+"M"+k*C+" 0V"+W;
-  return'<svg viewBox="-1 -1 '+(W+2)+" "+(W+2)+'" width="110" height="110" aria-hidden="true">'+s+'<path d="'+d+'" stroke="#3a3b3f" stroke-width=".6"/><path d="M0 '+W/2+'H'+W+'M'+W/2+' 0V'+W+'" stroke="#66676c" stroke-width="1.1"/><rect x=".3" y=".3" width="'+(W-.6)+'" height="'+(W-.6)+'" rx="2" fill="none" stroke="#5a5b60" stroke-width=".9"/>'+t+"</svg>"}
+  return'<svg viewBox="-1 -1 '+(W+2)+" "+(W+2)+'" width="110" height="110" aria-hidden="true">'+s+'<path d="'+d+'" stroke="var(--ml)" stroke-width=".6"/><path d="M0 '+W/2+'H'+W+'M'+W/2+' 0V'+W+'" stroke="var(--mb)" stroke-width="1.1"/><rect x=".3" y=".3" width="'+(W-.6)+'" height="'+(W-.6)+'" rx="2" fill="none" stroke="var(--gb)" stroke-width=".9"/>'+t+"</svg>"}
 const wIcon=()=>{const h=$("icon")&&$("icon").getAttribute("href");return h?'<div class="wapp"><img class="wico" src="'+h+'" alt=""><small>Sudoku</small></div>':""};
 const WN_PIC={
+  theme:wP('<div class="wcog"><span class="thp dk"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><span class="thp lt0"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span><span class="thp hc0"><i class="h">S</i><span><i class="c"></i><i class="p"></i><i></i></span><i class="b"></i></span></div>'),
+  end:()=>wP('<div class="finb" style="width:270px;margin:0"><span class="main ghost wfb">'+HOME_SVG+'Startseite</span><span class="main wfb">Neues Rätsel</span></div>'),
   ipad:()=>wP('<div class="wms wdev ph">'+mbSvg(demoP("classic"),null,{small:1})+'</div><div class="wms wdev pad">'+mbSvg(demoP("classic"),null,{small:1})+'</div>'),
-  pause:wP('<div style="display:flex;align-items:center;gap:14px"><span style="display:flex;align-items:center;justify-content:center;min-width:70px;height:36px;border-radius:11px;background:var(--panel);border:1px solid var(--gold);box-shadow:0 0 0 1px var(--gold);color:var(--gold);font:500 14px Geist Mono,monospace;position:relative">01:23<i style="position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold)"><svg viewBox="0 0 10 12" width="7" height="8" fill="currentColor"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg></i></span><span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:11px;background:var(--gold);color:#1b1c1e;font-weight:600;font-size:13px">▶ Weiterspielen</span></div>'),
+  pause:wP('<div style="display:flex;align-items:center;gap:14px"><span style="display:flex;align-items:center;justify-content:center;min-width:70px;height:36px;border-radius:11px;background:var(--panel);border:1px solid var(--gold);box-shadow:0 0 0 1px var(--gold);color:var(--gold);font:500 14px Geist Mono,monospace;position:relative">01:23<i style="position:absolute;right:-5px;bottom:-5px;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold)"><svg viewBox="0 0 10 12" width="7" height="8" fill="currentColor"><rect x="1" y="1" width="2.6" height="10" rx=".8"/><rect x="6.4" y="1" width="2.6" height="10" rx=".8"/></svg></i></span><span style="display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:11px;background:var(--go);color:var(--gt);font-weight:600;font-size:13px">▶ Weiterspielen</span></div>'),
   clock:wP('<div class="wtg"><div class="tgl on"><span class="sw"></span>Uhr anzeigen</div><div class="tgl"><span class="sw"></span>Uhr aus: nur Pause-Symbol</div></div>'),
   hist:wP('<div class="wcol"><span class="wver">v2026-12-19.4</span><div class="wnw"><b>Versionsverlauf</b><u>v2026-12-19</u><i></i><i class="s"></i><u>v2026-12-18</u><i></i><i class="s"></i></div></div>'),
   types:()=>wP('<div class="wms" style="display:flex;gap:8px">'+["diag","windoku","jigsaw","killer"].map(k=>'<div class="wcol">'+mbSvg(demoP(k),null,{small:1})+'<span class="wtag">'+MD[k].n+'</span></div>').join("")+'</div>'),
-  help:()=>wP(hCell(7,"#2e2f33","#f1ece1",0,600)+hCell(4,"#26272a","#c9b17a")+hNotes()+hDots()),
+  help:()=>wP(hCell(7,"var(--cg)","var(--gv)",0,600)+hCell(4,"var(--c0)","var(--ow)")+hNotes()+hDots()),
   offline:()=>wP('<div class="wcol">'+wIcon()+'<span class="wtag">auch ohne Internet</span></div>'),
   icon:()=>wP(wIcon()),
   og:wP('<img class="wog" src="sudoku-og.png" alt="">'),
@@ -1159,6 +1283,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-22.1":[{img:WN_PIC.theme,h:"Dunkel, Hell oder Kontrast",t:"Über das Zahnrad stellst du die Darstellung ein."},{img:WN_PIC.end,h:"Nach dem Spiel geht es klarer weiter",t:"Unter dem fertigen Spielfeld stehen jetzt zwei Knöpfe: „Startseite“ und „Neues Rätsel“. Auch oben links führt ein Haus statt des Pfeils zur Startseite."}],
   "2026-12-21.1":[{img:WN_PIC.ipad,h:"iPad: alles größer",t:"Im Hochformat füllen Startseite, Spielfeld und Tasten jetzt den ganzen Bildschirm."}],
   "2026-12-20.2":[{h:"Einstellungen nur auf der Startseite",t:"Das Zahnrad oben im Spiel ist weg. Die Einstellungen findest du unten links auf der Startseite."},{h:"Kleine Anpassungen am Layout"}],
   "2026-12-20.1":[{img:WN_PIC.pause,h:"Pause",t:"Tippe im Spiel auf die Uhr (kleines Pause-Zeichen an der Ecke): Die Zeit hält an und das Spielfeld wird verdeckt, bis du weiterspielst."},{img:WN_PIC.clock,h:"Uhr ein oder aus",t:"In den Einstellungen legst du fest, ob oben rechts die laufende Zeit oder nur ein Pause-Symbol zu sehen ist."}],
