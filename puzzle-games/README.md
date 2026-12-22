@@ -1,6 +1,6 @@
 # Puzzle Games (prototype)
 
-One start page for Sudoku, Brücken, Wordle and Schiffe versenken, plus shared settings. The four games in the parent folder are not changed; this page only links to them.
+One start page for Sudoku, Brücken, Wordle and Schiffe versenken, plus two shared settings: appearance and whether the clock is shown. All other settings stay in the games. The four games in the parent folder are not changed; this page only links to them.
 
 Status: visual prototype. The settings are not passed on to the games yet, and the page after a selection is a placeholder.
 
