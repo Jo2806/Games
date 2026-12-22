@@ -1,0 +1,10 @@
+# Puzzle Games (prototype)
+
+One start page for Sudoku, Brücken, Wordle and Schiffe versenken, plus shared settings. The four games in the parent folder are not changed; this page only links to them.
+
+Status: visual prototype. The settings are not passed on to the games yet, "Sudoku weiterspielen" is a fixed example, and the page after a selection is a placeholder.
+
+- `index.html` holds everything (no build step). Colors are the ones from `../anleitungen/darstellung.md`.
+- **Selecting a game** (`pick()`): the tile gives way under the finger, gives a short vibration, grows and settles, the others fade, and the example of the game plays once (`.play` rules, about 1.6 s) before the next page opens.
+- **Vibration:** Android uses `navigator.vibrate`. Safari on the iPhone has no such call, so a transparent `<label>` over each tile forwards the real tap to a hidden `<input type="checkbox" switch>`, whose toggle gives the native tick. It must be a real tap: calls from script no longer work since iOS 26.5. Only one tick per tap is possible, and iPads have no vibration motor.
+- `prefers-reduced-motion` switches the movement off.
