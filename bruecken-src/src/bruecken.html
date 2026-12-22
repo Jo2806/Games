@@ -418,6 +418,7 @@ html.hc #upd{border:2px solid #000}
     <div class="ums" id="ums2"><strong>2</strong><span>Dort auf <b>„Bestenliste einfügen“</b> tippen</span></div>
     <p class="umx">Noch kein Symbol? <a href="x-safari-https://jo2806.github.io/denkart-games/">In Safari öffnen</a>, dann „Teilen“ und „Zum Home-Bildschirm“.</p></div>
   <button class="umn" id="umbk" hidden>Zurück</button>
+  <button class="umn" id="umno">Hier weiterspielen</button>
 </div>
 <div id="wn" hidden><div class="hbox"><div class="hh"><h2>Was ist neu</h2><button class="hx" id="wnx">✕</button></div><div class="wv" id="wnv"></div><div id="wnb"></div><button id="wnok">Los geht’s</button></div></div>
 <div id="toast"></div>
@@ -820,6 +821,7 @@ const WN_PIC={
 };
 // Neueste Version oben. Wer Versionen übersprungen hat, sieht alles seit der zuletzt gesehenen als „Neu“.
 const WHATS_NEW={
+  "2026-12-22.4":[{h:"Hier weiterspielen",t:"Den Hinweis auf den Umzug kannst du jetzt schließen und hier weiterspielen."}],
   "2026-12-22.3":[{h:"Umgezogen zu Denkart Games",t:"Diese einzelne App wird nicht mehr weiterentwickelt. Das Spiel geht in Denkart Games weiter."}],
   "2026-12-22.2":[{h:"Umzug zu Denkart Games",t:"In der Bestenliste kannst du deine Bestzeiten nach Denkart Games mitnehmen. Hier bleiben sie erhalten."}],
   "2026-12-22.1":[{img:"theme",h:"Dunkel, Hell oder Kontrast",t:"Über das Zahnrad stellst du die Darstellung ein."},{img:"end",h:"Nach dem Spiel geht es klarer weiter",t:"Unter dem fertigen Spielfeld stehen jetzt zwei Knöpfe: „Startseite“ und „Neues Rätsel“. Auch oben links führt ein Haus statt des Pfeils zur Startseite."}],
@@ -887,9 +889,9 @@ function showWn(since,hist){
 $("ver").onclick=()=>showWn(APP_VER,true);
 $("wn").onclick=e=>{if(e.target.id==="wn"||e.target.id==="wnx"||e.target.id==="wnok")$("wn").hidden=true};
 ls.set("hb-ver",APP_VER);
-// The single game is discontinued: at every start a full page leads to Denkart Games and cannot be closed. A home screen icon on the iPhone has its own
+// The single game is discontinued: at every start a full page leads to Denkart Games. A home screen icon on the iPhone has its own
 // storage and cannot open another icon, so there the scores are copied and the page shows the way. Everywhere else both share one storage.
-{const A=navigator.standalone===true,um=$("um"),has=Object.keys(dkScores()).length>0;
+{const A=navigator.standalone===true,S=$("start"),um=$("um"),has=Object.keys(dkScores()).length>0;
   $("umc").hidden=!A||!has;$("umh").hidden=A||!has;
   $("umc").onclick=()=>$("umc").setAttribute("aria-checked",$("umc").getAttribute("aria-checked")!=="true");
   $("umgo").onclick=async e=>{if(!A)return;e.preventDefault();const w=has&&$("umc").getAttribute("aria-checked")==="true",ok=w&&await dkCopy();
@@ -897,7 +899,9 @@ ls.set("hb-ver",APP_VER);
     $("ums2").hidden=!ok;$("um1").hidden=true;$("um2").hidden=$("umbk").hidden=false;um.scrollTop=0};
   // Back to the first step, so the scores can be copied again at any time
   $("umbk").onclick=()=>{$("um2").hidden=$("umbk").hidden=true;$("um1").hidden=false;um.scrollTop=0};
-  um.hidden=false}
+  $("umno").onclick=()=>um.hidden=true;
+  // Not over a running round: wait until the player is back on the start screen
+  if(!S.hidden)um.hidden=false;else new MutationObserver((m,o)=>{if(!S.hidden){o.disconnect();um.hidden=false}}).observe(S,{attributes:true,attributeFilter:["hidden"]})}
 cfgUI();fitDemo();try{document.fonts.ready.then(fitDemo)}catch(e){}
 </script>
 </body>
