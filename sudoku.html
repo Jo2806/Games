@@ -527,7 +527,7 @@ html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px 
   <div id="um2" hidden><p class="ump" id="umm"></p>
     <div class="ums"><strong>1</strong><span><b>Denkart Games hinzufügen</b><br>Öffne die Seite, tippe auf Teilen <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Teilen" style="vertical-align:-3px"><path d="M12 15V3.5M8 7l4-3.8L16 7M8.5 10.5H6V21h12V10.5h-2.5"/></svg> und dann auf „Zum Home-Bildschirm“.<a class="uma" href="/denkart-games/#hinzu" target="_blank" rel="noopener">Seite öffnen</a><small>Schon auf dem Homebildschirm? Dann weiter mit 2.</small></span></div>
     <div class="ums"><strong>2</strong><span><b>Denkart Games starten</b><br>über das Symbol <u aria-hidden="true"><i></i><i></i><i></i><i></i></u> auf deinem Homebildschirm</span></div>
-    <div class="ums" id="ums2"><strong>3</strong><span><b>„Bestenliste einfügen“</b> antippen<button id="umcp">Bestenliste noch einmal kopieren</button></span></div></div>
+    <div class="ums" id="ums2"><strong>3</strong><span><b>„Bestenliste einfügen“</b> antippen<small>Nicht zu sehen? Dann unter „Einstellungen“ bei „Alte Bestenlisten“.</small><button id="umcp">Bestenliste noch einmal kopieren</button></span></div></div>
   <button class="umn" id="umbk" hidden>Zurück</button>
   <button class="umn" id="umno">Hier weiterspielen</button>
 </div>
@@ -783,7 +783,7 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-22.5";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-22.6";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 // iPad portrait (wide and upright screen): scale the layout so it fills the screen; 1 on the iPhone and in landscape.
 // Rects and innerWidth/innerHeight are screen px, everything placed by script is layout px: divide by Z
 let Z=1;function setZ(){const w=innerWidth,h=innerHeight;Z=w>=700&&h>w?Math.max(1,Math.min(w/520,h/820)):1;
@@ -1333,6 +1333,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-22.6":[{h:"Hinweis zum Umzug ergänzt",t:"Er nennt jetzt auch den Weg über die Einstellungen von Denkart Games."}],
   "2026-12-22.5":[{h:"Anleitung zum Umzug",t:"Der Hinweis auf den Umzug erklärt jetzt auch, wie du Denkart Games installierst."}],
   "2026-12-22.4":[{h:"Hier weiterspielen",t:"Den Hinweis auf den Umzug kannst du jetzt schließen und hier weiterspielen."}],
   "2026-12-22.3":[{h:"Umgezogen zu Denkart Games",t:"Diese einzelne App wird nicht mehr weiterentwickelt. Das Spiel geht in Denkart Games weiter."}],
