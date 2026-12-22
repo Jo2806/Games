@@ -478,6 +478,7 @@ html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px 
 .ums u{display:inline-grid;grid-template-columns:1fr 1fr;gap:2px;width:24px;height:24px;box-sizing:border-box;padding:4px;border-radius:6px;background:#1b1c1e;border:1px solid var(--line);vertical-align:middle;text-decoration:none}.ums u i{border-radius:2px;background:#ece8df}.ums u i:nth-child(2){background:#c9b17a}.ums u i:nth-child(3){background:#5d5e63}
 .ums{align-items:flex-start}.ums strong{flex:none;width:36px;height:36px;border-radius:10px;background:var(--gold-d);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:17px}
 .uma{display:flex;align-items:center;justify-content:center;min-height:46px;margin:10px 0 0;border-radius:13px;background:#c9b17a;color:#1b1c1e;font-weight:600;text-decoration:none}html.lt .uma{background:#d6b565;color:#2a2210}html.hc .uma{background:#ffd60a;color:#000;border:2px solid #000}.ums small{display:block;margin-top:8px;font-size:14px;color:var(--dim)}
+#umq .ump{margin:14px 0 12px!important}#umq div{display:flex;gap:10px}#umq .umg{flex:1;padding:0 8px}#umx.umg{background:none;border:1px solid var(--sel,#c9b17a);color:var(--gold)}html.hc #umx.umg{border:2px solid #000;color:#000}
 #umcp{display:block;min-height:44px;margin:0 0 -8px;padding:0;border:0;background:none;color:var(--gold);font-size:15px;text-align:left}#um.s2 .umb{display:none}#um.s2 .uml{margin-bottom:26px}
 </style>
 </head>
@@ -523,11 +524,12 @@ html.hc .tho.on{background:#fff4c2;border-color:#000;box-shadow:inset 0 0 0 2px 
   <div id="um1"><p class="ump">Diese einzelne App wird nicht mehr weiterentwickelt. Sudoku findest du jetzt zusammen mit Brücken, Wordle und Schiffe in der Spielebox von Denkart.</p>
     <button id="umc" role="checkbox" aria-checked="true" style="width:100%"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>Bestenliste mitnehmen</b><small>Bestzeiten und Statistik</small></span></button>
     <p class="ump" id="umh" hidden>Deine Bestenliste ist dort schon da.</p>
-    <a class="umg" id="umgo" href="/denkart-games/">Weiter zu Denkart Games</a></div>
+    <a class="umg" id="umgo" href="/denkart-games/">Weiter zu Denkart Games</a>
+    <div id="umq" hidden><p class="ump">Hast du Denkart Games schon auf dem Homebildschirm?</p><div><button class="umg" id="umy">Ja</button><button class="umg" id="umx">Noch nicht</button></div></div></div>
   <div id="um2" hidden><p class="ump" id="umm"></p>
-    <div class="ums"><strong>1</strong><span><b>Denkart Games hinzufügen</b><br>Öffne die Seite, tippe auf Teilen <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Teilen" style="vertical-align:-3px"><path d="M12 15V3.5M8 7l4-3.8L16 7M8.5 10.5H6V21h12V10.5h-2.5"/></svg> und dann auf „Zum Home-Bildschirm“.<a class="uma" href="/denkart-games/#hinzu" target="_blank" rel="noopener">Seite öffnen</a><small>Schon auf dem Homebildschirm? Dann weiter mit 2.</small></span></div>
+    <div class="ums" id="ums1"><strong>1</strong><span><b>Denkart Games hinzufügen</b><br>Öffne die Seite, tippe auf Teilen <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Teilen" style="vertical-align:-3px"><path d="M12 15V3.5M8 7l4-3.8L16 7M8.5 10.5H6V21h12V10.5h-2.5"/></svg> und dann auf „Zum Home-Bildschirm“.<a class="uma" href="/denkart-games/#hinzu" target="_blank" rel="noopener">Seite öffnen</a></span></div>
     <div class="ums"><strong>2</strong><span><b>Denkart Games starten</b><br>über das Symbol <u aria-hidden="true"><i></i><i></i><i></i><i></i></u> auf deinem Homebildschirm</span></div>
-    <div class="ums" id="ums2"><strong>3</strong><span><b>„Bestenliste einfügen“</b> antippen<small>Nicht zu sehen? Dann unter „Einstellungen“ bei „Alte Bestenlisten“.</small><button id="umcp">Bestenliste noch einmal kopieren</button></span></div></div>
+    <div class="ums" id="ums2"><strong>3</strong><span><b>Bestenliste einfügen</b><br>Tippe dort auf „Einstellungen“ und dann auf „Bestenliste einfügen“.<button id="umcp">Bestenliste noch einmal kopieren</button></span></div></div>
   <button class="umn" id="umbk" hidden>Zurück</button>
   <button class="umn" id="umno">Hier weiterspielen</button>
 </div>
@@ -783,7 +785,7 @@ if(typeof module!=="undefined")module.exports=SudokuCore;
 
 </script>
 <script>
-const APP_VER="2026-12-22.6";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-22.7";if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",function(){navigator.serviceWorker.register("sudoku-sw.js",{scope:"./sudoku.html"}).catch(function(){})});(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 // iPad portrait (wide and upright screen): scale the layout so it fills the screen; 1 on the iPhone and in landscape.
 // Rects and innerWidth/innerHeight are screen px, everything placed by script is layout px: divide by Z
 let Z=1;function setZ(){const w=innerWidth,h=innerHeight;Z=w>=700&&h>w?Math.max(1,Math.min(w/520,h/820)):1;
@@ -1243,7 +1245,7 @@ async function dkCopy(){
 $("hsmv").onclick=async e=>{if(!e.target.closest("button"))return;const box=$("hsmv"),say=t=>{box.innerHTML='<div class="hint">'+t+'</div><button>Noch einmal kopieren</button>'};
   if(!Object.keys(dkScores()).length){box.innerHTML='<div class="hint">Hier gibt es noch nichts zum Mitnehmen.</div>';return}
   const ok=await dkCopy();
-  say(ok?"<b>Kopiert.</b> Öffne jetzt Denkart Games, tippe auf „Einstellungen“ und dann bei „Alte Bestenlisten“ auf „Einfügen“.":"Das Kopieren hat nicht geklappt.")};
+  say(ok?"<b>Kopiert.</b> Öffne jetzt Denkart Games, tippe auf „Einstellungen“ und dann auf „Bestenliste einfügen“.":"Das Kopieren hat nicht geklappt.")};
 $("hs").onclick=e=>{if(e.target.id==="hs"||e.target.id==="hsx")$("hs").hidden=true};
 function fireworks(done){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){done&&done();return}
@@ -1333,6 +1335,7 @@ const WN_PIC={
 };
 // Newest version first. A player who skipped versions sees every section since the one they last saw.
 const WHATS_NEW={
+  "2026-12-22.7":[{h:"Umzug ohne Umweg",t:"Ist Denkart Games schon installiert, entfällt die Anleitung zum Homebildschirm."}],
   "2026-12-22.6":[{h:"Hinweis zum Umzug ergänzt",t:"Er nennt jetzt auch den Weg über die Einstellungen von Denkart Games."}],
   "2026-12-22.5":[{h:"Anleitung zum Umzug",t:"Der Hinweis auf den Umzug erklärt jetzt auch, wie du Denkart Games installierst."}],
   "2026-12-22.4":[{h:"Hier weiterspielen",t:"Den Hinweis auf den Umzug kannst du jetzt schließen und hier weiterspielen."}],
@@ -1419,12 +1422,15 @@ ls.set("sd-ver",APP_VER);
 // storage and cannot open another icon, so there the scores are copied and the page shows how to add the new icon and paste them.
 // Everywhere else old and new games share one storage; on Android #hinzu makes Denkart Games explain the installation.
 {const A=navigator.standalone===true||document.documentElement.classList.contains("iostab"),AN=/Android/.test(navigator.userAgent),S=$("start"),um=$("um"),has=Object.keys(dkScores()).length>0;
-  $("umc").hidden=!A||!has;$("umh").hidden=A||!(has||AN);
+  $("umc").hidden=!A||!has;$("umgo").hidden=A;$("umq").hidden=!A;$("umh").hidden=A||!(has||AN);
   if(AN){$("umgo").href="/denkart-games/#hinzu";$("umh").textContent=(has?"Deine Bestenliste ist dort schon da. ":"")+"Ist Denkart Games noch nicht installiert, siehst du dort, wie es geht."}
   $("umc").onclick=()=>$("umc").setAttribute("aria-checked",$("umc").getAttribute("aria-checked")!=="true");
-  $("umgo").onclick=async e=>{if(!A)return;e.preventDefault();const w=has&&$("umc").getAttribute("aria-checked")==="true",ok=w&&await dkCopy();
+  // The old icon cannot see whether Denkart Games is installed, so it asks. With "Ja" the steps for adding it are left out.
+  const go=async inst=>{const w=has&&$("umc").getAttribute("aria-checked")==="true",ok=w&&await dkCopy();
     $("umm").textContent=ok?"Deine Bestenliste ist kopiert. So geht es weiter:":w?"Das Kopieren hat nicht geklappt. Tippe unten auf „Zurück“ und versuch es noch einmal.":"So geht es weiter:";
-    $("ums2").hidden=!ok;$("um1").hidden=true;$("um2").hidden=$("umbk").hidden=false;um.classList.add("s2");um.scrollTop=0};
+    $("ums1").hidden=inst;$("ums2").hidden=!ok;$("um2").querySelectorAll(".ums:not([hidden]) strong").forEach((x,i)=>x.textContent=i+1);
+    $("um1").hidden=true;$("um2").hidden=$("umbk").hidden=false;um.classList.add("s2");um.scrollTop=0};
+  $("umy").onclick=()=>go(true);$("umx").onclick=()=>go(false);
   // Back to the first step, so the scores can be copied again at any time
   $("umbk").onclick=()=>{$("um2").hidden=$("umbk").hidden=true;$("um1").hidden=false;um.classList.remove("s2");um.scrollTop=0};
   // Sharing or copying something else in between replaces the clipboard
