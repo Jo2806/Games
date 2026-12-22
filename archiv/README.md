@@ -1,6 +1,6 @@
 # Archiv
 
-Letzter spielbarer Stand der vier Einzelspiele vom 22.12.2026, unverändert und mit vollständigem Quellcode. Weiterentwickelt werden sie nur noch in [Denkart Games](https://github.com/Jo2806/denkart-games).
+Letzter Stand der vier Einzelspiele ohne Umzugshinweis (22.12.2026), unverändert und mit vollständigem Quellcode. Weiterentwickelt werden sie nur noch in [Denkart Games](https://github.com/Jo2806/denkart-games).
 
 - `sudoku.html`: Sudoku v2026-12-22.2
 - `bruecken.html`: Brücken v2026-12-22.2, Quellen in `bruecken-src/` und `hashi-src/`
