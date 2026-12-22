@@ -31,10 +31,10 @@ h3{font-size:17px;font-weight:600;margin:28px 0 10px}.n{margin:8px 0 0;font-size
 @media(prefers-reduced-motion:reduce){.r *{transition:none!important}}
 /* overview */
 [hidden]{display:none!important}
-.hm{min-height:100vh;min-height:100svh;padding-top:32px}.hm .g{margin:0 0 auto;padding:0 0 24px}
+.hm{min-height:100vh;min-height:100svh;padding-top:32px}.hm .g{margin:0 0 auto;padding:0 0 clamp(24px,calc(20vh - 72px),88px)}
 /* wordmark: "Games" sits under "art", the line (an island with a bridge) leads to it */
-.logo{align-self:center;margin:auto 0 40px;font-size:clamp(56px,19vw,76px);line-height:1;letter-spacing:-.045em}
-@media(max-height:640px){.hm{padding:14px 20px 12px}.logo{font-size:50px;margin-bottom:20px}.hm .g{padding-bottom:12px}}
+.logo{align-self:center;margin:auto 0 36px;font-size:clamp(48px,16vw,64px);line-height:1;letter-spacing:-.045em}
+@media(max-height:640px){.hm{padding:14px 20px 12px}.logo{font-size:46px;margin-bottom:20px}.hm .g{padding-bottom:12px}}
 .logo .l1{display:block}.logo i{font-style:normal;color:var(--gold)}
 .l2{display:flex;align-items:center;gap:.14em;margin-top:.1em;padding-left:.07em}.l2 span{font-size:.44em;font-weight:500;letter-spacing:-.02em;line-height:1.1}
 .l2 s{position:relative;flex:1;height:2px;border-radius:1px;background:var(--gold)}.l2 s::before{content:"";position:absolute;left:0;top:50%;width:.15em;height:.15em;transform:translateY(-50%);border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
@@ -88,7 +88,7 @@ svg g,svg .dr{transform-box:fill-box;transform-origin:center}
 </div>
 <script>
 {
-const APP_VER='2026-12-22.4';
+const APP_VER='2026-12-22.5';
 const $=i=>document.getElementById(i),root=$('r'),PLAY=1650;
 const show=v=>{for(const i of ['home','game','prefs'])$(i).hidden=i!==v;scrollTo(0,0)};
 // Selecting a game. iPhone: Safari has no vibration call; the label over the tile forwards the
