@@ -144,6 +144,7 @@
       aw / span(bw) * 0.9, (AH - 2 * LABEL - GAP) / (span(sh) + span(bh)),
       aw / span(gw), (AH - LABEL) / span(gh));
   }
+  const RING = 0.35;                             // Ringwelt: so weit ragen die Linien über den Rahmen (in Rasterweiten)
   let CELL = cellFor(0);
   const ext = n => CELL * span(n);
 
@@ -159,7 +160,7 @@
       const f = fr(sizes[0]);
       const gapX = (aw - 2 * f.fw) / 3, step = (END - f.fh - FIRST) / 2;
       for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++)
-        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: FIRST + r * step, ...f });
+        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: FIRST + r * step, side: gapX / 2 - 0.6, ...f });
     } else if (layout === 'mittel' || layout === 'duo') {
       // wie im Heft versetzt: linke Seite oben links/unten rechts, rechte Seite gespiegelt
       const a = fr(sizes[0]), b = fr(sizes[1]);
@@ -203,12 +204,12 @@
       pg.fill(0.8); shape(x, y, cell, [[.03, -.38], [.03, .04], [.32, .04]]); shape(x, y, cell, [[-.04, -.28], [-.04, .04], [-.26, .04]]);
     }
   }
-  // Gelöste Brücken der Spielarten, auch schräg, dreifach, gekreuzt oder über den Rand (dann am Rahmen abgeschnitten)
+  // Gelöste Brücken der Spielarten, auch schräg, dreifach, gekreuzt oder über den Rand (box(Spalte) = Bereich, in dem sie dann sichtbar sind)
   function drawLines(pg, p, cx, cy, cell, o, box) {
     const lw = Math.max(0.25, cell * (o.ink ? 0.07 : 0.045)), GAPS = { 1: [0], 2: [-.13, .13], 3: [-.2, 0, .2] };
     for (const { v, dx, dy, seg, wrap, over } of p.lines) {
       const len = Math.hypot(dx, dy), nx = -dy / len * cell, ny = dx / len * cell;
-      if (wrap) { pg.save(); pg.clip(...box); }
+      if (wrap) { pg.save(); pg.clip(...box(dy ? seg[0][0] : p.w)); }
       for (const [x1, y1, x2, y2] of seg) {
         if (over) { pg.stroke(1); pg.lw(((v - 1) * 0.26 + 0.18) * cell); pg.line(cx(x1), cy(y1 + 0.45 * dy), cx(x2), cy(y2 - 0.45 * dy)); }
         if (o.ink) pg.rgbS(o.ink); else pg.stroke(0);
@@ -228,9 +229,18 @@
     if (o.paper) { pg.fill(1); pg.rect(ox + x, y, fw, fh, 'B'); } else pg.rect(ox + x, y, fw, fh);
     // gepunktetes Hilfsraster durch die Inselmitten
     pg.stroke(0.45); pg.lw(0.16); pg.cap(1); pg.dash(0.01, 0.62);
-    const ex = p.mode === 'ring' ? PAD * cell : 0;             // Ringwelt: das Raster läuft bis an den Rahmen
+    // Ringwelt: Raster und Brücken laufen über den Rahmen hinaus. Unten links steht die Nummer, dort nur ein kurzes Stück.
+    const ring = p.mode === 'ring', out = ring ? RING * cell : 0, ex = ring ? PAD * cell : 0;
+    const outX = Math.min(out, slot.side == null ? out : slot.side);   // seitlich nicht in das Nachbarrätsel
+    const label = o.noLabel ? 0 : 5.6 + textW('F2', 8.5, String(nr));
+    const low = i => (ring && cx(i) < ox + x + label ? Math.min(out, 1.2) : out);
     for (let i = 0; i < p.w; i++) pg.line(cx(i), cy(0) - ex, cx(i), cy(p.h - 1) + ex);
     for (let j = 0; j < p.h; j++) pg.line(cx(0) - ex, cy(j), cx(p.w - 1) + ex, cy(j));
+    if (ring) {   // außerhalb des Rahmens etwas kräftiger, damit die Fortsetzung auffällt
+      pg.stroke(0.2); pg.lw(0.24);
+      for (let i = 0; i < p.w; i++) { pg.line(cx(i), y - 0.5, cx(i), y - out); pg.line(cx(i), y + fh + 0.5, cx(i), y + fh + low(i)); }
+      for (let j = 0; j < p.h; j++) { pg.line(ox + x - 0.5, cy(j), ox + x - outX, cy(j)); pg.line(ox + x + fw + 0.5, cy(j), ox + x + fw + outX, cy(j)); }
+    }
     if (p.mode === 'diag') {
       pg.stroke(0.55); pg.lw(0.14); pg.dash(0.01, 0.9);
       const diag = (x1, y1, x2, y2) => { if (x2 > x1) pg.line(cx(x1), cy(y1), cx(x2), cy(y2)); };
@@ -240,7 +250,7 @@
     pg.dash(0); pg.cap(0);
     const r = cell * 0.43;
     drawItems(pg, p, cx, cy, cell);
-    if (solution && p.lines) drawLines(pg, p, cx, cy, cell, o, [ox + x, y, fw, fh]);
+    if (solution && p.lines) drawLines(pg, p, cx, cy, cell, o, i => [ox + x - outX, y - out, fw + 2 * outX, fh + out + low(i)]);
     else if (solution) {
       if (o.ink) pg.rgbS(o.ink); else pg.stroke(0);
       pg.lw(Math.max(0.25, cell * (o.ink ? 0.07 : 0.045)));
