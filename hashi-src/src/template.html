@@ -41,6 +41,21 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .stp b{min-width:20px;text-align:center;font:500 16px "Geist Mono",monospace;color:var(--dim)}
 .stp b.nz{color:var(--gold)}
 .dm{width:11px;height:11px;flex:none}
+#md{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:8px 16px;text-align:left;background:var(--panel);border:1px solid var(--gold);border-radius:14px}
+#md b{display:block;font-size:17px;font-weight:600}
+#md small,.bk small{display:block;color:var(--dim);font-size:13px;line-height:1.35;margin-top:2px}
+#md svg{flex:none;color:var(--gold);transition:transform .2s}
+#md[aria-expanded=true] svg{transform:rotate(180deg)}
+#mds{margin-top:8px;padding:2px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#mds h3{margin:12px 0 6px;font-size:13px;font-weight:400;color:var(--dim)}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mg button{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:11px;background:var(--tile);border:1px solid var(--line);font-size:15px;text-align:left}
+.mg button.on{background:var(--gold-d);border-color:var(--gold)}
+.mg b,.bk b.n{color:var(--gold);font-weight:600}
+#book{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.bk{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:8px 14px;text-align:left;background:transparent;border-top:1px solid var(--line);font-size:15px}
+.bk:first-child{border-top:0}.bk.on{background:var(--gold-d)}
+.bk span b{font-weight:600}.bk b.n{flex:none;font-weight:500;font-size:14px}
 #sum{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0;min-height:18px}
 .tgl{display:flex;align-items:center;gap:12px;height:46px;font-size:15px;color:var(--tx);padding:0;background:transparent;border:0;width:100%;text-align:left}
 .sw{position:relative;width:52px;height:30px;border-radius:999px;background:var(--tile);border:1px solid var(--line);flex:none;transition:.2s}
@@ -87,10 +102,16 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div id="ver"></div>
   <h1>Brücken <span>Generator</span></h1>
   <p class="sub">Brückenrätsel als A4-PDF, je zwei A5-Seiten nebeneinander.</p>
-  <div class="lbl">Seiten je Layout und Schwierigkeit</div>
+  <div class="lbl">Spielart</div>
+  <button id="md" aria-expanded="false" aria-controls="mds"><span><b id="mdn"></b><small id="mdd"></small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div id="mds" hidden></div>
+  <div class="lbl" id="tblh"></div>
   <div class="tbl" id="tbl"></div>
+  <div class="lbl" id="bookh">Dein Heft</div>
+  <div id="book"></div>
   <div id="sum"></div>
   <div class="lbl">Optionen</div>
+  <button class="tgl" id="ogui" role="switch"><span class="sw"></span>Anleitung mit den Regeln</button>
   <button class="tgl" id="osol" role="switch"><span class="sw"></span>Lösungsseiten anhängen</button>
   <div class="cl">Druck</div>
   <div class="df" id="omode"></div>
@@ -115,8 +136,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <p class="hint">Jedes Rätsel hat genau eine Lösung. Das wird beim Erzeugen mit einem Löser geprüft, der nur zwingende Schlüsse zieht.</p>
 </section>
 <div id="toast"></div>
-<script>
+<script id="s-core">
 /*__CORE__*/
+</script>
+<script id="s-var">
+/*__VAR__*/
+</script>
+<script id="s-rez">
+/*__REZEPT__*/
 </script>
 <script>
 /*__PDF__*/
@@ -154,20 +181,25 @@ const LVS=[["leicht","Leicht"],["mittel","Mittel"],["schwer","Schwer"]];
 const DM={leicht:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   mittel:'<svg class="dm" viewBox="0 0 12 12"><path d="M1 6L11 6L6 11Z" fill="currentColor"/><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   schwer:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/></svg>'};
-const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single",perf:false,perfw:10};
+const DEF={pages:{"classic.klein.leicht":1,"classic.mittel.mittel":1,"classic.gross.schwer":1},md:"classic",guide:true,sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single",perf:false,perfw:10};
 const MODES=[["single","Einzelblätter","einseitig, schneiden"],["duplex","Booklet","beidseitig drucken"],["manual","Booklet","ohne Duplex"]];
-const MHINT={single:"Nur Vorderseiten, jede Seite mit Seitenzahl rechts unten und Bund links. Den Blattstapel in der Mitte schneiden und den rechten A5-Stapel unter den linken legen, dann stimmt die Reihenfolge. Die Rückseite umgedreht hinten anlegen.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
+const MHINT={single:"Nur Vorderseiten, jede Seite mit Seitenzahl rechts oben und Bund links. Den Blattstapel in der Mitte schneiden und den rechten A5-Stapel unter den linken legen, dann stimmt die Reihenfolge. Die Rückseite umgedreht hinten anlegen.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
 const COLS=[["#e6ef3a","Gelb"],["#f2a33a","Orange"],["#d9453b","Rot"],["#e05a9c","Pink"],["#9b6fd1","Lila"],["#4a90d9","Blau"],["#3fb8b0","Türkis"]];
 let cfg;try{cfg=Object.assign({},DEF,JSON.parse(ls.get("hashi.cfg")||"{}"))}catch(e){cfg=Object.assign({},DEF)}
+// Ältere Einstellungen kennen nur klassische Rätsel (Schlüssel „klein.leicht“ statt „classic.klein.leicht“)
+cfg.pages=Object.fromEntries(Object.entries(cfg.pages||{}).map(([k,v])=>[k.split(".").length===2?"classic."+k:k,v]));
+const {MODES:ARTEN,GROUPS}=HashiRezept;
+if(!ARTEN.includes(cfg.md))cfg.md="classic";
 const perfMM=()=>cfg.perf?cfg.perfw:0;
 const save=()=>{const {pg,nr,...rest}=cfg;ls.set("hashi.cfg",JSON.stringify(rest))};
 const MAXP=30;
+let busy=false;
 
 function stepper(el,get,set,min,max){
   el.innerHTML='<button aria-label="weniger">−</button><b></b><button aria-label="mehr">+</button>';
   const [m,b,p]=[el.children[0],el.children[1],el.children[2]];
   const upd=()=>{const v=get();b.textContent=v;b.classList.toggle("nz",v>0);m.disabled=v<=min;p.disabled=v>=max};
-  let t=null;const rep=(d)=>{const v=Math.min(max,Math.max(min,get()+d));set(v);upd();summary()};
+  let t=null;const rep=(d)=>{const v=Math.min(max,Math.max(min,get()+d));set(v);upd();summary();bookUI()};
   for(const [btn,d] of [[m,-1],[p,1]]){
     btn.addEventListener("click",()=>rep(d));
   }
@@ -181,26 +213,52 @@ function buildTable(){
       LVS.map(([l])=>`<div class="stp" data-k="${k}.${l}"></div>`).join("")+"</div>";
   }
   t.innerHTML=h;
-  t.querySelectorAll(".stp").forEach(el=>{const key=el.dataset.k;
+  t.querySelectorAll(".stp").forEach(el=>{const key=cfg.md+"."+el.dataset.k;
     stepper(el,()=>cfg.pages[key]||0,v=>{cfg.pages[key]=v;save()},0,MAXP)});
 }
+const pagesOf=(m,k,l)=>cfg.pages[m+"."+k+"."+l]||0;
 function plan(){
   const out=[];
-  for(const [k] of LAYS)for(const [l] of LVS){const n=cfg.pages[k+"."+l]||0;for(let i=0;i<n;i++)out.push({layout:k,level:l})}
+  for(const m of ARTEN)for(const [k] of LAYS)for(const [l] of LVS)for(let i=0;i<pagesOf(m,k,l);i++)out.push({mode:m,layout:k,level:l});
   return out;
 }
+const perPage=x=>HashiPDF.LAYOUTS[x.layout].perPage;
+const usedModes=p=>ARTEN.filter(m=>p.some(x=>x.mode===m));
+const guidePages=p=>cfg.guide?Math.ceil(HashiRezept.guideCount(usedModes(p))/HashiPDF.GUIDE):0;
+const nPages=n=>n+(n===1?" Seite":" Seiten");
 function summary(){
-  const p=plan();const nP=p.length,nR=p.reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
-  let tot=cfg.sol?nP*2:nP;
+  const p=plan();const nP=p.length,nR=p.reduce((s,x)=>s+perPage(x),0);
+  let tot=(cfg.sol?nP*2:nP)+guidePages(p);
   if(cfg.cov)tot+=cfg.mode==="single"?3:4;
   if(cfg.mode!=="single")tot=Math.ceil(tot/4)*4;
   const sheets=cfg.mode==="single"?Math.ceil(tot/2):tot/4;
-  $("sum").textContent=nP?`${nP} Seite${nP>1?"n":""} · ${nR} Rätsel · ${sheets} A4-Blatt${sheets>1?"/Blätter":""}${cfg.mode!=="single"?" (Booklet, "+tot+" Seiten)":""}${cfg.sol?" mit Lösungen":""}${cfg.cov?" und Cover":""}`.replace("Blatt/Blätter","Blätter"):"Noch keine Seiten gewählt";
-  $("go").disabled=!nP;
+  const extra=[cfg.guide&&"Anleitung",cfg.sol&&"Lösungen",cfg.cov&&"Cover"].filter(Boolean);
+  $("sum").textContent=nP?`${nPages(nP)} · ${nR} Rätsel · ${sheets} A4-${sheets>1?"Blätter":"Blatt"}${cfg.mode!=="single"?" (Booklet, "+tot+" Seiten)":""}${extra.length?" mit "+extra.join(", ").replace(/, ([^,]*)$/," und $1"):""}`:"Noch keine Seiten gewählt";
+  $("go").disabled=busy||!nP;
 }
+// Spielart wählen: Liste nach Gruppen, darunter die Tabelle nur für diese Spielart und die Übersicht über das ganze Heft
+function pickMode(m,open){cfg.md=m;save();$("mds").hidden=!open;modesUI();buildTable();bookUI()}
+function modesUI(){
+  const p=plan(),cnt=m=>p.filter(x=>x.mode===m).length,open=!$("mds").hidden;
+  $("mdn").textContent=HashiRezept.name(cfg.md);$("mdd").textContent=HashiRezept.text(cfg.md);
+  $("md").setAttribute("aria-expanded",open);
+  $("tblh").textContent="Seiten für "+HashiRezept.name(cfg.md);
+  if(!open)return;
+  $("mds").innerHTML=GROUPS.map(([n,l])=>`<h3>${n}</h3><div class="mg">`+l.map(m=>`<button data-m="${m}"${m===cfg.md?' class="on" aria-current="true"':""}>${HashiRezept.name(m)}<b>${cnt(m)||""}</b></button>`).join("")+"</div>").join("");
+  $("mds").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>pickMode(b.dataset.m)));
+}
+function bookUI(){
+  const p=plan(),used=usedModes(p);
+  $("book").hidden=$("bookh").hidden=!used.length;
+  $("book").innerHTML=used.map(m=>{
+    const t=LAYS.flatMap(([k,n])=>LVS.map(([l,ln])=>pagesOf(m,k,l)?`${pagesOf(m,k,l)}× ${n}, ${ln.toLowerCase()}`:"")).filter(Boolean).join(" · ");
+    return`<button class="bk${m===cfg.md?" on":""}" data-m="${m}"><span><b>${HashiRezept.name(m)}</b><small>${t}</small></span><b class="n">${nPages(p.filter(x=>x.mode===m).length)}</b></button>`}).join("");
+  $("book").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>pickMode(b.dataset.m)));
+}
+$("md").addEventListener("click",()=>{$("mds").hidden=!$("mds").hidden;modesUI()});
 function toggle(id,key){const el=$(id);const upd=()=>{el.classList.toggle("on",!!cfg[key]);el.setAttribute("aria-checked",!!cfg[key])};
   el.addEventListener("click",()=>{cfg[key]=!cfg[key];save();upd();summary()});upd()}
-buildTable();toggle("osol","sol");toggle("ocut","cut");toggle("ocov","cov");toggle("operf","perf");
+modesUI();buildTable();bookUI();toggle("ogui","guide");toggle("osol","sol");toggle("ocut","cut");toggle("ocov","cov");toggle("operf","perf");
 function perfUI(){$("perfrow").hidden=!cfg.perf;buildTable()}
 {const el=$("operfw");let h="";for(let i=3;i<=30;i++)h+=`<option value="${i}">${i} mm</option>`;el.innerHTML=h;el.value=String(cfg.perfw);
   el.addEventListener("change",()=>{cfg.perfw=+el.value;save();buildTable()})}
@@ -235,32 +293,52 @@ summary();
 let toastT;function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
 const seed=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){return Math.floor(Math.random()*4294967296)}};
 const tick=()=>new Promise(r=>setTimeout(r,0));
-let pdfFile=null,pdfUrl=null,busy=false;
+let pdfFile=null,pdfUrl=null;
+// Rätsel in Web Workern erzeugen: die Seite bleibt bedienbar, und mehrere Rätsel entstehen gleichzeitig.
+// Ohne Worker (oder wenn einer ausfällt) rechnet die Seite selbst.
+const TRIES=6;
+function makeHere(job){for(let t=0;t<TRIES;t++){try{return HashiRezept.make(job.mode,job.w,job.h,job.level,seed())}catch(e){}}return null}
+function makeAll(jobs,onDone){
+  const out=new Array(jobs.length);let next=0,workers=[],url=null;
+  const local=async i=>{await tick();out[i]=makeHere(jobs[i]);if(!out[i])throw new Error("Ein Rätsel konnte nicht erzeugt werden. Bitte noch einmal versuchen.");onDone()};
+  const run=async w=>{while(next<jobs.length){const i=next++;
+    if(w){const r=await new Promise(res=>{w.onmessage=e=>res(e.data);w.onerror=e=>{e.preventDefault();res(null)};w.postMessage(jobs[i])});
+      if(r){out[i]=r;onDone();continue}
+      w=null}
+    await local(i)}};
+  try{
+    const src=["s-core","s-var","s-rez"].map(id=>$(id).textContent).join("\n")+
+      `\nonmessage=e=>{const j=e.data;let p=null;for(let t=0;t<${TRIES}&&!p;t++){try{p=HashiRezept.make(j.mode,j.w,j.h,j.level,Math.floor(Math.random()*4294967296))}catch(x){}}postMessage(p)}`;
+    url=URL.createObjectURL(new Blob([src],{type:"text/javascript"}));
+    const n=Math.min(4,jobs.length,Math.max(1,(navigator.hardwareConcurrency||2)-1));
+    for(let i=0;i<n;i++)workers.push(new Worker(url));
+  }catch(e){}
+  return Promise.all((workers.length?workers:[null]).map(run)).then(()=>out).finally(()=>{next=jobs.length;workers.forEach(w=>w.terminate());if(url)URL.revokeObjectURL(url)});
+}
 
 $("go").addEventListener("click",async()=>{
   if(busy)return;busy=true;$("go").disabled=true;$("res").hidden=true;$("prog").hidden=false;
-  const p=plan(),total=p.reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
+  const p=plan(),total=p.reduce((s,x)=>s+perPage(x),0);
   let done=0,nr=cfg.nr,pageNo=cfg.pg;const a5=[];const t0=Date.now();
   const prog=()=>{$("pbar").style.width=(100*done/total)+"%";$("ptx").textContent=`Rätsel ${Math.min(done+1,total)} von ${total} …`};
   try{
+    prog();await tick();
+    const jobs=p.flatMap(pg=>HashiPDF.sizesFor(pg.layout).map(([w,h])=>({mode:pg.mode,w,h,level:pg.level})));
+    const made=await makeAll(jobs,()=>{done++;prog()});
+    const guide=[],modes=usedModes(p);
+    if(cfg.guide){const it=HashiRezept.guide(modes);for(let i=0;i<it.length;i+=HashiPDF.GUIDE)guide.push({type:"guide",items:it.slice(i,i+HashiPDF.GUIDE),pageNo:pageNo++})}
     for(const pg of p){
-      const L=HashiPDF.LAYOUTS[pg.layout],pz=[],nrs=[];
-      for(let i=0;i<L.perPage;i++){
-        prog();await tick();
-        let puzzle=null;
-        for(let tries=0;tries<6&&!puzzle;tries++){try{const [gw,gh]=HashiPDF.sizesFor(pg.layout)[i];puzzle=HashiCore.generate(gw,gh,pg.level,seed())}catch(e){}}
-        if(!puzzle)throw new Error("Ein Rätsel konnte nicht erzeugt werden. Bitte noch einmal versuchen.");
-        pz.push(puzzle);nrs.push(nr++);done++;
-      }
-      a5.push({layout:pg.layout,puzzles:pz,nrs,pageNo:pageNo++});
+      const pz=made.splice(0,perPage(pg));
+      a5.push({layout:pg.layout,name:HashiRezept.name(pg.mode),puzzles:pz,nrs:pz.map(()=>nr++),pageNo:pageNo++});
     }
-    let all=cfg.sol?a5.concat(a5.map(x=>({...x,solution:true,pageNo:pageNo++}))):a5;
+    let all=guide.concat(a5,cfg.sol?a5.map(x=>({...x,solution:true,pageNo:pageNo++})):[]);
     if(cfg.cov){
       const used=LVS.map(l=>l[0]).filter(l=>p.some(x=>x.level===l));
       const levels=used.length>1?used[0]+" – "+used[used.length-1]:used[0];
       const ex=HashiCore.generate(6,5,"leicht",seed());
-      const cov={type:"cover",example:ex,puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,count:total,solutions:cfg.sol};
-      const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
+      const cov={type:"cover",example:ex,puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,count:total,solutions:cfg.sol,
+        types:modes.map(m=>[HashiRezept.name(m),p.filter(x=>x.mode===m).reduce((s,x)=>s+perPage(x),0)])};
+      const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis "),guide:cfg.guide&&modes.some(m=>m!=="classic")};
       // Innenseite Cover = Info-Seite, Innenseite Rückseite bleibt leer (keine Rätsel auf Umschlag-Rückseiten)
       const info={type:"info",color:cfg.color,band:cfg.band,rows:[]};
       if(cfg.mode==="single"){all=[cov,info,...all];if((all.length+1)%2)all.push({type:"tips",color:cfg.color});all.push(back)}
@@ -268,17 +346,18 @@ $("go").addEventListener("click",async()=>{
     }else if(cfg.mode!=="single"){while(all.length%4)all.push({type:"blank"})}
     else if(all.length%2)all.push({type:"tips",color:cfg.color});
     // Booklet: Seitenzahlen = Seiten im Heft (Cover = Seite 1, ohne Zahl)
-    if(cfg.mode!=="single")all=all.map((x,i)=>x.puzzles?{...x,pageNo:i+1}:x);
+    if(cfg.mode!=="single")all=all.map((x,i)=>x.puzzles||x.type==="guide"?{...x,pageNo:i+1}:x);
     // Lösungsseiten: Nummer der zugehörigen Rätselseite merken
     all.forEach(s=>{if(s.solution){const q=all.find(x=>x.puzzles&&!x.solution&&x.nrs[0]===s.nrs[0]);s.ref=q?q.pageNo:null}});
     const info=all.find(x=>x.type==="info");
     if(info){
       const dd=new Date(),pad=n=>String(n).padStart(2,"0");
-      const cnt=l=>p.filter(x=>x.level===l).reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
+      const cnt=l=>p.filter(x=>x.level===l).reduce((s,x)=>s+perPage(x),0);
       const sol=all.find(x=>x.solution);
       const first=all.find(x=>x.puzzles&&!x.solution);
       info.rows=[["Band",cfg.band||"–"],["Erstellt am",`${pad(dd.getDate())}.${pad(dd.getMonth()+1)}.${dd.getFullYear()}`],
         ["Rätsel",`${total} (Nr. ${cfg.nr} bis ${nr-1})`],
+        ["Rätselarten",modes.length>3?`${modes.length} (siehe Cover)`:modes.map(HashiRezept.name).join(", ")],
         ["Schwierigkeit",LVS.map(([l,n])=>cnt(l)?`${cnt(l)} ${n.toLowerCase()}`:"").filter(Boolean).join(" · ")],
         ["Rätsel ab",first?`Seite ${first.pageNo}`:"–"],["Lösungen",sol?`ab Seite ${sol.pageNo}`:"nicht enthalten"],
         ["Druck",{single:"Einzelblätter",duplex:"Booklet, beidseitig",manual:"Booklet, ohne Duplex"}[cfg.mode]]];
@@ -295,7 +374,7 @@ $("go").addEventListener("click",async()=>{
     $("rinfo").textContent=`${name} · ${cfg.mode==="single"?Math.ceil(all.length/2)+" A4-Blätter":all.length/4+" A4-Blätter beidseitig ("+all.length+" Heftseiten)"} · ${((Date.now()-t0)/1000).toFixed(1)} s`;
     $("prog").hidden=true;$("res").hidden=false;
   }catch(e){$("prog").hidden=true;toast(e.message||String(e))}
-  busy=false;$("go").disabled=false;summary();
+  busy=false;summary();
 });
 $("shr").addEventListener("click",async()=>{
   if(!pdfFile)return;

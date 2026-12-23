@@ -36,6 +36,13 @@
     poly(pts, mode) {
       this.ops.push(pts.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ` h ${mode}`);
     }
+    pill(x, y, w, h, r, mode = 'S') {   // Rechteck mit runden Ecken
+      const c = 0.4477 * r, x2 = x + w, y2 = y + h, P = (a, b) => `${X(a)} ${Y(b)}`;
+      this.ops.push([`${P(x + r, y)} m ${P(x2 - r, y)} l ${P(x2 - c, y)} ${P(x2, y + c)} ${P(x2, y + r)} c`,
+        `${P(x2, y2 - r)} l ${P(x2, y2 - c)} ${P(x2 - c, y2)} ${P(x2 - r, y2)} c`,
+        `${P(x + r, y2)} l ${P(x + c, y2)} ${P(x, y2 - c)} ${P(x, y2 - r)} c`,
+        `${P(x, y + r)} l ${P(x, y + c)} ${P(x + c, y)} ${P(x + r, y)} c h`, mode].join(' '));
+    }
     circle(cx, cy, r, mode = 'S') {
       const c = 0.5523 * r;
       this.ops.push([
@@ -107,8 +114,14 @@
     duo: { perPage: 2, name: '2 gemischt', sizes: [[9, 9], [14, 14]] },
     gross: { perPage: 1, name: '1 groß', sizes: [[16, 22]] },
   };
-  const M = { side: 8, top: 5, bottom: 12 };   // Seitenränder A5 in mm
+  const M = { side: 8, top: 5, bottom: 12 };   // Seitenränder A5 in mm, aus ihnen folgt die Rasterweite
   const LABEL = 5.5;                             // Platz für Raute + Nummer unter dem Rahmen
+  // Senkrechte Verteilung: Kopfzeile mit Titel und Seitenzahl, darunter Luft, die Rätsel rücken dafür etwas zusammen.
+  // Rasterweite und Rahmengrößen hängen davon nicht ab.
+  const HEAD = 9.2;                              // Grundlinie der Kopfzeile
+  const FIRST = 16.5;                            // Oberkante des ersten Rätsels, wenn genug Platz ist
+  const END = PH - 4.5 - 4.2;                    // tiefste Rahmenunterkante (Nummer darunter, dann Rand)
+  const TIGHT = 6.5;                             // kleinster Abstand zweier Rahmen untereinander
   const GAP = 2;                                 // Mindestabstand zwischen Rätseln
   const PAD = 0.72;                              // Rahmenabstand in Rasterweiten
   // Perforationsstreifen am Bund: Breite in mm (0 = aus)
@@ -138,25 +151,26 @@
 
   // Rahmen-Positionen (mm, relativ zur A5-Seite) je Layout
   function slots(layout, side, sizes, perf) {
-    const aw = awOf(perf), ah = AH;
+    const aw = awOf(perf);
     const x0 = M.side + (side === 1 ? (+perf || 0) : 0);       // Streifen liegt am Bund (rechte Seite: links)
     const fr = ([w, h]) => ({ cell: CELL, fw: ext(w), fh: ext(h) });
     const res = [];
     if (layout === 'klein') {
       const f = fr(sizes[0]);
-      const gapX = (aw - 2 * f.fw) / 3, gapY = (ah - 3 * (f.fh + LABEL)) / 2;
+      const gapX = (aw - 2 * f.fw) / 3, step = (END - f.fh - FIRST) / 2;
       for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++)
-        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: M.top + r * (f.fh + LABEL + gapY), ...f });
+        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: FIRST + r * step, ...f });
     } else if (layout === 'mittel' || layout === 'duo') {
       // wie im Heft versetzt: linke Seite oben links/unten rechts, rechte Seite gespiegelt
       const a = fr(sizes[0]), b = fr(sizes[1]);
       const inset = Math.min(6, (aw - Math.max(a.fw, b.fw)) / 2);
       const ta = side === 0 ? x0 + inset : x0 + aw - inset - a.fw, tb = side === 0 ? x0 + aw - inset - b.fw : x0 + inset;
-      res.push({ x: ta, y: M.top, ...a });
-      res.push({ x: tb, y: M.top + ah - LABEL - b.fh, ...b });
+      const yb = END - b.fh;
+      res.push({ x: ta, y: Math.min(FIRST, yb - TIGHT - a.fh), ...a });
+      res.push({ x: tb, y: yb, ...b });
     } else {
       const f = fr(sizes[0]);
-      res.push({ x: x0 + (aw - f.fw) / 2, y: M.top + (ah - LABEL - f.fh) / 2, ...f });
+      res.push({ x: x0 + (aw - f.fw) / 2, y: (FIRST + END - f.fh) / 2, ...f });
     }
     return res;
   }
@@ -173,6 +187,38 @@
     }
   }
 
+  // Dinge im Wasser: Felsen, Bojen, Mautstellen, Schiffe
+  function drawItems(pg, p, cx, cy, cell) {
+    const shape = (x, y, s, pts) => pg.poly(pts.map(([u, v]) => [cx(x) + u * s, cy(y) + v * s]), 'B');
+    pg.stroke(0); pg.lw(Math.max(0.15, cell * 0.028));
+    for (const [x, y] of p.rocks || []) { pg.fill(0.45); shape(x, y, cell * 0.34, [[-1, .5], [-.75, -.35], [-.1, -.82], [.62, -.55], [1, .2], [.6, .74], [-.45, .8]]); }
+    for (const [x, y] of p.buoys || []) { pg.fill(0.6); pg.circle(cx(x), cy(y), cell * 0.3, 'B'); pg.fill(1); pg.circle(cx(x), cy(y), cell * 0.14, 'B'); }
+    for (const [x, y, n] of p.toll || []) {
+      pg.fill(0.86); shape(x, y, cell * 0.42, [[0, -1], [1, 0], [0, 1], [-1, 0]]);
+      const fs = cell * 0.5 * K, s = String(n);
+      pg.fill(0); pg.text('F2', fs, cx(x) - textW('F2', fs, s) / 2, cy(y) + 0.359 * fs / K, s);
+    }
+    for (const [x, y] of p.ships || []) {
+      pg.fill(0.35); shape(x, y, cell, [[-.38, .1], [.4, .1], [.27, .33], [-.25, .33]]);
+      pg.fill(0.8); shape(x, y, cell, [[.03, -.38], [.03, .04], [.32, .04]]); shape(x, y, cell, [[-.04, -.28], [-.04, .04], [-.26, .04]]);
+    }
+  }
+  // Gelöste Brücken der Spielarten, auch schräg, dreifach, gekreuzt oder über den Rand (dann am Rahmen abgeschnitten)
+  function drawLines(pg, p, cx, cy, cell, o, box) {
+    const lw = Math.max(0.25, cell * (o.ink ? 0.07 : 0.045)), GAPS = { 1: [0], 2: [-.13, .13], 3: [-.2, 0, .2] };
+    for (const { v, dx, dy, seg, wrap, over } of p.lines) {
+      const len = Math.hypot(dx, dy), nx = -dy / len * cell, ny = dx / len * cell;
+      if (wrap) { pg.save(); pg.clip(...box); }
+      for (const [x1, y1, x2, y2] of seg) {
+        if (over) { pg.stroke(1); pg.lw(((v - 1) * 0.26 + 0.18) * cell); pg.line(cx(x1), cy(y1 + 0.45 * dy), cx(x2), cy(y2 - 0.45 * dy)); }
+        if (o.ink) pg.rgbS(o.ink); else pg.stroke(0);
+        pg.lw(lw);
+        for (const g of GAPS[v]) pg.line(cx(x1) + nx * g, cy(y1) + ny * g, cx(x2) + nx * g, cy(y2) + ny * g);
+      }
+      if (wrap) pg.restore();
+    }
+  }
+
   function drawPuzzle(pg, ox, slot, p, nr, solution, o = {}) {
     const { x, y, cell, fw, fh } = slot;
     const gx = ox + x + PAD * cell, gy = y + PAD * cell;
@@ -182,11 +228,20 @@
     if (o.paper) { pg.fill(1); pg.rect(ox + x, y, fw, fh, 'B'); } else pg.rect(ox + x, y, fw, fh);
     // gepunktetes Hilfsraster durch die Inselmitten
     pg.stroke(0.45); pg.lw(0.16); pg.cap(1); pg.dash(0.01, 0.62);
-    for (let i = 0; i < p.w; i++) pg.line(cx(i), cy(0), cx(i), cy(p.h - 1));
-    for (let j = 0; j < p.h; j++) pg.line(cx(0), cy(j), cx(p.w - 1), cy(j));
+    const ex = p.mode === 'ring' ? PAD * cell : 0;             // Ringwelt: das Raster läuft bis an den Rahmen
+    for (let i = 0; i < p.w; i++) pg.line(cx(i), cy(0) - ex, cx(i), cy(p.h - 1) + ex);
+    for (let j = 0; j < p.h; j++) pg.line(cx(0) - ex, cy(j), cx(p.w - 1) + ex, cy(j));
+    if (p.mode === 'diag') {
+      pg.stroke(0.55); pg.lw(0.14); pg.dash(0.01, 0.9);
+      const diag = (x1, y1, x2, y2) => { if (x2 > x1) pg.line(cx(x1), cy(y1), cx(x2), cy(y2)); };
+      for (let k = 1 - p.h; k < p.w; k++) { const a = Math.max(0, k), b = Math.min(p.w - 1, p.h - 1 + k); diag(a, a - k, b, b - k); }
+      for (let k = 0; k <= p.w + p.h - 2; k++) { const a = Math.max(0, k - p.h + 1), b = Math.min(p.w - 1, k); diag(a, k - a, b, k - b); }
+    }
     pg.dash(0); pg.cap(0);
     const r = cell * 0.43;
-    if (solution) {
+    drawItems(pg, p, cx, cy, cell);
+    if (solution && p.lines) drawLines(pg, p, cx, cy, cell, o, [ox + x, y, fw, fh]);
+    else if (solution) {
       if (o.ink) pg.rgbS(o.ink); else pg.stroke(0);
       pg.lw(Math.max(0.25, cell * (o.ink ? 0.07 : 0.045)));
       const off = cell * 0.13;
@@ -202,35 +257,51 @@
     // Inseln
     const fs = cell * 0.72 * K;               // Schriftgröße in pt
     pg.lw(Math.max(0.18, cell * 0.038)); pg.stroke(0);
-    for (const [ix, iy, n] of p.islands) {
-      pg.fill(1); pg.circle(cx(ix), cy(iy), r, 'B');
+    p.islands.forEach(([ix, iy, n], i) => {
+      const l = p.cells ? p.cells[i] : [[ix, iy]], [ex, ey] = l[l.length - 1];   // große Inseln: mehrere Felder
+      pg.fill(p.col && p.col[i] ? 0.76 : 1);
+      if (l.length > 1) pg.pill(cx(ix) - r, cy(iy) - r, cx(ex) - cx(ix) + 2 * r, cy(ey) - cy(iy) + 2 * r, r, 'B');
+      else pg.circle(cx(ix), cy(iy), r, 'B');
       pg.fill(0);
-      const s = String(n);
-      pg.text('F1', fs, cx(ix) - textW('F1', fs, s) / 2, cy(iy) + 0.359 * fs / K, s);
-    }
+      const s = p.hid && p.hid.includes(i) && (!solution || o.keepHidden) ? '?' : String(n);
+      const ns = s.length > 1 && l.length < 2 ? fs * 0.8 : fs;                    // 10 und mehr: kleiner, damit es in den Kreis passt
+      pg.text('F1', ns, (cx(ix) + cx(ex)) / 2 - textW('F1', ns, s) / 2, (cy(iy) + cy(ey)) / 2 + 0.359 * ns / K, s);
+    });
     if (o.noLabel) return;
     // Raute + Nummer
     const ly = y + fh + 3.6;
     diamond(pg, ox + x + 0.6, ly - 0.55, 2.7, p.level);
     pg.fill(0);
-    pg.text('F2', 8.5, ox + x + 4.6, ly + 0.55, solution ? `${nr}  Lösung` : String(nr));
+    pg.text('F2', 8.5, ox + x + 4.6, ly + 0.55, String(nr));
   }
 
   function drawA5(pg, side, page) {
     const ox = side * A5W, ps = recto(side) ? 1 : 0;
     const sl = slots(page.layout, ps, page.puzzles.map(p => [p.w, p.h]), perfOn);
     page.puzzles.forEach((p, i) => drawPuzzle(pg, ox, sl[i], p, page.nrs[i], page.solution));
-    // Lösungsseite: Verweis auf die zugehörige Rätselseite, unten mittig
-    if (page.solution && page.ref != null) {
-      const cx = ox + M.side + (ps === 1 ? perfOn : 0) + awOf(perfOn) / 2;
-      pg.fill(0.35); pg.textC('F1', 8.5, cx, PH - 8, `Lösungen zu Seite ${page.ref}`); pg.fill(0);
-    }
-    // Seitenzahl außen unten
-    if (page.pageNo == null) return;
-    const s = String(page.pageNo), fs = 20;
-    const yb = PH - 6.5;
-    if (ps === 0) pg.text('F3', fs, ox + M.side, yb, s);
-    else pg.text('F3', fs, ox + A5W - M.side - textW('F3', fs, s), yb, s);
+    header(pg, side, page.name, page.pageNo, page.solution && page.ref != null ? `Lösungen zu Seite ${page.ref}` : page.solution ? 'Lösungen' : '');
+  }
+  // Kopfzeile: Titel am Bund, Seitenzahl außen
+  function header(pg, side, name, pageNo, note) {
+    const r = recto(side), L = side * A5W + M.side + (r ? perfOn : 0), R = L + awOf(perfOn), w = textW('F2', 15, name || '') + 3;
+    const put = (font, size, off, s) => (r ? pg.text(font, size, L + off, HEAD, s) : pg.textR(font, size, R - off, HEAD, s));
+    pg.fill(0); put('F2', 15, 0, name || '');
+    if (note) { pg.fill(0.35); put('F1', 10, w, note); pg.fill(0); }
+    if (pageNo == null) return;
+    if (r) pg.textR('F3', 20, R, HEAD, String(pageNo)); else pg.text('F3', 20, L, HEAD, String(pageNo));
+  }
+  // Anleitung: je Regel ein kleines gelöstes Beispiel und der Text daneben
+  const GUIDE = 5;   // Regeln je Seite
+  function drawGuide(pg, side, page) {
+    header(pg, side, 'Anleitung', page.pageNo);
+    const x = side * A5W + M.side + (recto(side) ? perfOn : 0), box = 29, tx = x + box + 6, tw = awOf(perfOn) - box - 6;
+    page.items.forEach((it, i) => {
+      const p = it.puzzle, cell = box / Math.max(span(p.w), span(p.h)), y = 17 + i * 37;
+      drawPuzzle(pg, 0, { x, y, cell, fw: cell * span(p.w), fh: cell * span(p.h) }, p, 0, true, { noLabel: true, keepHidden: true });
+      pg.fill(0); pg.text('F2', 12, tx, y + 4, it.name);
+      let ty = y + 10;
+      for (const t of it.rules) { for (const l of wrap('F1', 9.5, t, tw)) { pg.text('F1', 9.5, tx, ty, l); ty += 4.4; } ty += 1; }
+    });
   }
 
   // ------------------------------------------------------------ Umschlag (Design „Seitenband“)
@@ -285,18 +356,34 @@
 
   // Seitenband – breiter Streifen in der Bandfarbe rechts mit senkrechter Bandnummer
   function cSeite(pg, ox, c, acc) {
-    classicBg(pg, ox, [[18, 186, 10, '4'], [96, 20, 7, '1']]);
+    classicBg(pg, ox, [[96, 20, 7, '1']]);
     const on = onAcc(acc), bw = 34;
     pg.rgbF(acc); pg.rect(ox + A5W - bw, 0, bw, PH, 'f');
     title(pg, ox + 12, 40, C.ink, 46, true, C.ink2);
-    if (c.puzzle) sheet(pg, c.puzzle, ox + 62, 112, 86, 2);
+    if (c.puzzle) sheet(pg, c.puzzle, ox + 62, 100, 86, 2);
     pg.save(); pg.rotate(90, ox + A5W - 9, 196);
     pg.rgbF(on); pg.text('F2', 9, ox + A5W - 9, 196, 'BAND', 2);
     pg.text('F2', 64, ox + A5W - 9 + 18, 196, bandNum(c), -2);
     pg.restore();
-    pg.rgbF(C.ink); pg.text('F2', 9, ox + 12, 182, levelsText(c));
-    pg.rgbF(C.ink2); pg.text('F1', 8.5, ox + 12, 188, `${c.count} Rätsel`);
-    seal(pg, ox + 92, 168, 12, acc, on, sealText(c));
+    seal(pg, ox + 97, 143, 12, acc, on, sealText(c));
+    coverList(pg, ox + 12, c);
+  }
+
+  // Inhalt des Hefts: je Rätselart eine Insel, die Zahl darin ist die Anzahl der Rätsel. Ab sechs Arten zwei Spalten.
+  function coverList(pg, x, c) {
+    const T = c.types || [], two = T.length > 5, rows = two ? Math.ceil(T.length / 2) : T.length;
+    const y0 = two ? 166.5 : 168, step = two ? 5.9 : 7.6, r = two ? 2.6 : 3.2, fs = two ? 10.5 : 13;
+    const head = `${c.count} Rätsel` + (T.length > 1 ? ` in ${T.length} Arten` : '');
+    pg.rgbF(C.ink); pg.text('F2', 12, x, 158, head);
+    pg.rgbF(C.ink2); pg.text('F1', 9.5, x + textW('F2', 12, head) + 3, 158, levelsText(c));
+    T.forEach(([name, n], i) => {
+      const cx = x + r + (i >= rows ? 49 : 0), cy = y0 + (i % rows) * step, s = String(n), ns = [1.35, 1.15, 0.95, 0.75][s.length - 1] * r * K;
+      pg.rgbS(C.ink);
+      if (i % rows < rows - 1 && i < T.length - 1) { pg.lw(0.45); pg.line(cx, cy + r, cx, cy + step - r); }
+      pg.fill(1); pg.lw(0.35); pg.circle(cx, cy, r, 'B');
+      pg.rgbF(C.ink); pg.textC('F2', ns, cx, cy + 0.359 * ns / K, s);
+      pg.text(two ? 'F1' : 'F2', fs, cx + r + 3, cy + 0.35 * fs / K, name);
+    });
   }
 
   function drawCover(pg, ox, c) {
@@ -312,7 +399,7 @@
     pg.rgbF(acc); pg.rect(ox, 0, A5W, 14, 'f');
     pg.rgbF(on); pg.text('F2', 8, ox + 13, 9, c.band ? `BAND ${c.band}` : 'HASHI', 2);
     pg.rgbF(C.ink); pg.text('F2', 26, ox + 13, 36, 'Hashi', -0.3);
-    const intro = `Ein Netz aus Inseln, ein paar Zahlen und ein Stift – mehr braucht es nicht. Hashi ist schnell erklärt und lässt einen trotzdem lange tüfteln. Dieses Heft enthält ${c.count} Rätsel${c.levels ? ' (' + c.levels + ')' : ''}, jedes mit genau einer Lösung, die sich allein durch Nachdenken finden lässt.`;
+    const intro = `Ein Netz aus Inseln, ein paar Zahlen und ein Stift – mehr braucht es nicht. Hashi ist schnell erklärt und lässt einen trotzdem lange tüfteln. Dieses Heft enthält ${c.count} Rätsel${c.levels ? ' (' + c.levels + ')' : ''}, jedes mit genau einer Lösung, die sich allein durch Nachdenken finden lässt.${c.guide ? ' Die Regeln der weiteren Rätselarten stehen vorn in der Anleitung.' : ''}`;
     let y = 47;
     pg.rgbF(C.ink);
     for (const l of wrap('F1', 9.8, intro, A5W - 26)) { pg.text('F1', 9.8, ox + 13, y, l); y += 5; }
@@ -341,6 +428,7 @@
     if (!page || page.type === 'blank') return;
     if (page.type === 'cover') drawCover(pg, side * A5W, page);
     else if (page.type === 'back') drawBack(pg, side * A5W, page);
+    else if (page.type === 'guide') drawGuide(pg, side, page);
     else if (page.type === 'info') drawInfo(pg, side, page);
     else if (page.type === 'tips') drawTips(pg, side, page);
     else drawA5(pg, side, page);
@@ -451,7 +539,7 @@
     return buildPdf(pages, opts.title || 'Hashi');
   }
 
-  const api = { render, impose, LAYOUTS, slots, sizesFor, cellFor };
+  const api = { render, impose, LAYOUTS, slots, sizesFor, cellFor, GUIDE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HashiPDF = api;
 })(typeof self !== 'undefined' ? self : this);

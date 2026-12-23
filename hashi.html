@@ -41,6 +41,21 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .stp b{min-width:20px;text-align:center;font:500 16px "Geist Mono",monospace;color:var(--dim)}
 .stp b.nz{color:var(--gold)}
 .dm{width:11px;height:11px;flex:none}
+#md{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:8px 16px;text-align:left;background:var(--panel);border:1px solid var(--gold);border-radius:14px}
+#md b{display:block;font-size:17px;font-weight:600}
+#md small,.bk small{display:block;color:var(--dim);font-size:13px;line-height:1.35;margin-top:2px}
+#md svg{flex:none;color:var(--gold);transition:transform .2s}
+#md[aria-expanded=true] svg{transform:rotate(180deg)}
+#mds{margin-top:8px;padding:2px 12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#mds h3{margin:12px 0 6px;font-size:13px;font-weight:400;color:var(--dim)}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mg button{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:11px;background:var(--tile);border:1px solid var(--line);font-size:15px;text-align:left}
+.mg button.on{background:var(--gold-d);border-color:var(--gold)}
+.mg b,.bk b.n{color:var(--gold);font-weight:600}
+#book{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.bk{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:8px 14px;text-align:left;background:transparent;border-top:1px solid var(--line);font-size:15px}
+.bk:first-child{border-top:0}.bk.on{background:var(--gold-d)}
+.bk span b{font-weight:600}.bk b.n{flex:none;font-weight:500;font-size:14px}
 #sum{color:var(--dim);font-size:13px;text-align:center;margin:10px 0 0;min-height:18px}
 .tgl{display:flex;align-items:center;gap:12px;height:46px;font-size:15px;color:var(--tx);padding:0;background:transparent;border:0;width:100%;text-align:left}
 .sw{position:relative;width:52px;height:30px;border-radius:999px;background:var(--tile);border:1px solid var(--line);flex:none;transition:.2s}
@@ -87,10 +102,16 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div id="ver"></div>
   <h1>Brücken <span>Generator</span></h1>
   <p class="sub">Brückenrätsel als A4-PDF, je zwei A5-Seiten nebeneinander.</p>
-  <div class="lbl">Seiten je Layout und Schwierigkeit</div>
+  <div class="lbl">Spielart</div>
+  <button id="md" aria-expanded="false" aria-controls="mds"><span><b id="mdn"></b><small id="mdd"></small></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div id="mds" hidden></div>
+  <div class="lbl" id="tblh"></div>
   <div class="tbl" id="tbl"></div>
+  <div class="lbl" id="bookh">Dein Heft</div>
+  <div id="book"></div>
   <div id="sum"></div>
   <div class="lbl">Optionen</div>
+  <button class="tgl" id="ogui" role="switch"><span class="sw"></span>Anleitung mit den Regeln</button>
   <button class="tgl" id="osol" role="switch"><span class="sw"></span>Lösungsseiten anhängen</button>
   <div class="cl">Druck</div>
   <div class="df" id="omode"></div>
@@ -115,7 +136,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <p class="hint">Jedes Rätsel hat genau eine Lösung. Das wird beim Erzeugen mit einem Löser geprüft, der nur zwingende Schlüsse zieht.</p>
 </section>
 <div id="toast"></div>
-<script>
+<script id="s-core">
 /* Hashi (Brückenrätsel): Generator, Löser, Eindeutigkeitsprüfung.
    Läuft im Browser (Web Worker) und in Node (für Tests). */
 (function (root) {
@@ -272,6 +293,29 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     return true;
   }
 
+  // Runden-Maß für die Schwierigkeit: Wie oft bleibt man mit den einfachen Regeln stecken und muss
+  // vorausdenken? Je Runde werden alle Vorausdenk-Schlüsse gesammelt, die im aktuellen Stand möglich sind
+  // (breite = wie viele es gab, wenige = schwer zu finden), danach wird normal weitergeschlossen.
+  function hardRounds(m, lo, hi, prop) {
+    let rounds = 0, width = 0;
+    for (;;) {
+      const D = [];
+      for (let e = 0; e < m.E; e++) {
+        if (lo[e] === hi[e]) continue;
+        for (const v of [lo[e], hi[e]]) {
+          const l2 = lo.slice(), h2 = hi.slice();
+          l2[e] = h2[e] = v;
+          if (!prop(l2, h2)) D.push([e, v === lo[e]]);
+        }
+      }
+      if (!D.length) break;
+      for (const [e, low] of D) { if (low) lo[e]++; else hi[e]--; }
+      if (!prop(lo, hi)) return { ok: false, rounds, width };
+      rounds++; width += D.length;
+    }
+    return { ok: true, rounds, width: rounds ? width / rounds : 0 };
+  }
+
   function initDomains(m) {
     const lo = new Int8Array(m.E), hi = new Int8Array(m.E);
     for (let e = 0; e < m.E; e++) hi[e] = Math.min(2, m.need[m.ea[e]], m.need[m.eb[e]]);
@@ -390,7 +434,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
   // Erzeugt ein eindeutiges Rätsel. Mehrdeutige Stellen werden repariert, indem die
   // geplante Lösung an einer unentschiedenen Brücke geändert wird.
-  function generate(w, h, level, seed, maxAttempts = 400) {
+  // opts.minRounds: für „schwer“ mindestens so viele Vorausdenk-Runden (siehe hardRounds), opts.maxWidth: höchstens
+  // so viele gleichzeitig mögliche Vorausdenk-Schlüsse je Runde im Schnitt. Ohne opts unverändert (PDF-Generator).
+  function generate(w, h, level, seed, maxAttempts = 400, opts) {
     const cfg = LEVELS[level];
     const rng = mulberry32(seed);
     const target = Math.max(4, Math.floor(w * h * DENSITY));
@@ -432,11 +478,16 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
             const low = logicSolve(m, cfg.tier - 1);
             let open = 0; for (let e = 0; e < m.E; e++) if (low.lo[e] !== low.hi[e]) open++;
             if (low.solved || open < cfg.open * m.E) break;
+            if (cfg.tier === 3 && opts && opts.minRounds) {
+              const hr = hardRounds(m, low.lo, low.hi, (l, h) => propagate(m, l, h));
+              if (!hr.ok || hr.rounds < opts.minRounds || (opts.maxWidth && hr.width > opts.maxWidth)) break;
+              res.rounds = hr.rounds; res.width = hr.width;
+            }
           }
           const islands = P.map((p, i) => [p[0], p[1], need[i]]);
           const solution = [];
           for (let e = 0; e < m.E; e++) if (sol[e] > 0) solution.push([m.ea[e], m.eb[e], sol[e]]);
-          return { w, h, level, islands, solution, steps: res.steps, attempts: attempt + 1 };
+          return { w, h, level, islands, solution, steps: res.steps, rounds: res.rounds, width: res.width, attempts: attempt + 1 };
         }
         // Reparatur an einer unentschiedenen Brücke
         const und = [];
@@ -468,10 +519,473 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     return true;
   }
 
-  const api = { generateLayout, generate, buildModel, countSolutions, logicSolve, checkSolution, mulberry32, LEVELS };
+  const api = { hardRounds, propagate, generateLayout, generate, buildModel, countSolutions, logicSolve, checkSolution, mulberry32, LEVELS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HashiCore = api;
 })(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script id="s-var">
+const HashiVar=(()=>{const module={exports:{}};
+// ---- Spielarten (Varianten) ----
+// Alle Spielarten nutzen dasselbe Modell: Kanten zwischen Inseln mit Wegpunkten (für Kreuzungen) und Zeichen-Segmenten.
+// p.mode: Schlüssel aus MD · p.rocks: [[x,y]] · p.col: Farbe je Insel (0/1)
+// p.hid: Inseln mit „?“ · p.sv: Lösung je Kante (in der Reihenfolge von buildV)
+// p.buoys, p.ships: [[x,y]] · p.toll: [[x,y,Zahl]] · p.big: [[Insel,Breite,Höhe]], Inselfeld x,y ist oben links
+// p.fl: Höhe einer Etage (Brett = obere Etage, eine Zeile Abstand, untere Etage) · p.stairs: Inseln auf beiden Etagen
+// p.fog: {r,s:[[x,y]]} anfangs freie Stellen im Nebel · p.clr: Inseln, um die sich der Nebel schon gelichtet hat
+// Klassische Rätsel kommen aus HashiCore.generate. Für die anderen Spielarten gibt es hier einen eigenen Löser,
+// der die Zusatzregeln kennt, und einen Generator, der nur Rätsel mit genau einer Lösung liefert.
+// n: Name, d: kurze Zeile in der Liste, r: Regel oben in der Anleitung
+const MD={
+  classic:{n:"Klassisch",d:"Waagerecht, senkrecht, höchstens doppelt",r:""},
+  felsen:{n:"Felsen",d:"Felsen im Wasser sperren den Weg",r:"Im Wasser liegen Felsen. Über einen Felsen führt keine Brücke, eine Insel dahinter musst du auf einem anderen Weg erreichen."},
+  drei:{n:"Drei Brücken",d:"Bis zu drei Brücken zwischen zwei Inseln",r:"Zwischen zwei Inseln dürfen bis zu drei Brücken liegen. Jedes Wischen legt eine Brücke mehr, nach der dritten wird die Verbindung wieder entfernt."},
+  frage:{n:"Fragezeichen",d:"Manche Inseln verraten ihre Zahl nicht",r:"Eine Insel mit „?“ verrät ihre Zahl nicht. Sie braucht mindestens eine Brücke, wie viele genau, ergibt sich aus den anderen Inseln."},
+  baum:{n:"Ohne Kreis",d:"Kein Rundweg, jede Insel auf genau einem Weg",r:"Die Brücken dürfen keinen Rundweg bilden: Von jeder Insel führt genau ein Weg zu jeder anderen. Eine doppelte Brücke zählt dabei nicht als Rundweg."},
+  kreuz:{n:"Kreuzungen",d:"Brücken dürfen übereinander führen",r:"Brücken dürfen übereinander führen und sich kreuzen. Alle anderen Regeln bleiben gleich."},
+  netze:{n:"Zwei Netze",d:"Gold und Violett bilden je ein eigenes Netz",r:"Goldene und violette Inseln bilden je ein eigenes Netz. Brücken verbinden nur Inseln gleicher Farbe und dürfen sich auch zwischen den Netzen nicht kreuzen."},
+  diag:{n:"Diagonalen",d:"Brücken auch schräg im 45°-Winkel",r:"Brücken laufen auch schräg im 45°-Winkel. Du wischst dafür in acht Richtungen. Auch schräge Brücken dürfen sich nicht kreuzen."},
+  ring:{n:"Ringwelt",d:"Brücken führen über den Rand hinaus",r:"Das Brett ist an den Rändern verbunden: Eine Brücke darf am Rand hinaus und auf der gegenüberliegenden Seite wieder herein. Solche Brücken siehst du im Streifen um das Brett."},
+  bojen:{n:"Bojen",d:"Über jede Boje muss eine Brücke führen",r:"Im Wasser schwimmen Bojen. Über jede Boje muss am Ende eine Brücke führen, einfach oder doppelt. Eine überbrückte Boje wechselt die Farbe."},
+  schiffe:{n:"Schiffe",d:"Jedes Schiff braucht freie Fahrt zum Rand",r:"Jedes Schiff muss den Rand des Bretts erreichen können. Es fährt waagerecht und senkrecht über freies Wasser, nicht schräg. Inseln und Brücken versperren ihm den Weg, und über das Schiff selbst führt keine Brücke. Ein eingeschlossenes Schiff wird rot."},
+  maut:{n:"Maut",d:"Rauten zählen die Brücken ringsum",r:"Die Zahl in einer Raute sagt, auf wie vielen der vier Felder direkt daneben (oben, unten, links, rechts) eine Brücke liegt. Eine doppelte Brücke zählt dabei einfach, Inseln zählen nicht. Über die Raute selbst führt keine Brücke."},
+  gross:{n:"Große Inseln",d:"Lange Inseln mit mehr Anlegestellen",r:"Manche Inseln sind zwei oder drei Felder lang. An jedem ihrer Felder können Brücken anlegen, auch mehrere nebeneinander zur selben Nachbarinsel. Die Zahl zählt alle Brücken der ganzen Insel."},
+  etagen:{n:"Zwei Etagen",d:"Zwei Bretter, durch Treppen verbunden",r:"Zwei Bretter liegen übereinander. Eckige Inseln sind Treppen: Sie stehen auf beiden Etagen an derselben Stelle und haben auf jeder mindestens eine Brücke. Ihre Zahl zählt die Brücken beider Etagen zusammen. Über die Treppen müssen alle Inseln ein einziges Netz bilden."},
+  nebel:{n:"Nebel",d:"Fertige Inseln lichten den Nebel",r:"Anfangs siehst du nur einen Teil des Bretts. Von den nächsten Inseln im Nebel erkennst du den Umriss, aber keine Zahl. Bis dorthin kannst du schon bauen. Hat eine Insel genau die richtigen Brücken, lichtet sich der Nebel um sie herum und bei den verbundenen Inseln. Bleibt er liegen, stimmt dort noch etwas nicht. Raten musst du nie."}};
+// Reihenfolge in Auswahl und Bestenliste: Ähnliches beieinander, von klassisch bis ganz anders. [Überschrift, Spielarten]
+const GRP=[["Original",["classic"]],["Streng",["baum","netze"]],["Im Wasser",["felsen","bojen","maut","schiffe"]],["Andere Brücken",["drei","kreuz","diag"]],["Andere Hinweise",["frage","nebel"]],["Ganz anders",["gross","ring","etagen"]]],MDK=GRP.flatMap(g=>g[1]);
+const hk=(m,z)=>m&&m!=="classic"?m+"-"+z:z;
+const MXB=m=>m==="drei"?3:2;
+
+function buildV(p){
+  const w=p.w,h=p.h,I=p.islands,n=I.length,mode=p.mode||"classic",wrap=mode==="ring",col=p.col||[];
+  // Felder je Insel: meist eins, große Inseln mehrere, Treppen eins je Etage
+  const cells=I.map(q=>[[q[0],q[1]]]);
+  for(const [i,bw,bh] of p.big||[]){cells[i]=[];for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)cells[i].push([I[i][0]+x,I[i][1]+y])}
+  for(const i of p.stairs||[])cells[i].push([I[i][0],I[i][1]+p.fl+1]);
+  const pos=new Map();cells.forEach((l,i)=>l.forEach(c=>pos.set(c[1]*w+c[0],i)));
+  const rock=new Set([...(p.rocks||[]),...(p.ships||[]),...(p.toll||[])].map(r=>r[1]*w+r[0]));
+  if(p.fl)for(let x=0;x<w;x++)rock.add(p.fl*w+x);
+  const dirs=mode==="diag"?[[1,0],[0,1],[1,1],[1,-1]]:[[1,0],[0,1]];
+  const ea=[],eb=[],keys=[],dir=[],len=[],wr=[],sig=[],pa=[],pb=[];
+  for(let i=0;i<n;i++)for(const c0 of cells[i])dirs.forEach(([dx,dy],di)=>{let x=c0[0],y=c0[1],L=0,k=[],wd=false;
+    for(let s=0;s<Math.max(w,h);s++){
+      let nx=x+dx,ny=y+dy;
+      if(dx===1&&dy!==0)k.push("d"+(2*x+1)+","+(2*y+dy));      // Mittelpunkt eines Diagonalschritts
+      if(nx<0||nx>=w||ny<0||ny>=h){if(!wrap)return;nx=(nx+w)%w;ny=(ny+h)%h;wd=true}
+      L++;x=nx;y=ny;
+      if(rock.has(y*w+x))return;
+      const j=pos.get(y*w+x);
+      if(j!==undefined){if(j===i)return;if(mode==="netze"&&(col[i]|0)!==(col[j]|0))return;
+        ea.push(i);eb.push(j);keys.push(k);dir.push([dx,dy]);len.push(L);wr.push(wd);pa.push(c0);pb.push([x,y]);sig.push(i+"-"+j+"-"+di+(mode==="gross"||mode==="etagen"?"@"+(di?x:y):"")+(wd?"w":""));return}
+      k.push("p"+x+","+y)}});
+  const E=ea.length,xo=Array.from({length:E},()=>[]),own=new Map();
+  for(let e=0;e<E;e++)for(const k of keys[e]){if(!own.has(k))own.set(k,[]);own.get(k).push(e)}
+  for(const l of own.values())for(let a=0;a<l.length;a++)for(let b=a+1;b<l.length;b++){xo[l[a]].push(l[b]);xo[l[b]].push(l[a])}
+  const cross=mode==="kreuz"?xo.map(()=>[]):xo;
+  const inc=Array.from({length:n},()=>[]);for(let e=0;e<E;e++){inc[ea[e]].push(e);inc[eb[e]].push(e)}
+  // Zeichen-Segmente in Gitterkoordinaten; über den Rand: zwei Stücke, die am Rand abgeschnitten werden
+  const seg=[];for(let e=0;e<E;e++){const a=pa[e],b=pb[e],[dx,dy]=dir[e],L=len[e];
+    seg.push(wr[e]?[[a[0],a[1],a[0]+dx*L,a[1]+dy*L],[b[0]-dx*L,b[1]-dy*L,b[0],b[1]]]:[[a[0],a[1],b[0],b[1]]])}
+  const need=I.map(q=>q[2]);
+  const m={n,E,ea,eb,inc,cross,xo,dir,wr,seg,sig,need,keys,cells,pa,pb,mx:MXB(mode)};
+  // Treppen: Brücken je Etage; in der Lösung braucht jede Treppe auf beiden Etagen mindestens eine
+  if(p.stairs)m.stf=p.stairs.flatMap(i=>[0,1].map(k=>inc[i].filter(e=>(pa[e][1]>p.fl?1:0)===k)));
+  if(p.buoys)m.by=p.buoys.map(([x,y])=>own.get("p"+x+","+y)||[]);
+  // Neben einer Mautstelle liegt je Seite höchstens eine mögliche Brücke (quer dazu), q[2] ist die Zahl
+  if(p.toll)m.tl=p.toll.map(q=>({q,e:[[1,0],[-1,0],[0,1],[0,-1]].flatMap(([dx,dy])=>own.get("p"+(q[0]+dx)+","+(q[1]+dy))||[])}));
+  if(p.ships){m.w=w;m.h=h;m.sh=p.ships.map(q=>q[1]*w+q[0]);m.wall=new Uint8Array(w*h);for(const c of pos.keys())m.wall[c]=1;
+    m.ec=keys.map(k=>k.filter(s=>s[0]==="p").map(s=>{const [x,y]=s.slice(1).split(",").map(Number);return y*w+x}))}
+  return m}
+// Schiffe: kürzester Weg (Felder) vom Feld s über freies Wasser bis zu einem Randfeld, sonst null. bl: gesperrte Felder
+function shipWay(m,bl,s){const{w,h}=m,from=new Int32Array(w*h).fill(-1),q=[s];from[s]=s;
+  for(let k=0;k<q.length;k++){const c=q[k],x=c%w,y=(c-x)/w;
+    if(!x||!y||x===w-1||y===h-1){const r=[c];let a=c;while(from[a]!==a)r.push(a=from[a]);return r.reverse()}
+    for(const d of [c-1,c+1,c-w,c+w])if(from[d]<0&&!bl[d]){from[d]=c;q.push(d)}}
+  return null}
+const shipBl=(m,v)=>{const b=m.wall.slice();for(let e=0;e<m.E;e++)if(v[e]>0)for(const c of m.ec[e])b[c]=1;return b};
+// Zusatzregeln der Spielart für eine Belegung: je Boje, Mautstelle und Schiff, ob sie erfüllt ist
+const xState=(m,sv)=>({by:(m.by||[]).map(l=>l.some(e=>sv[e]>0)),tl:(m.tl||[]).map(t=>t.e.filter(e=>sv[e]>0).length),sh:m.sh?(b=>m.sh.map(s=>!!shipWay(m,b,s)))(shipBl(m,sv)):[]});
+const stairOk=(m,sv)=>m.stf.every(l=>l.some(e=>sv[e]>0));
+const xOk=(m,sv)=>{if(m.stf&&!stairOk(m,sv))return false;if(!m.by&&!m.tl&&!m.sh)return true;const x=xState(m,sv);return x.by.every(a=>a)&&x.sh.every(a=>a)&&x.tl.every((a,k)=>a===m.tl[k].q[2])};
+const reToll=(m,sv)=>{for(const t of m.tl||[])t.q[2]=t.e.filter(e=>sv[e]>0).length};
+
+const svOf=(m,pairs)=>{const sv=new Int8Array(m.E),k=new Map();for(let e=0;e<m.E;e++)k.set(Math.min(m.ea[e],m.eb[e])+"-"+Math.max(m.ea[e],m.eb[e])+(m.wr[e]?"w":""),e);
+  for(const [a,b,v,w] of pairs){const e=k.get(Math.min(a,b)+"-"+Math.max(a,b)+(w?"w":""));if(e!==undefined)sv[e]=v}return Array.from(sv)};
+const recount=(p,m,sv)=>{p.islands.forEach(q=>q[2]=0);for(let e=0;e<m.E;e++)if(sv[e]){p.islands[m.ea[e]][2]+=sv[e];p.islands[m.eb[e]][2]+=sv[e]}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function compsOf(n,m,sv,skip){const p=Array.from({length:n},(_,i)=>i),f=x=>{while(p[x]!==x)x=p[x]=p[p[x]];return x};
+  for(let e=0;e<m.E;e++)if(sv[e]&&e!==skip){const a=f(m.ea[e]),b=f(m.eb[e]);if(a!==b)p[a]=b}return Array.from({length:n},(_,i)=>f(i))}
+// Lösungswerte über die Kanten-Kennung (sig) auf ein neu gebautes Modell übertragen
+const remapSv=(m0,sv,m1)=>{const v=new Map();for(let e=0;e<m0.E;e++)if(sv[e])v.set(m0.sig[e],sv[e]);return m1.sig.map(s=>v.get(s)||0)};
+
+// ---------------------------------------------------------------- Löser
+// Wie der klassische Löser (Stufe 1: Zählen und Kreuzungen, 2: + Teilnetz-Schlüsse, 3: + einen Schritt vorausdenken),
+// zusätzlich: Inseln mit „?“ (mindestens eine Brücke), bis zu drei Brücken, Netze je Farbe, kein Rundweg.
+// Alle Schlüsse sind zwingend: ist danach alles entschieden, hat das Rätsel genau eine Lösung.
+function ctxV(p,m){const n=m.n,hid=new Uint8Array(n),col=p.col||[],gs=[0,0],gsz=new Int32Array(n);
+  for(const i of p.hid||[])hid[i]=1;for(let i=0;i<n;i++)gs[col[i]|0]++;for(let i=0;i<n;i++)gsz[i]=gs[col[i]|0];
+  const z=p.free===undefined?-1:p.free;if(z>=0){hid[z]=1;gsz.fill(n-1)}return{hid,col,gsz,z,baum:p.mode==="baum"}}
+function initV(m,c){const lo=new Int8Array(m.E),hi=new Int8Array(m.E),nh=i=>c.hid[i]?m.mx:m.need[i];
+  for(let e=0;e<m.E;e++)hi[e]=Math.min(m.mx,nh(m.ea[e]),nh(m.eb[e]));return{lo,hi}}
+function localV(m,lo,hi,iso,c){const{n,E,inc,cross,need,ea,eb}=m;let ch=true;
+  while(ch){ch=false;
+    for(let i=0;i<n;i++){const ie=inc[i],nl=i===c.z?0:c.hid[i]?1:need[i],nh=c.hid[i]?99:need[i];let slo=0,shi=0;
+      for(const e of ie){slo+=lo[e];shi+=hi[e]}
+      if(slo>nh||shi<nl)return false;
+      for(const e of ie){const a=Math.max(lo[e],nl-(shi-hi[e])),b=Math.min(hi[e],nh-(slo-lo[e]));if(a>b)return false;
+        if(a!==lo[e]||b!==hi[e]){slo+=a-lo[e];shi+=b-hi[e];lo[e]=a;hi[e]=b;ch=true}}}
+    for(let e=0;e<E;e++){
+      if(lo[e]>0)for(const f of cross[e])if(hi[f]>0){if(lo[f]>0)return false;hi[f]=0;ch=true}
+      const a=ea[e],b=eb[e];
+      if(iso&&!c.hid[a]&&!c.hid[b]&&c.gsz[a]>2&&hi[e]>lo[e]&&hi[e]===need[a]&&hi[e]===need[b]){hi[e]--;ch=true}}
+    if(c.baum){const p=new Int32Array(n);for(let i=0;i<n;i++)p[i]=i;const f=x=>{while(p[x]!==x)x=p[x]=p[p[x]];return x};
+      for(let e=0;e<E;e++)if(lo[e]>0){const a=f(ea[e]),b=f(eb[e]);if(a===b)return false;p[a]=b}
+      for(let e=0;e<E;e++)if(lo[e]===0&&hi[e]>0&&f(ea[e])===f(eb[e])){hi[e]=0;ch=true}}
+    if(m.by)for(const l of m.by){let k=0,f=-1;for(const e of l)if(hi[e]>0){k++;f=e}
+      if(!k)return false;if(k===1&&!lo[f]){lo[f]=1;ch=true}}
+    if(m.tl)for(const t of m.tl){let a=0,b=0;for(const e of t.e){if(lo[e]>0)a++;if(hi[e]>0)b++}
+      if(a>t.q[2]||b<t.q[2])return false;
+      if(a<b&&(a===t.q[2]||b===t.q[2]))for(const e of t.e)if(!lo[e]&&hi[e]>0){if(a===t.q[2])hi[e]=0;else lo[e]=1;ch=true}}
+    // Schiffe: Brücken, die den letzten Weg zum Rand versperren würden, fallen weg (nur Brücken auf dem kürzesten Weg kommen in Frage)
+    if(m.sh&&!ch){const bl=shipBl(m,lo);for(const s of m.sh){const way=shipWay(m,bl,s);if(!way)return false;const on=new Set(way);
+      for(let e=0;e<E;e++)if(!lo[e]&&hi[e]>0&&m.ec[e].some(c=>on.has(c))){const b=bl.slice();for(const c of m.ec[e])b[c]=1;
+        if(!shipWay(m,b,s)){hi[e]=0;ch=true}}}}}
+  return true}
+function globalV(m,lo,hi,c){const{n,E,ea,eb,inc,need}=m;
+  const U=new Int32Array(n);for(let i=0;i<n;i++)U[i]=i;const f=x=>{while(U[x]!==x)x=U[x]=U[U[x]];return x};
+  for(let e=0;e<E;e++)if(hi[e]>0)U[f(ea[e])]=f(eb[e]);
+  const r=[-1,-1];for(let i=0;i<n;i++){if(i===c.z)continue;const k=c.col[i]|0,q=f(i);if(r[k]<0)r[k]=q;else if(r[k]!==q)return false}
+  const L=new Int32Array(n);for(let i=0;i<n;i++)L[i]=i;const g=x=>{while(L[x]!==x)x=L[x]=L[L[x]];return x};
+  for(let e=0;e<E;e++)if(lo[e]>0)L[g(ea[e])]=g(eb[e]);
+  const open=new Uint8Array(n),size=new Int32Array(n);
+  for(let i=0;i<n;i++){let s=0,u=false;for(const e of inc[i]){s+=lo[e];if(hi[e]!==lo[e])u=true}
+    if(u||i===c.z||(c.hid[i]?s<1:s!==need[i]))open[g(i)]=1;size[g(i)]++}
+  for(let i=0;i<n;i++)if(g(i)===i&&!open[i]&&size[i]<c.gsz[i])return false;
+  return true}
+const propV=(m,lo,hi,t,c)=>t<2?localV(m,lo,hi,false,c):localV(m,lo,hi,true,c)&&globalV(m,lo,hi,c);
+function lookV(m,lo,hi,c,st){let pr=true;
+  while(pr){pr=false;
+    for(let e=0;e<m.E;e++){if(lo[e]===hi[e])continue;
+      for(const v of [lo[e],hi[e]]){const l2=lo.slice(),h2=hi.slice();l2[e]=h2[e]=v;
+        if(!propV(m,l2,h2,2,c)){if(v===lo[e])lo[e]++;else hi[e]--;if(!propV(m,lo,hi,2,c))return false;st.steps++;pr=true;break}}}}
+  return true}
+const doneV=(lo,hi)=>{for(let e=0;e<lo.length;e++)if(lo[e]!==hi[e])return false;return true};
+function solveV(p,m,tier){const c=ctxV(p,m),{lo,hi}=initV(m,c);
+  if(!propV(m,lo,hi,tier,c))return{ok:false};
+  if(doneV(lo,hi)||tier<3)return{ok:true,solved:doneV(lo,hi),steps:0,lo,hi};
+  const st={steps:0};if(!lookV(m,lo,hi,c,st))return{ok:false};
+  return{ok:true,solved:doneV(lo,hi),steps:st.steps,lo,hi}}
+
+// ---------------------------------------------------------------- Generator
+// Ablauf wie beim klassischen Generator: Inseln und eine geplante Lösung auslegen, die Spielart einbauen,
+// dann logisch lösen. Bleibt etwas offen, wird an einer offenen Stelle repariert (Brücke ändern, bei Felsen
+// bevorzugt einen Felsen setzen), bis das Rätsel mit den Techniken der Stufe eindeutig lösbar ist.
+const touchesAll=(pts,w,h)=>{let l=0,r=0,t=0,b=0;for(const [x,y] of pts){if(x===0)l=1;if(x===w-1)r=1;if(y===0)t=1;if(y===h-1)b=1}return l&&r&&t&&b};
+// Zwei Etagen (je w×h): zwei Auslegungen; was auf beiden an derselben Stelle liegt, wird eine Treppe
+function layFloors(w,h,cfg){const tg=Math.max(4,Math.floor(w*h*.3)),lay=()=>{for(let k=0;k<60;k++){const l=HashiCore.generateLayout(w,h,tg,Math.random,cfg.dbl,cfg.loops,1.0);if(l.pts.length>=tg*.85&&touchesAll(l.pts,w,h))return l}return null};
+  const A=lay(),B=lay();if(!A||!B)return null;
+  const at=new Map(A.pts.map((q,i)=>[q[1]*w+q[0],i])),idx=[],isl=A.pts.map(q=>[q[0],q[1],0]),stairs=[];
+  B.pts.forEach((q,i)=>{const a=at.get(q[1]*w+q[0]);if(a!==undefined){idx[i]=a;stairs.push(a)}else{idx[i]=isl.length;isl.push([q[0],q[1]+h+1,0])}});
+  if(stairs.length<2||stairs.length>Math.max(3,isl.length*.2))return null;
+  const p={w,h:2*h+1,islands:isl,mode:"etagen",fl:h,stairs},m=buildV(p),sv=new Array(m.E).fill(0);
+  const v=new Map(),put=(L,f,ix)=>{for(const [k,n] of L.bridges){const a=ix(Math.floor(k/100000)),b=ix(k%100000);v.set(f+":"+Math.min(a,b)+"-"+Math.max(a,b),n)}};
+  put(A,0,i=>i);put(B,1,i=>idx[i]);
+  for(let e=0;e<m.E;e++)sv[e]=v.get((m.pa[e][1]>h?1:0)+":"+Math.min(m.ea[e],m.eb[e])+"-"+Math.max(m.ea[e],m.eb[e]))||0;
+  // Einige Brücken weglassen, die nur einen Rundweg über die Treppen schließen: so hängen die Etagen aneinander
+  const dg=i=>m.inc[i].reduce((s,e)=>s+sv[e],0);
+  for(const e of shuf([...Array(m.E).keys()])){if(!sv[e]||Math.random()<.35||dg(m.ea[e])<=sv[e]||dg(m.eb[e])<=sv[e])continue;
+    const o=sv[e];sv[e]=0;const c=compsOf(m.n,m,sv,-1);if(c.some(x=>x!==c[0])||!stairOk(m,sv))sv[e]=o}
+  return{p,m,sv}}
+// Große Inseln: einzelne Inseln in freies Wasser oder entlang einer eigenen Brücke um ein oder zwei Felder verlängern
+function growBig(p,m,sv,want){const{w,h}=p;p.big=[];
+  for(const i of shuf([...Array(m.n).keys()])){if(p.big.length>=want)break;
+    const occ=new Map(),br=new Map();m.cells.forEach((l,k)=>l.forEach(c=>occ.set(c[1]*w+c[0],k)));
+    for(let e=0;e<m.E;e++)if(sv[e])for(const k of m.keys[e])br.set(k,e);
+    const [x0,y0]=p.islands[i],goal=Math.random()<.3?3:2;
+    for(const [dx,dy] of shuf([[1,0],[-1,0],[0,1],[0,-1]])){let k=0;
+      while(k<goal-1){const x=x0+dx*(k+1),y=y0+dy*(k+1);if(x<0||y<0||x>=w||y>=h||occ.has(y*w+x))break;
+        const e=br.get("p"+x+","+y);if(e!==undefined&&!((m.ea[e]===i||m.eb[e]===i)&&!!m.dir[e][0]===!!dx))break;
+        if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const X=x+a,Y=y+b;if(X<0||Y<0||X>=w||Y>=h)return false;const o=occ.get(Y*w+X);return o!==undefined&&o!==i}))break;
+        k++}
+      if(!k)continue;
+      p.islands[i][0]=Math.min(x0,x0+dx*k);p.islands[i][1]=Math.min(y0,y0+dy*k);p.big.push([i,dx?k+1:1,dy?k+1:1]);
+      const m1=buildV(p);sv=remapSv(m,sv,m1);m=m1;break}}
+  return{m,sv}}
+// Bojen und Schiffe müssen zur geplanten Lösung passen, Mautzahlen werden neu gezählt
+const xOkRe=(m,sv)=>{reToll(m,sv);return xOk(m,sv)};
+// Zwei Etagen: mindestens eine Etage zerfällt ohne die andere, die Treppen werden also wirklich gebraucht
+function floorsNeed(p,m,sv){return[0,1].some(f=>{const on=e=>(m.pa[e][1]>p.fl?1:0)===f,v=Array.from(sv,(x,e)=>on(e)?x:0),c=compsOf(m.n,m,v,-1),s=new Set();
+  m.cells.forEach((l,i)=>{if(l.some(q=>(q[1]>p.fl?1:0)===f))s.add(c[i])});return s.size>1})}
+function generateV(mode,w,h,level,maxAttempts){
+  const cfg=HashiCore.LEVELS[level],target=Math.max(4,Math.floor(w*h*.3)),mx=MXB(mode);
+  for(let att=0;att<(maxAttempts||400);att++){
+    let p,m,sv;
+    if(mode==="etagen"){const q=layFloors(w,h,cfg);if(!q)continue;({p,m,sv}=q)}
+    else{
+      const{pts,bridges}=HashiCore.generateLayout(w,h,target,Math.random,cfg.dbl,mode==="baum"||mode==="netze"?0:cfg.loops,1.0);
+      if(pts.length<target*.85||!touchesAll(pts,w,h))continue;
+      const order=pts.map((_,i)=>i).sort((i,j)=>pts[i][1]-pts[j][1]||pts[i][0]-pts[j][0]),re=[];order.forEach((o,k)=>re[o]=k);
+      p={w,h,islands:order.map(i=>[pts[i][0],pts[i][1],0]),mode};
+      m=buildV(p);const pairs=[];for(const [k,v] of bridges)pairs.push([re[Math.floor(k/100000)],re[k%100000],v]);
+      sv=svOf(m,pairs)}
+    const used=()=>{const s=new Set();for(let e=0;e<m.E;e++)if(sv[e])for(const k of m.keys[e])s.add(k);return s};
+    const conn=()=>{const c=compsOf(m.n,m,sv,-1),col=p.col||[],rt=[-1,-1];for(let i=0;i<m.n;i++){const k=col[i]|0;if(rt[k]<0)rt[k]=c[i];else if(rt[k]!==c[i])return false}return true};
+    // Spielart einbauen
+    if(mode==="felsen"){ // Grundbestand an Felsen auf freien Feldern ungenutzter Brücken
+      const U=used(),occ=new Set(p.islands.map(q=>q[1]*w+q[0])),cand=new Set();
+      for(let e=0;e<m.E;e++)if(!sv[e])for(const k of m.keys[e])if(k[0]==="p"&&!U.has(k))cand.add(k.slice(1));
+      p.rocks=shuf([...cand]).slice(0,Math.round(w*h*(level==="schwer"?.015:.04))).map(c=>c.split(",").map(Number)).filter(([x,y])=>!occ.has(y*w+x));
+      const m1=buildV(p);sv=remapSv(m,sv,m1);m=m1}
+    if(mode==="drei")for(let e=0;e<m.E;e++)if(sv[e]===2&&Math.random()<.5)sv[e]=3;
+    if(mode==="netze"){let best=-1,bs=0;
+      for(let e=0;e<m.E;e++)if(sv[e]){const c=compsOf(m.n,m,sv,e),k=c.filter(x=>x===c[0]).length,s=Math.min(k,m.n-k);if(s>bs){bs=s;best=e}}
+      if(bs<m.n*.3)continue;
+      const c=compsOf(m.n,m,sv,best);p.col=c.map(x=>x===c[0]?0:1);if(p.col.filter(x=>x).length>m.n/2)p.col=p.col.map(x=>1-x);
+      sv[best]=0;const m1=buildV(p);sv=remapSv(m,sv,m1);m=m1}
+    if(mode==="kreuz"||mode==="diag"||mode==="ring"){
+      const want=mode==="kreuz"?Math.max(3,Math.round(m.n*.15)):mode==="diag"?Math.round(m.n*.4):Math.max(3,Math.round(m.n*.2));let add=0;
+      for(const e of shuf([...Array(m.E).keys()])){if(add>=want)break;if(sv[e])continue;const U=used(),free=m.keys[e].every(k=>!U.has(k));
+        const ok=mode==="kreuz"?m.xo[e].some(f=>sv[f])&&m.keys[e].length<7:mode==="diag"?m.dir[e][1]!==0&&m.dir[e][0]!==0&&free:m.wr[e]&&free;
+        if(ok){sv[e]=Math.random()<cfg.dbl?2:1;add++}}
+      if(mode==="ring"&&!add)continue}
+    if(mode==="gross"){({m,sv}=growBig(p,m,sv,Math.max(2,Math.round(m.n*.22))));if(p.big.length<2)continue;
+      const big=new Set(p.big.map(b=>b[0]));let add=Math.round(m.n*.25);
+      for(const e of shuf([...Array(m.E).keys()])){if(!add)break;if(sv[e]||!big.has(m.ea[e])&&!big.has(m.eb[e]))continue;const U=used();
+        if(m.keys[e].every(k=>!U.has(k))){sv[e]=Math.random()<cfg.dbl?2:1;add--}}}
+    // Bojen, Schiffe, Maut: ein paar von Anfang an, weitere kommen beim Reparieren dazu, wo sie Mehrdeutiges klären
+    const XF={bojen:"buoys",schiffe:"ships",maut:"toll"}[mode],A=w*h,xMin=XF?Math.max(2,Math.round(A*(mode==="schiffe"?.02:.03))):0,xMax=XF?Math.max(3,Math.round(A*(mode==="schiffe"?.04:mode==="bojen"?.08:.09))):0;
+    if(XF){p[XF]=[];const m1=buildV(p);sv=remapSv(m,sv,m1);m=m1}
+    // Mögliche Felder; bei near nur solche, die eine noch offene Brücke betreffen
+    const xCand=near=>{const U=used(),occ=new Set(p[XF].map(q=>q[1]*w+q[0]));for(const l of m.cells)for(const c of l)occ.add(c[1]*w+c[0]);const out=[],nk=near&&new Set(near.flatMap(e=>m.keys[e]));
+      const bl=mode==="schiffe"&&shipBl(m,sv);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(occ.has(y*w+x))continue;const k="p"+x+","+y,on=U.has(k);
+        if(mode==="bojen"){if(on&&(!nk||nk.has(k)))out.push([x,y])}
+        else if(on)continue;
+        else if(mode==="maut"){if(!nk||[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>nk.has("p"+(x+a)+","+(y+b))))out.push([x,y,0])}
+        else if(x&&y&&x<w-1&&y<h-1&&shipWay(m,bl,y*w+x))out.push([x,y])}
+      return shuf(out)};
+    const xAdd=c=>{p[XF]=p[XF].concat([c]);const m1=buildV(p);sv=remapSv(m,sv,m1);m=m1;reToll(m,sv)};
+    if(XF){for(let k=0;k<xMin;k++){const c=xCand();if(!c.length)break;xAdd(c[0])}if(p[XF].length<xMin)continue}
+    // Reparieren, bis eindeutig
+    for(let fix=0,FX=mode==="diag"?5000:300;fix<FX;fix++){
+      const need=new Array(m.n).fill(0);for(let e=0;e<m.E;e++)if(sv[e]){need[m.ea[e]]+=sv[e];need[m.eb[e]]+=sv[e]}
+      if(need.some(d=>d===0))break;
+      p.islands.forEach((q,i)=>q[2]=need[i]);m.need=need;reToll(m,sv);
+      // Stufe 3 ist teuer: solange nach Stufe 2 noch viel offen ist, gleich dort reparieren
+      let res=null;if(cfg.tier===3&&m.E>70){const r2=solveV(p,m,2);if(!r2.ok)break;let u=0;for(let e=0;e<m.E;e++)if(r2.lo[e]!==r2.hi[e])u++;if(!r2.solved&&u>m.E*.2)res=r2}
+      if(!res)res=solveV(p,m,cfg.tier);if(!res.ok)break;
+      if(res.solved){
+        if(res.steps/m.n<cfg.min)break;
+        if(cfg.tier>1){const lo=solveV(p,m,cfg.tier-1);let op=0;for(let e=0;e<m.E;e++)if(lo.lo[e]!==lo.hi[e])op++;if(lo.solved||op<cfg.open*m.E)break}
+        if(mode==="frage"){ // Zahlen verstecken, solange das Rätsel eindeutig und gleich schwer bleibt
+          const hid=[],cap=Math.max(2,Math.round(m.n*.25));
+          for(const i of shuf([...Array(m.n).keys()])){if(hid.length>=cap)break;p.hid=hid.concat(i);
+            const s=solveV(p,m,cfg.tier);if(s.ok&&s.solved)hid.push(i)}
+          p.hid=hid.sort((a,b)=>a-b);if(hid.length<Math.min(cap,3))break}
+        if(mode==="felsen"&&!(p.rocks||[]).length)break;
+        // Die Bojen, Schiffe oder Mautstellen müssen zum Lösen gebraucht werden
+        if(XF){const q=Object.assign({},p,{[XF]:[]}),s=solveV(q,buildV(q),3);if(s.ok&&s.solved)break}
+        if(mode==="etagen"&&!floorsNeed(p,m,sv))break;
+        p.sv=Array.from(sv);p.level=level;return p}
+      const und=[];for(let e=0;e<m.E;e++)if(res.lo[e]!==res.hi[e])und.push(e);
+      let done=false;
+      // Felsen: einen Felsen auf ein freies Feld einer offenen Brücke setzen
+      if(mode==="felsen"&&(p.rocks||[]).length<w*h*.09&&Math.random()<.85){const U=used(),occ=new Set(p.islands.map(q=>q[1]*w+q[0])),cand=[];
+        for(const e of und)if(!sv[e])for(const k of m.keys[e])if(k[0]==="p"&&!U.has(k))cand.push(k.slice(1));
+        if(cand.length){const [x,y]=cand[Math.floor(Math.random()*cand.length)].split(",").map(Number);
+          if(!occ.has(y*w+x)){p.rocks=(p.rocks||[]).concat([[x,y]]);const m1=buildV(p);sv=remapSv(m,sv,m1);m=m1;done=true}}}
+      if(XF&&p[XF].length<xMax&&Math.random()<.6){const c=xCand(und);
+        if(mode!=="schiffe"){if(c.length){xAdd(c[0]);done=true}}
+        else{ // Schiff dort, wo es am meisten klärt
+          let best=null,bu=und.length;for(const q of c.slice(0,8)){const p2=Object.assign({},p,{ships:p.ships.concat([q])}),m2=buildV(p2),s=solveV(p2,m2,Math.min(2,cfg.tier));if(!s.ok)continue;
+            let u=0;for(let e=0;e<m2.E;e++)if(s.lo[e]!==s.hi[e])u++;if(u<bu){bu=u;best=q}}
+          if(best){xAdd(best);done=true}}}
+      for(let tr=0;tr<14&&!done;tr++){const e=und[Math.floor(Math.random()*und.length)],vals=[];for(let v=0;v<=mx;v++)if(v!==sv[e])vals.push(v);
+        const v=vals[Math.floor(Math.random()*vals.length)];
+        if(v>0&&m.cross[e].some(f=>sv[f]>0))continue;
+        if(mode==="baum"&&v>0&&!sv[e]){const c=compsOf(m.n,m,sv,-1);if(c[m.ea[e]]===c[m.eb[e]])continue}
+        const old=sv[e];sv[e]=v;if(v===0&&!conn()||!xOkRe(m,sv)){sv[e]=old;continue}
+        done=true}
+      if(!done)break}}
+  throw new Error("Kein eindeutiges Rätsel gefunden ("+mode+", "+w+"×"+h+", "+level+")")}
+
+// ---------------------------------------------------------------- Schwierigkeit „Schwer“
+// Maß: Wie oft bleibt man nach den einfachen Regeln (Stufe 2) stecken und muss vorausdenken (Runden), und wie viele
+// Vorausdenk-Schlüsse gibt es dann jeweils zur Auswahl (Breite, wenige = schwer zu finden). Siehe HashiCore.hardRounds.
+function hardV(p){const m=buildV(p),c=ctxV(p,m);m.need=p.islands.map(q=>q[2]);
+  const s3=solveV(p,m,3);if(!s3.ok||!s3.solved)return null;
+  const s2=solveV(p,m,2);if(!s2.ok||s2.solved)return null;
+  const r=HashiCore.hardRounds(m,s2.lo,s2.hi,(l,h)=>propV(m,l,h,2,c));if(!r.ok||!r.rounds)return null;
+  return{rounds:r.rounds,width:r.width,score:r.rounds-.05*Math.min(r.width,16)}}
+// Kleine Änderungen an der geplanten Lösung ausprobieren und behalten, wenn das Rätsel eindeutig bleibt und nicht
+// leichter wird. Brücken, die die Spielart ausmachen (über den Rand, schräg, kreuzend), werden nicht entfernt.
+function climbV(p,cur,until){const m=buildV(p),sv=p.sv.slice(),mx=m.mx,mode=p.mode||"classic",col=p.col||[];
+  const feat=e=>mode==="ring"?m.wr[e]:mode==="diag"?m.dir[e][0]&&m.dir[e][1]:mode==="kreuz"?m.xo[e].some(f=>sv[f]>0):false;
+  const okNet=()=>{const c=compsOf(m.n,m,sv,-1),rt=[-1,-1];for(let i=0;i<m.n;i++){const k=col[i]|0;if(rt[k]<0)rt[k]=c[i];else if(rt[k]!==c[i])return false}
+    if(mode==="baum"){let u=0;for(let e=0;e<m.E;e++)if(sv[e])u++;if(u!==m.n-1)return false}return true};
+  while(Date.now()<until){const e=Math.floor(Math.random()*m.E),o=sv[e];if(o&&feat(e))continue;
+    const vals=[];for(let v=0;v<=mx;v++)if(v!==o)vals.push(v);const v=vals[Math.floor(Math.random()*vals.length)];
+    if(v>0&&m.cross[e].some(f=>sv[f]>0))continue;
+    sv[e]=v;if(!okNet()||!xOkRe(m,sv)){sv[e]=o;continue}
+    recount(p,m,sv);if(p.islands.some(q=>!q[2])){sv[e]=o;recount(p,m,sv);reToll(m,sv);continue}
+    const s=hardV(p);if(s&&s.score>=cur.score){cur=s;continue}
+    sv[e]=o;recount(p,m,sv);reToll(m,sv)}
+  p.sv=Array.from(sv);return cur}
+// „Schwer“: innerhalb der Zeit mehrere Rätsel erzeugen, jedes etwas verschärfen und das schwerste nehmen.
+function pickHard(make,ms){const t0=Date.now(),end=t0+(ms||1300);let best=null,bs=null;
+  do{let p;try{p=make()}catch(e){continue}const s=hardV(p);if(!s)continue;
+    const s2=climbV(p,s,Math.min(end,Date.now()+Math.max(150,(end-t0)/4)));
+    if(!bs||s2.score>bs.score){best=p;bs=s2}
+    if(bs.rounds>=3&&bs.width<=6)break}while(Date.now()<end);
+  if(best)best.hard=bs;return best}
+
+// ---------------------------------------------------------------- Nebel
+// Der Nebel kommt nachträglich auf ein fertiges klassisches Rätsel. foggy() spielt es durch: Was sich nur aus dem Sichtbaren
+// sicher folgern lässt, wird fertig gebaut und lichtet den Nebel. Geht es nicht weiter, kommt eine freie Stelle dazu.
+const fogHole=(v,w,h,r,x,y)=>{const R=Math.ceil(r);for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const X=x+a,Y=y+b;if(a*a+b*b<=r*r&&X>=0&&Y>=0&&X<w&&Y<h)v[Y*w+X]=1}};
+// Sichtbare Felder: freie Stellen vom Anfang, dazu um jede richtig fertige Insel (clr) und die Inseln, zu denen ihre Brücken
+// führen, samt dem Wasser dazwischen. Liegt keine Insel mehr im Nebel, ist alles frei
+function fogVis(p,m,clr){const w=p.w,h=p.h,v=new Uint8Array(w*h),I=p.islands;for(const [x,y] of p.fog.s)fogHole(v,w,h,p.fog.r,x,y);
+  for(const i of clr||p.clr||[]){fogHole(v,w,h,1.5,I[i][0],I[i][1]);
+    for(const e of m.inc[i])if(p.sv[e]){const j=m.ea[e]===i?m.eb[e]:m.ea[e];fogHole(v,w,h,1.5,I[j][0],I[j][1]);for(const c of keyCells(p,m,e))v[c]=1}}
+  if(I.every(q=>v[q[1]*w+q[0]]))v.fill(1);return v}
+const keyCells=(p,m,e)=>m.keys[e].map(s=>{const [x,y]=s.slice(1).split(",").map(Number);return y*p.w+x});
+// vi: Insel sichtbar (mit Zahl). open: Brücke baubar, mindestens ein Ende ist sichtbar. sil: Nachbarinsel im Nebel, nur als Umriss zu sehen
+function fogView(p,m,v){const vi=p.islands.map(q=>!!v[q[1]*p.w+q[0]]),open=m.keys.map((_,e)=>vi[m.ea[e]]||vi[m.eb[e]]),sil=new Set();
+  for(let e=0;e<m.E;e++)if(open[e])for(const i of [m.ea[e],m.eb[e]])if(!vi[i])sil.add(i);return{vi,open,sil}}
+// Wissensstand als Rätsel: sichtbare Inseln, Umrisse (wie „?“) und ein Sammelknoten free für alles, was der Nebel verbirgt
+function fogModel(p,m,v){const g=fogView(p,m,v),ids=[],nx=[];p.islands.forEach((_,i)=>{if(g.vi[i]||g.sil.has(i)){nx[i]=ids.length;ids.push(i)}});
+  const F=ids.length,ea=[],eb=[],hid=[],real=[],at=[];
+  for(let e=0;e<m.E;e++)if(g.open[e]){at[e]=ea.length;ea.push(nx[m.ea[e]]);eb.push(nx[m.eb[e]]);real.push(e)}
+  for(const i of g.sil){hid.push(nx[i]);ea.push(nx[i]);eb.push(F);real.push(-1)}
+  const E=ea.length,cross=real.map(e=>e<0?[]:m.cross[e].filter(f=>g.open[f]).map(f=>at[f])),inc=Array.from({length:F+1},()=>[]);
+  for(let e=0;e<E;e++){inc[ea[e]].push(e);inc[eb[e]].push(e)}
+  return{ids,vi:g.vi,real,q:{hid,free:F},m:{n:F+1,E,ea,eb,inc,cross,mx:m.mx,need:ids.map(i=>p.islands[i][2]).concat(0)}}}
+// Spielt von den freien Stellen s aus. add: bei Stillstand eine weitere Stelle öffnen (sonst null)
+function fogTry(p,m,tier,s,add){p.fog={r:1.5,s};const clr=[],done=new Set();let stages=0;
+  for(let guard=0;guard<200;guard++){const v=fogVis(p,m,clr);if(v.every(x=>x))return{s:p.fog.s,stages,free:fogVis(p,m,[]).reduce((a,b)=>a+b,0)};
+    const k=fogModel(p,m,v),r=solveV(k.q,k.m,tier);if(!r.ok)return null;
+    const nw=k.ids.filter((i,a)=>k.vi[i]&&!done.has(i)&&k.m.inc[a].every(e=>r.lo[e]===r.hi[e]));
+    if(nw.length){stages++;for(const i of nw){done.add(i);clr.push(i)}continue}
+    if(!add)return null;
+    // Festgefahren: eine Insel aufdecken, die bisher nur als Umriss zu sehen ist
+    const c=[...fogView(p,m,v).sil],i=c[Math.floor(Math.random()*c.length)];p.fog.s=p.fog.s.concat([[p.islands[i][0],p.islands[i][1]]])}
+  return null}
+// Startstellen ausprobieren, überflüssige wieder schließen, die Fassung mit dem meisten Nebel nehmen; null, wenn zu wenig bliebe
+function foggy(p,level,ms){p.mode="nebel";p.clr=[];const m=buildV(p),tier=HashiCore.LEVELS[level].tier,A=p.w*p.h,end=Date.now()+(ms||400);let best=null;
+  for(let k=0;k<8&&(!k||Date.now()<end);k++){const q=p.islands[Math.floor(Math.random()*m.n)];let f=fogTry(p,m,tier,[[q[0],q[1]]],true);if(!f)continue;
+    for(const c of shuf(f.s.slice())){if(f.s.length<2||Date.now()>end)break;const g=fogTry(p,m,tier,f.s.filter(x=>x!==c),false);if(g)f=g}
+    if(!best||f.free<best.free)best=f}
+  if(!best||best.free>A*.55||best.stages<3)return null;p.fog={r:1.5,s:best.s};return p}
+
+// Kleine handgebaute Beispiele für Startseite und Auswahlliste
+const EXV={
+  classic:null,
+  felsen:{w:6,h:6,isl:[[0,0],[5,0],[0,3],[3,3],[5,3],[0,5],[3,5]],br:[[0,2,2],[2,3,1],[3,4,2],[1,4,2],[2,5,1],[5,6,2],[3,6,1]],rocks:[[2,0],[4,1],[1,4]]},
+  drei:{w:5,h:5,isl:[[0,0],[4,0],[0,2],[2,2],[4,2],[2,4],[4,4]],br:[[0,1,3],[0,2,2],[2,3,3],[3,4,1],[1,4,2],[4,6,3],[6,5,1],[3,5,2]]},
+  frage:{w:6,h:6,isl:[[0,0],[3,0],[5,0],[0,2],[3,2],[5,3],[0,5],[3,5],[5,5]],br:[[0,1,2],[1,2,1],[0,3,1],[1,4,2],[3,4,1],[2,5,2],[4,7,1],[3,6,2],[6,7,1],[7,8,2],[5,8,1]],hid:[4,8]},
+  baum:{w:5,h:5,isl:[[0,0],[3,0],[0,2],[3,2],[0,4],[3,4]],br:[[0,1,2],[0,2,1],[2,3,2],[3,5,1],[2,4,2]]},
+  kreuz:{w:5,h:5,isl:[[0,0],[2,0],[4,0],[0,2],[4,2],[0,4],[2,4],[4,4]],br:[[3,4,1],[1,6,2],[0,1,1],[0,3,2],[3,5,1],[5,6,1],[6,7,2],[7,4,1],[1,2,1],[2,4,2]]},
+  netze:{w:6,h:6,isl:[[0,0],[4,0],[2,1],[5,1],[0,3],[4,3],[0,5],[2,5],[5,5]],col:[0,0,1,1,0,0,1,1,1],br:[[0,1,2],[1,5,1],[0,4,2],[2,7,2],[7,8,1],[6,7,1],[3,8,2]]},
+  diag:{w:5,h:5,isl:[[0,0],[2,0],[0,2],[2,2],[4,2],[0,4],[4,4]],br:[[0,1,1],[1,3,1],[0,3,2],[1,4,2],[3,4,1],[4,6,2],[3,6,1],[2,3,1],[5,2,2],[5,3,1]]},
+  ring:{w:5,h:5,isl:[[1,0],[1,2],[4,2],[1,4],[4,4]],br:[[0,1,1],[1,2,2,1],[2,4,1],[0,3,2,1],[3,4,1,1]]}};
+// Beispiele der neueren Spielarten, vollständig (mit Lösung je Kante)
+const EXN={
+  bojen:{w:6,h:6,islands:[[0,0,3],[2,0,3],[4,0,3],[0,2,5],[2,2,5],[4,2,4],[4,4,1],[0,5,2],[2,5,3],[5,5,1]],buoys:[[2,4],[2,1],[1,5]],sv:[1,2,1,1,2,2,1,1,1,1,1,1]},
+  schiffe:{w:6,h:6,islands:[[0,0,3],[2,0,5],[5,0,2],[0,2,4],[2,2,5],[4,2,2],[0,4,4],[2,4,3],[4,4,1],[5,5,1]],ships:[[3,3],[3,4]],sv:[2,1,1,2,1,1,2,1,1,1,2]},
+  maut:{w:6,h:6,islands:[[0,0,1],[1,1,2],[3,1,4],[5,1,2],[0,3,2],[3,3,5],[5,3,4],[1,5,1],[3,5,3],[5,5,2]],toll:[[4,2,3],[2,2,3],[4,4,4]],sv:[1,2,0,0,2,2,1,1,1,1,1,1]},
+  gross:{w:6,h:6,islands:[[0,0,3],[5,0,2],[0,2,5],[2,0,4],[1,3,1],[3,3,5],[5,3,4],[0,5,3],[3,5,6],[5,5,3]],big:[[7,2,1],[3,1,3]],sv:[1,2,1,2,1,1,1,0,2,2,1,2,2]},
+  etagen:{w:7,h:7,islands:[[6,0,2],[6,2,4],[2,2,3],[0,2,3],[3,0,1],[0,0,2],[4,4,1],[2,4,1],[4,6,4],[1,6,1]],fl:3,stairs:[1,5],sv:[1,1,2,1,0,1,1,1,0,2,1]},
+  nebel:{w:6,h:6,islands:[[0,0,1],[3,0,3],[5,0,3],[0,2,4],[3,2,4],[5,2,1],[0,4,1],[1,5,1],[3,5,3],[5,5,1]],fog:{r:1.5,s:[[5,2],[5,5],[5,0],[1,5]]},clr:[],sv:[0,1,2,1,1,2,1,0,1,0,1,1]}};
+const EXP={};
+function exP(mode){if(EXP[mode])return EXP[mode];let p;
+  if(mode==="classic"){const b=HashiCore.generate(7,5,"leicht",20261216);p={w:b.w,h:b.h,islands:b.islands.map(q=>q.slice()),mode};p.sv=svOf(buildV(p),b.solution)}
+  else if(EXN[mode]){p=Object.assign({mode},EXN[mode]);if(p.fog)p.clr=p.clr||[]}
+  else{const x=EXV[mode];p={w:x.w,h:x.h,islands:x.isl.map(q=>[q[0],q[1],0]),mode,rocks:x.rocks,col:x.col,hid:x.hid};const m=buildV(p);p.sv=svOf(m,x.br);recount(p,m,p.sv)}
+  return EXP[mode]=p}
+
+// Prüfen, ob gelöst: Zahlen (bei „?“ mindestens eine Brücke), Zusammenhang (je Farbe), bei „Ohne Kreis“ kein Rundweg
+function solvedV(p,m,st,deg){const hid=new Set(p.hid||[]);
+  for(let i=0;i<m.n;i++){const d=deg(i);if(hid.has(i)?d<1:d!==p.islands[i][2])return false}
+  const c=compsOf(m.n,m,st,-1),col=p.col||[],roots=new Map();
+  for(let i=0;i<m.n;i++){const k=col[i]|0;if(!roots.has(k))roots.set(k,c[i]);else if(roots.get(k)!==c[i])return false}
+  if(p.mode==="baum"){let u=0;for(let e=0;e<m.E;e++)if(st[e])u++;if(u!==m.n-1)return false}
+  return xOk(m,st)}
+if(typeof module!=="undefined"&&module.exports)module.exports={GRP,hardV,climbV,pickHard,MD,MDK,buildV,svOf,solveV,generateV,solvedV,exP,compsOf,ctxV,initV,propV,xState,xOk,foggy,fogVis,fogView,fogModel,floorsNeed,fogTry,shipWay,shipBl};
+
+return module.exports})();self.HashiVar=HashiVar;
+</script>
+<script id="s-rez">
+/* Ein Rätsel für das Heft erzeugen, für alle Spielarten gleich. Läuft im Browser, im Web Worker und in Node (Tests). */
+(function (root) {
+  'use strict';
+  const core = root.HashiCore, V = root.HashiVar;
+
+  // Ergänzt, was das PDF zum Zeichnen braucht: p.lines = gelöste Brücken als Strecken in Gitterkoordinaten
+  // (v Brücken, Richtung dx/dy, wrap = über den Rand, over = führt über eine andere Brücke), p.cells = Felder je Insel.
+  function forPdf(p) {
+    const m = V.buildV(p);
+    p.lines = [];
+    for (let e = 0; e < m.E; e++) if (p.sv[e]) {
+      const [dx, dy] = m.dir[e];
+      p.lines.push({ v: p.sv[e], dx, dy, seg: m.seg[e], wrap: !!m.wr[e], over: p.mode === 'kreuz' && dy !== 0 && m.xo[e].some(f => p.sv[f] > 0) });
+    }
+    p.lines.sort((a, b) => a.over - b.over);
+    p.cells = m.cells;
+    return p;
+  }
+
+  const SHOWS = { drei: l => l.v === 3, kreuz: l => l.over, diag: l => l.dx && l.dy, ring: l => l.wrap };
+  function make(mode, w, h, level, seed) {
+    if (mode === 'classic') return core.generate(w, h, level, seed);
+    // Das Besondere der Spielart soll in der Lösung auch vorkommen, sonst lieber ein neues Rätsel
+    let p;
+    for (let t = 0; t < 12; t++) { p = forPdf(V.generateV(mode, w, h, level)); if (!SHOWS[mode] || p.lines.some(SHOWS[mode])) break; }
+    return p;
+  }
+
+  // Kleines gelöstes Beispiel für die Anleitungsseite
+  function example(mode) {
+    const p = JSON.parse(JSON.stringify(V.exP(mode)));
+    p.level = 'leicht';
+    return forPdf(p);
+  }
+
+  // Reihenfolge und Gruppen wie in Denkart Games. Nebel lebt vom Aufdecken beim Spielen, Zwei Etagen braucht die
+  // doppelte Fläche und passt nicht in die Seitenlayouts.
+  const GROUPS = V.GRP.map(([n, l]) => [n, l.filter(m => m !== 'nebel' && m !== 'etagen')]).filter(g => g[1].length);
+  const MODES = GROUPS.flatMap(g => g[1]);
+  const name = m => V.MD[m].n;
+
+  // Regeln für die gedruckte Anleitung
+  const BASE = ['Die Zahl auf einer Insel sagt, wie viele Brücken dort enden.',
+    'Brücken laufen waagerecht oder senkrecht, zwischen zwei Inseln liegen höchstens zwei.',
+    'Brücken kreuzen sich nicht, und am Ende hängen alle Inseln zusammen.'];
+  const RULES = {
+    baum: 'Die Brücken bilden keinen Rundweg: Von jeder Insel führt genau ein Weg zu jeder anderen. Eine doppelte Brücke zählt nicht als Rundweg.',
+    netze: 'Weiße und graue Inseln bilden je ein eigenes Netz. Brücken verbinden nur Inseln gleicher Farbe und kreuzen sich auch zwischen den Netzen nicht.',
+    felsen: 'Im Wasser liegen Felsen. Über einen Felsen führt keine Brücke.',
+    bojen: 'Im Wasser schwimmen Bojen (graue Ringe). Über jede Boje führt am Ende eine Brücke, einfach oder doppelt.',
+    maut: 'Die Zahl in einer Raute sagt, auf wie vielen der vier Felder direkt daneben eine Brücke liegt. Eine doppelte Brücke zählt einfach, Inseln zählen nicht. Über die Raute selbst führt keine Brücke.',
+    schiffe: 'Jedes Schiff braucht freie Fahrt zum Rand. Es fährt waagerecht und senkrecht über freies Wasser, Inseln und Brücken versperren ihm den Weg. Über ein Schiff führt keine Brücke.',
+    drei: 'Zwischen zwei Inseln dürfen bis zu drei Brücken liegen.',
+    kreuz: 'Brücken dürfen übereinander führen und sich kreuzen.',
+    diag: 'Brücken laufen auch schräg im 45°-Winkel. Auch schräge Brücken kreuzen sich nicht.',
+    frage: 'Eine Insel mit ? verrät ihre Zahl nicht. Sie braucht mindestens eine Brücke.',
+    gross: 'Manche Inseln sind zwei oder drei Felder lang. An jedem ihrer Felder können Brücken anlegen, auch mehrere nebeneinander zur selben Insel. Die Zahl zählt alle Brücken der ganzen Insel.',
+    ring: 'Das Spielfeld ist an den Rändern verbunden: Eine Brücke darf am Rand hinaus und auf der gegenüberliegenden Seite wieder herein führen.',
+  };
+  const guide = modes => ['classic', ...modes.filter(m => m !== 'classic')].map(m => ({
+    name: m === 'classic' ? 'Grundregeln' : name(m), rules: m === 'classic' ? BASE : [RULES[m]], puzzle: example(m) }));
+
+  const guideCount = modes => new Set(['classic', ...modes]).size;
+
+  const api = { make, forPdf, example, guide, guideCount, GROUPS, MODES, name, text: m => V.MD[m].d, RULES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.HashiRezept = api;
+})(typeof self !== 'undefined' ? self : globalThis);
 
 </script>
 <script>
@@ -512,6 +1026,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     rect(x, y, w, h, mode = 'S') { this.ops.push(`${X(x)} ${Y(y + h)} ${f(w * K)} ${f(h * K)} re ${mode}`); }
     poly(pts, mode) {
       this.ops.push(pts.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}`).join(' ') + ` h ${mode}`);
+    }
+    pill(x, y, w, h, r, mode = 'S') {   // Rechteck mit runden Ecken
+      const c = 0.4477 * r, x2 = x + w, y2 = y + h, P = (a, b) => `${X(a)} ${Y(b)}`;
+      this.ops.push([`${P(x + r, y)} m ${P(x2 - r, y)} l ${P(x2 - c, y)} ${P(x2, y + c)} ${P(x2, y + r)} c`,
+        `${P(x2, y2 - r)} l ${P(x2, y2 - c)} ${P(x2 - c, y2)} ${P(x2 - r, y2)} c`,
+        `${P(x + r, y2)} l ${P(x + c, y2)} ${P(x, y2 - c)} ${P(x, y2 - r)} c`,
+        `${P(x, y + r)} l ${P(x, y + c)} ${P(x + c, y)} ${P(x + r, y)} c h`, mode].join(' '));
     }
     circle(cx, cy, r, mode = 'S') {
       const c = 0.5523 * r;
@@ -584,8 +1105,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     duo: { perPage: 2, name: '2 gemischt', sizes: [[9, 9], [14, 14]] },
     gross: { perPage: 1, name: '1 groß', sizes: [[16, 22]] },
   };
-  const M = { side: 8, top: 5, bottom: 12 };   // Seitenränder A5 in mm
+  const M = { side: 8, top: 5, bottom: 12 };   // Seitenränder A5 in mm, aus ihnen folgt die Rasterweite
   const LABEL = 5.5;                             // Platz für Raute + Nummer unter dem Rahmen
+  // Senkrechte Verteilung: Kopfzeile mit Titel und Seitenzahl, darunter Luft, die Rätsel rücken dafür etwas zusammen.
+  // Rasterweite und Rahmengrößen hängen davon nicht ab.
+  const HEAD = 9.2;                              // Grundlinie der Kopfzeile
+  const FIRST = 16.5;                            // Oberkante des ersten Rätsels, wenn genug Platz ist
+  const END = PH - 4.5 - 4.2;                    // tiefste Rahmenunterkante (Nummer darunter, dann Rand)
+  const TIGHT = 6.5;                             // kleinster Abstand zweier Rahmen untereinander
   const GAP = 2;                                 // Mindestabstand zwischen Rätseln
   const PAD = 0.72;                              // Rahmenabstand in Rasterweiten
   // Perforationsstreifen am Bund: Breite in mm (0 = aus)
@@ -615,25 +1142,26 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
   // Rahmen-Positionen (mm, relativ zur A5-Seite) je Layout
   function slots(layout, side, sizes, perf) {
-    const aw = awOf(perf), ah = AH;
+    const aw = awOf(perf);
     const x0 = M.side + (side === 1 ? (+perf || 0) : 0);       // Streifen liegt am Bund (rechte Seite: links)
     const fr = ([w, h]) => ({ cell: CELL, fw: ext(w), fh: ext(h) });
     const res = [];
     if (layout === 'klein') {
       const f = fr(sizes[0]);
-      const gapX = (aw - 2 * f.fw) / 3, gapY = (ah - 3 * (f.fh + LABEL)) / 2;
+      const gapX = (aw - 2 * f.fw) / 3, step = (END - f.fh - FIRST) / 2;
       for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++)
-        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: M.top + r * (f.fh + LABEL + gapY), ...f });
+        res.push({ x: x0 + gapX + c * (f.fw + gapX), y: FIRST + r * step, ...f });
     } else if (layout === 'mittel' || layout === 'duo') {
       // wie im Heft versetzt: linke Seite oben links/unten rechts, rechte Seite gespiegelt
       const a = fr(sizes[0]), b = fr(sizes[1]);
       const inset = Math.min(6, (aw - Math.max(a.fw, b.fw)) / 2);
       const ta = side === 0 ? x0 + inset : x0 + aw - inset - a.fw, tb = side === 0 ? x0 + aw - inset - b.fw : x0 + inset;
-      res.push({ x: ta, y: M.top, ...a });
-      res.push({ x: tb, y: M.top + ah - LABEL - b.fh, ...b });
+      const yb = END - b.fh;
+      res.push({ x: ta, y: Math.min(FIRST, yb - TIGHT - a.fh), ...a });
+      res.push({ x: tb, y: yb, ...b });
     } else {
       const f = fr(sizes[0]);
-      res.push({ x: x0 + (aw - f.fw) / 2, y: M.top + (ah - LABEL - f.fh) / 2, ...f });
+      res.push({ x: x0 + (aw - f.fw) / 2, y: (FIRST + END - f.fh) / 2, ...f });
     }
     return res;
   }
@@ -650,6 +1178,38 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     }
   }
 
+  // Dinge im Wasser: Felsen, Bojen, Mautstellen, Schiffe
+  function drawItems(pg, p, cx, cy, cell) {
+    const shape = (x, y, s, pts) => pg.poly(pts.map(([u, v]) => [cx(x) + u * s, cy(y) + v * s]), 'B');
+    pg.stroke(0); pg.lw(Math.max(0.15, cell * 0.028));
+    for (const [x, y] of p.rocks || []) { pg.fill(0.45); shape(x, y, cell * 0.34, [[-1, .5], [-.75, -.35], [-.1, -.82], [.62, -.55], [1, .2], [.6, .74], [-.45, .8]]); }
+    for (const [x, y] of p.buoys || []) { pg.fill(0.6); pg.circle(cx(x), cy(y), cell * 0.3, 'B'); pg.fill(1); pg.circle(cx(x), cy(y), cell * 0.14, 'B'); }
+    for (const [x, y, n] of p.toll || []) {
+      pg.fill(0.86); shape(x, y, cell * 0.42, [[0, -1], [1, 0], [0, 1], [-1, 0]]);
+      const fs = cell * 0.5 * K, s = String(n);
+      pg.fill(0); pg.text('F2', fs, cx(x) - textW('F2', fs, s) / 2, cy(y) + 0.359 * fs / K, s);
+    }
+    for (const [x, y] of p.ships || []) {
+      pg.fill(0.35); shape(x, y, cell, [[-.38, .1], [.4, .1], [.27, .33], [-.25, .33]]);
+      pg.fill(0.8); shape(x, y, cell, [[.03, -.38], [.03, .04], [.32, .04]]); shape(x, y, cell, [[-.04, -.28], [-.04, .04], [-.26, .04]]);
+    }
+  }
+  // Gelöste Brücken der Spielarten, auch schräg, dreifach, gekreuzt oder über den Rand (dann am Rahmen abgeschnitten)
+  function drawLines(pg, p, cx, cy, cell, o, box) {
+    const lw = Math.max(0.25, cell * (o.ink ? 0.07 : 0.045)), GAPS = { 1: [0], 2: [-.13, .13], 3: [-.2, 0, .2] };
+    for (const { v, dx, dy, seg, wrap, over } of p.lines) {
+      const len = Math.hypot(dx, dy), nx = -dy / len * cell, ny = dx / len * cell;
+      if (wrap) { pg.save(); pg.clip(...box); }
+      for (const [x1, y1, x2, y2] of seg) {
+        if (over) { pg.stroke(1); pg.lw(((v - 1) * 0.26 + 0.18) * cell); pg.line(cx(x1), cy(y1 + 0.45 * dy), cx(x2), cy(y2 - 0.45 * dy)); }
+        if (o.ink) pg.rgbS(o.ink); else pg.stroke(0);
+        pg.lw(lw);
+        for (const g of GAPS[v]) pg.line(cx(x1) + nx * g, cy(y1) + ny * g, cx(x2) + nx * g, cy(y2) + ny * g);
+      }
+      if (wrap) pg.restore();
+    }
+  }
+
   function drawPuzzle(pg, ox, slot, p, nr, solution, o = {}) {
     const { x, y, cell, fw, fh } = slot;
     const gx = ox + x + PAD * cell, gy = y + PAD * cell;
@@ -659,11 +1219,20 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     if (o.paper) { pg.fill(1); pg.rect(ox + x, y, fw, fh, 'B'); } else pg.rect(ox + x, y, fw, fh);
     // gepunktetes Hilfsraster durch die Inselmitten
     pg.stroke(0.45); pg.lw(0.16); pg.cap(1); pg.dash(0.01, 0.62);
-    for (let i = 0; i < p.w; i++) pg.line(cx(i), cy(0), cx(i), cy(p.h - 1));
-    for (let j = 0; j < p.h; j++) pg.line(cx(0), cy(j), cx(p.w - 1), cy(j));
+    const ex = p.mode === 'ring' ? PAD * cell : 0;             // Ringwelt: das Raster läuft bis an den Rahmen
+    for (let i = 0; i < p.w; i++) pg.line(cx(i), cy(0) - ex, cx(i), cy(p.h - 1) + ex);
+    for (let j = 0; j < p.h; j++) pg.line(cx(0) - ex, cy(j), cx(p.w - 1) + ex, cy(j));
+    if (p.mode === 'diag') {
+      pg.stroke(0.55); pg.lw(0.14); pg.dash(0.01, 0.9);
+      const diag = (x1, y1, x2, y2) => { if (x2 > x1) pg.line(cx(x1), cy(y1), cx(x2), cy(y2)); };
+      for (let k = 1 - p.h; k < p.w; k++) { const a = Math.max(0, k), b = Math.min(p.w - 1, p.h - 1 + k); diag(a, a - k, b, b - k); }
+      for (let k = 0; k <= p.w + p.h - 2; k++) { const a = Math.max(0, k - p.h + 1), b = Math.min(p.w - 1, k); diag(a, k - a, b, k - b); }
+    }
     pg.dash(0); pg.cap(0);
     const r = cell * 0.43;
-    if (solution) {
+    drawItems(pg, p, cx, cy, cell);
+    if (solution && p.lines) drawLines(pg, p, cx, cy, cell, o, [ox + x, y, fw, fh]);
+    else if (solution) {
       if (o.ink) pg.rgbS(o.ink); else pg.stroke(0);
       pg.lw(Math.max(0.25, cell * (o.ink ? 0.07 : 0.045)));
       const off = cell * 0.13;
@@ -679,35 +1248,51 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     // Inseln
     const fs = cell * 0.72 * K;               // Schriftgröße in pt
     pg.lw(Math.max(0.18, cell * 0.038)); pg.stroke(0);
-    for (const [ix, iy, n] of p.islands) {
-      pg.fill(1); pg.circle(cx(ix), cy(iy), r, 'B');
+    p.islands.forEach(([ix, iy, n], i) => {
+      const l = p.cells ? p.cells[i] : [[ix, iy]], [ex, ey] = l[l.length - 1];   // große Inseln: mehrere Felder
+      pg.fill(p.col && p.col[i] ? 0.76 : 1);
+      if (l.length > 1) pg.pill(cx(ix) - r, cy(iy) - r, cx(ex) - cx(ix) + 2 * r, cy(ey) - cy(iy) + 2 * r, r, 'B');
+      else pg.circle(cx(ix), cy(iy), r, 'B');
       pg.fill(0);
-      const s = String(n);
-      pg.text('F1', fs, cx(ix) - textW('F1', fs, s) / 2, cy(iy) + 0.359 * fs / K, s);
-    }
+      const s = p.hid && p.hid.includes(i) && (!solution || o.keepHidden) ? '?' : String(n);
+      const ns = s.length > 1 && l.length < 2 ? fs * 0.8 : fs;                    // 10 und mehr: kleiner, damit es in den Kreis passt
+      pg.text('F1', ns, (cx(ix) + cx(ex)) / 2 - textW('F1', ns, s) / 2, (cy(iy) + cy(ey)) / 2 + 0.359 * ns / K, s);
+    });
     if (o.noLabel) return;
     // Raute + Nummer
     const ly = y + fh + 3.6;
     diamond(pg, ox + x + 0.6, ly - 0.55, 2.7, p.level);
     pg.fill(0);
-    pg.text('F2', 8.5, ox + x + 4.6, ly + 0.55, solution ? `${nr}  Lösung` : String(nr));
+    pg.text('F2', 8.5, ox + x + 4.6, ly + 0.55, String(nr));
   }
 
   function drawA5(pg, side, page) {
     const ox = side * A5W, ps = recto(side) ? 1 : 0;
     const sl = slots(page.layout, ps, page.puzzles.map(p => [p.w, p.h]), perfOn);
     page.puzzles.forEach((p, i) => drawPuzzle(pg, ox, sl[i], p, page.nrs[i], page.solution));
-    // Lösungsseite: Verweis auf die zugehörige Rätselseite, unten mittig
-    if (page.solution && page.ref != null) {
-      const cx = ox + M.side + (ps === 1 ? perfOn : 0) + awOf(perfOn) / 2;
-      pg.fill(0.35); pg.textC('F1', 8.5, cx, PH - 8, `Lösungen zu Seite ${page.ref}`); pg.fill(0);
-    }
-    // Seitenzahl außen unten
-    if (page.pageNo == null) return;
-    const s = String(page.pageNo), fs = 20;
-    const yb = PH - 6.5;
-    if (ps === 0) pg.text('F3', fs, ox + M.side, yb, s);
-    else pg.text('F3', fs, ox + A5W - M.side - textW('F3', fs, s), yb, s);
+    header(pg, side, page.name, page.pageNo, page.solution && page.ref != null ? `Lösungen zu Seite ${page.ref}` : page.solution ? 'Lösungen' : '');
+  }
+  // Kopfzeile: Titel am Bund, Seitenzahl außen
+  function header(pg, side, name, pageNo, note) {
+    const r = recto(side), L = side * A5W + M.side + (r ? perfOn : 0), R = L + awOf(perfOn), w = textW('F2', 15, name || '') + 3;
+    const put = (font, size, off, s) => (r ? pg.text(font, size, L + off, HEAD, s) : pg.textR(font, size, R - off, HEAD, s));
+    pg.fill(0); put('F2', 15, 0, name || '');
+    if (note) { pg.fill(0.35); put('F1', 10, w, note); pg.fill(0); }
+    if (pageNo == null) return;
+    if (r) pg.textR('F3', 20, R, HEAD, String(pageNo)); else pg.text('F3', 20, L, HEAD, String(pageNo));
+  }
+  // Anleitung: je Regel ein kleines gelöstes Beispiel und der Text daneben
+  const GUIDE = 5;   // Regeln je Seite
+  function drawGuide(pg, side, page) {
+    header(pg, side, 'Anleitung', page.pageNo);
+    const x = side * A5W + M.side + (recto(side) ? perfOn : 0), box = 29, tx = x + box + 6, tw = awOf(perfOn) - box - 6;
+    page.items.forEach((it, i) => {
+      const p = it.puzzle, cell = box / Math.max(span(p.w), span(p.h)), y = 17 + i * 37;
+      drawPuzzle(pg, 0, { x, y, cell, fw: cell * span(p.w), fh: cell * span(p.h) }, p, 0, true, { noLabel: true, keepHidden: true });
+      pg.fill(0); pg.text('F2', 12, tx, y + 4, it.name);
+      let ty = y + 10;
+      for (const t of it.rules) { for (const l of wrap('F1', 9.5, t, tw)) { pg.text('F1', 9.5, tx, ty, l); ty += 4.4; } ty += 1; }
+    });
   }
 
   // ------------------------------------------------------------ Umschlag (Design „Seitenband“)
@@ -762,18 +1347,34 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
   // Seitenband – breiter Streifen in der Bandfarbe rechts mit senkrechter Bandnummer
   function cSeite(pg, ox, c, acc) {
-    classicBg(pg, ox, [[18, 186, 10, '4'], [96, 20, 7, '1']]);
+    classicBg(pg, ox, [[96, 20, 7, '1']]);
     const on = onAcc(acc), bw = 34;
     pg.rgbF(acc); pg.rect(ox + A5W - bw, 0, bw, PH, 'f');
     title(pg, ox + 12, 40, C.ink, 46, true, C.ink2);
-    if (c.puzzle) sheet(pg, c.puzzle, ox + 62, 112, 86, 2);
+    if (c.puzzle) sheet(pg, c.puzzle, ox + 62, 100, 86, 2);
     pg.save(); pg.rotate(90, ox + A5W - 9, 196);
     pg.rgbF(on); pg.text('F2', 9, ox + A5W - 9, 196, 'BAND', 2);
     pg.text('F2', 64, ox + A5W - 9 + 18, 196, bandNum(c), -2);
     pg.restore();
-    pg.rgbF(C.ink); pg.text('F2', 9, ox + 12, 182, levelsText(c));
-    pg.rgbF(C.ink2); pg.text('F1', 8.5, ox + 12, 188, `${c.count} Rätsel`);
-    seal(pg, ox + 92, 168, 12, acc, on, sealText(c));
+    seal(pg, ox + 97, 143, 12, acc, on, sealText(c));
+    coverList(pg, ox + 12, c);
+  }
+
+  // Inhalt des Hefts: je Rätselart eine Insel, die Zahl darin ist die Anzahl der Rätsel. Ab sechs Arten zwei Spalten.
+  function coverList(pg, x, c) {
+    const T = c.types || [], two = T.length > 5, rows = two ? Math.ceil(T.length / 2) : T.length;
+    const y0 = two ? 166.5 : 168, step = two ? 5.9 : 7.6, r = two ? 2.6 : 3.2, fs = two ? 10.5 : 13;
+    const head = `${c.count} Rätsel` + (T.length > 1 ? ` in ${T.length} Arten` : '');
+    pg.rgbF(C.ink); pg.text('F2', 12, x, 158, head);
+    pg.rgbF(C.ink2); pg.text('F1', 9.5, x + textW('F2', 12, head) + 3, 158, levelsText(c));
+    T.forEach(([name, n], i) => {
+      const cx = x + r + (i >= rows ? 49 : 0), cy = y0 + (i % rows) * step, s = String(n), ns = [1.35, 1.15, 0.95, 0.75][s.length - 1] * r * K;
+      pg.rgbS(C.ink);
+      if (i % rows < rows - 1 && i < T.length - 1) { pg.lw(0.45); pg.line(cx, cy + r, cx, cy + step - r); }
+      pg.fill(1); pg.lw(0.35); pg.circle(cx, cy, r, 'B');
+      pg.rgbF(C.ink); pg.textC('F2', ns, cx, cy + 0.359 * ns / K, s);
+      pg.text(two ? 'F1' : 'F2', fs, cx + r + 3, cy + 0.35 * fs / K, name);
+    });
   }
 
   function drawCover(pg, ox, c) {
@@ -789,7 +1390,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     pg.rgbF(acc); pg.rect(ox, 0, A5W, 14, 'f');
     pg.rgbF(on); pg.text('F2', 8, ox + 13, 9, c.band ? `BAND ${c.band}` : 'HASHI', 2);
     pg.rgbF(C.ink); pg.text('F2', 26, ox + 13, 36, 'Hashi', -0.3);
-    const intro = `Ein Netz aus Inseln, ein paar Zahlen und ein Stift – mehr braucht es nicht. Hashi ist schnell erklärt und lässt einen trotzdem lange tüfteln. Dieses Heft enthält ${c.count} Rätsel${c.levels ? ' (' + c.levels + ')' : ''}, jedes mit genau einer Lösung, die sich allein durch Nachdenken finden lässt.`;
+    const intro = `Ein Netz aus Inseln, ein paar Zahlen und ein Stift – mehr braucht es nicht. Hashi ist schnell erklärt und lässt einen trotzdem lange tüfteln. Dieses Heft enthält ${c.count} Rätsel${c.levels ? ' (' + c.levels + ')' : ''}, jedes mit genau einer Lösung, die sich allein durch Nachdenken finden lässt.${c.guide ? ' Die Regeln der weiteren Rätselarten stehen vorn in der Anleitung.' : ''}`;
     let y = 47;
     pg.rgbF(C.ink);
     for (const l of wrap('F1', 9.8, intro, A5W - 26)) { pg.text('F1', 9.8, ox + 13, y, l); y += 5; }
@@ -818,6 +1419,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     if (!page || page.type === 'blank') return;
     if (page.type === 'cover') drawCover(pg, side * A5W, page);
     else if (page.type === 'back') drawBack(pg, side * A5W, page);
+    else if (page.type === 'guide') drawGuide(pg, side, page);
     else if (page.type === 'info') drawInfo(pg, side, page);
     else if (page.type === 'tips') drawTips(pg, side, page);
     else drawA5(pg, side, page);
@@ -928,14 +1530,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     return buildPdf(pages, opts.title || 'Hashi');
   }
 
-  const api = { render, impose, LAYOUTS, slots, sizesFor, cellFor };
+  const api = { render, impose, LAYOUTS, slots, sizesFor, cellFor, GUIDE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HashiPDF = api;
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
 <script>
-const APP_VER="2026-12-16.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
+const APP_VER="2026-12-23.1";(function(){var e=document.getElementById("ver");if(e)e.textContent="v"+APP_VER})();
 function fitGap(){let g=0;try{if(navigator.standalone&&screen.height>innerHeight&&screen.height-innerHeight<120)g=screen.height-innerHeight}catch(e){}document.documentElement.style.setProperty("--gapb",g+"px")}
 fitGap();addEventListener("resize",fitGap);addEventListener("pageshow",fitGap);addEventListener("orientationchange",fitGap);if(window.visualViewport)visualViewport.addEventListener("resize",fitGap);
 const $=id=>document.getElementById(id);
@@ -967,20 +1569,25 @@ const LVS=[["leicht","Leicht"],["mittel","Mittel"],["schwer","Schwer"]];
 const DM={leicht:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   mittel:'<svg class="dm" viewBox="0 0 12 12"><path d="M1 6L11 6L6 11Z" fill="currentColor"/><path d="M6 1L11 6L6 11L1 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   schwer:'<svg class="dm" viewBox="0 0 12 12"><path d="M6 1L11 6L6 11L1 6Z" fill="currentColor" stroke="currentColor" stroke-width="1.3"/></svg>'};
-const DEF={pages:{"klein.leicht":1,"mittel.mittel":1,"gross.schwer":1},sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single",perf:false,perfw:10};
+const DEF={pages:{"classic.klein.leicht":1,"classic.mittel.mittel":1,"classic.gross.schwer":1},md:"classic",guide:true,sol:true,cut:true,pg:1,nr:1,cov:false,band:"01",color:"#d9453b",mode:"single",perf:false,perfw:10};
 const MODES=[["single","Einzelblätter","einseitig, schneiden"],["duplex","Booklet","beidseitig drucken"],["manual","Booklet","ohne Duplex"]];
-const MHINT={single:"Nur Vorderseiten, jede Seite mit Seitenzahl rechts unten und Bund links. Den Blattstapel in der Mitte schneiden und den rechten A5-Stapel unter den linken legen, dann stimmt die Reihenfolge. Die Rückseite umgedreht hinten anlegen.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
+const MHINT={single:"Nur Vorderseiten, jede Seite mit Seitenzahl rechts oben und Bund links. Den Blattstapel in der Mitte schneiden und den rechten A5-Stapel unter den linken legen, dann stimmt die Reihenfolge. Die Rückseite umgedreht hinten anlegen.",duplex:"Beidseitig über die kurze Kante drucken, Stapel in der Mitte falten und heften. Seitenzahlen laufen durch, Leerseiten werden ergänzt.",manual:"Zuerst die erste Hälfte des PDFs drucken (Vorderseiten), den Stapel umgedreht wieder einlegen, dann die zweite Hälfte (Rückseiten). Danach falten und heften."};
 const COLS=[["#e6ef3a","Gelb"],["#f2a33a","Orange"],["#d9453b","Rot"],["#e05a9c","Pink"],["#9b6fd1","Lila"],["#4a90d9","Blau"],["#3fb8b0","Türkis"]];
 let cfg;try{cfg=Object.assign({},DEF,JSON.parse(ls.get("hashi.cfg")||"{}"))}catch(e){cfg=Object.assign({},DEF)}
+// Ältere Einstellungen kennen nur klassische Rätsel (Schlüssel „klein.leicht“ statt „classic.klein.leicht“)
+cfg.pages=Object.fromEntries(Object.entries(cfg.pages||{}).map(([k,v])=>[k.split(".").length===2?"classic."+k:k,v]));
+const {MODES:ARTEN,GROUPS}=HashiRezept;
+if(!ARTEN.includes(cfg.md))cfg.md="classic";
 const perfMM=()=>cfg.perf?cfg.perfw:0;
 const save=()=>{const {pg,nr,...rest}=cfg;ls.set("hashi.cfg",JSON.stringify(rest))};
 const MAXP=30;
+let busy=false;
 
 function stepper(el,get,set,min,max){
   el.innerHTML='<button aria-label="weniger">−</button><b></b><button aria-label="mehr">+</button>';
   const [m,b,p]=[el.children[0],el.children[1],el.children[2]];
   const upd=()=>{const v=get();b.textContent=v;b.classList.toggle("nz",v>0);m.disabled=v<=min;p.disabled=v>=max};
-  let t=null;const rep=(d)=>{const v=Math.min(max,Math.max(min,get()+d));set(v);upd();summary()};
+  let t=null;const rep=(d)=>{const v=Math.min(max,Math.max(min,get()+d));set(v);upd();summary();bookUI()};
   for(const [btn,d] of [[m,-1],[p,1]]){
     btn.addEventListener("click",()=>rep(d));
   }
@@ -994,26 +1601,52 @@ function buildTable(){
       LVS.map(([l])=>`<div class="stp" data-k="${k}.${l}"></div>`).join("")+"</div>";
   }
   t.innerHTML=h;
-  t.querySelectorAll(".stp").forEach(el=>{const key=el.dataset.k;
+  t.querySelectorAll(".stp").forEach(el=>{const key=cfg.md+"."+el.dataset.k;
     stepper(el,()=>cfg.pages[key]||0,v=>{cfg.pages[key]=v;save()},0,MAXP)});
 }
+const pagesOf=(m,k,l)=>cfg.pages[m+"."+k+"."+l]||0;
 function plan(){
   const out=[];
-  for(const [k] of LAYS)for(const [l] of LVS){const n=cfg.pages[k+"."+l]||0;for(let i=0;i<n;i++)out.push({layout:k,level:l})}
+  for(const m of ARTEN)for(const [k] of LAYS)for(const [l] of LVS)for(let i=0;i<pagesOf(m,k,l);i++)out.push({mode:m,layout:k,level:l});
   return out;
 }
+const perPage=x=>HashiPDF.LAYOUTS[x.layout].perPage;
+const usedModes=p=>ARTEN.filter(m=>p.some(x=>x.mode===m));
+const guidePages=p=>cfg.guide?Math.ceil(HashiRezept.guideCount(usedModes(p))/HashiPDF.GUIDE):0;
+const nPages=n=>n+(n===1?" Seite":" Seiten");
 function summary(){
-  const p=plan();const nP=p.length,nR=p.reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
-  let tot=cfg.sol?nP*2:nP;
+  const p=plan();const nP=p.length,nR=p.reduce((s,x)=>s+perPage(x),0);
+  let tot=(cfg.sol?nP*2:nP)+guidePages(p);
   if(cfg.cov)tot+=cfg.mode==="single"?3:4;
   if(cfg.mode!=="single")tot=Math.ceil(tot/4)*4;
   const sheets=cfg.mode==="single"?Math.ceil(tot/2):tot/4;
-  $("sum").textContent=nP?`${nP} Seite${nP>1?"n":""} · ${nR} Rätsel · ${sheets} A4-Blatt${sheets>1?"/Blätter":""}${cfg.mode!=="single"?" (Booklet, "+tot+" Seiten)":""}${cfg.sol?" mit Lösungen":""}${cfg.cov?" und Cover":""}`.replace("Blatt/Blätter","Blätter"):"Noch keine Seiten gewählt";
-  $("go").disabled=!nP;
+  const extra=[cfg.guide&&"Anleitung",cfg.sol&&"Lösungen",cfg.cov&&"Cover"].filter(Boolean);
+  $("sum").textContent=nP?`${nPages(nP)} · ${nR} Rätsel · ${sheets} A4-${sheets>1?"Blätter":"Blatt"}${cfg.mode!=="single"?" (Booklet, "+tot+" Seiten)":""}${extra.length?" mit "+extra.join(", ").replace(/, ([^,]*)$/," und $1"):""}`:"Noch keine Seiten gewählt";
+  $("go").disabled=busy||!nP;
 }
+// Spielart wählen: Liste nach Gruppen, darunter die Tabelle nur für diese Spielart und die Übersicht über das ganze Heft
+function pickMode(m,open){cfg.md=m;save();$("mds").hidden=!open;modesUI();buildTable();bookUI()}
+function modesUI(){
+  const p=plan(),cnt=m=>p.filter(x=>x.mode===m).length,open=!$("mds").hidden;
+  $("mdn").textContent=HashiRezept.name(cfg.md);$("mdd").textContent=HashiRezept.text(cfg.md);
+  $("md").setAttribute("aria-expanded",open);
+  $("tblh").textContent="Seiten für "+HashiRezept.name(cfg.md);
+  if(!open)return;
+  $("mds").innerHTML=GROUPS.map(([n,l])=>`<h3>${n}</h3><div class="mg">`+l.map(m=>`<button data-m="${m}"${m===cfg.md?' class="on" aria-current="true"':""}>${HashiRezept.name(m)}<b>${cnt(m)||""}</b></button>`).join("")+"</div>").join("");
+  $("mds").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>pickMode(b.dataset.m)));
+}
+function bookUI(){
+  const p=plan(),used=usedModes(p);
+  $("book").hidden=$("bookh").hidden=!used.length;
+  $("book").innerHTML=used.map(m=>{
+    const t=LAYS.flatMap(([k,n])=>LVS.map(([l,ln])=>pagesOf(m,k,l)?`${pagesOf(m,k,l)}× ${n}, ${ln.toLowerCase()}`:"")).filter(Boolean).join(" · ");
+    return`<button class="bk${m===cfg.md?" on":""}" data-m="${m}"><span><b>${HashiRezept.name(m)}</b><small>${t}</small></span><b class="n">${nPages(p.filter(x=>x.mode===m).length)}</b></button>`}).join("");
+  $("book").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>pickMode(b.dataset.m)));
+}
+$("md").addEventListener("click",()=>{$("mds").hidden=!$("mds").hidden;modesUI()});
 function toggle(id,key){const el=$(id);const upd=()=>{el.classList.toggle("on",!!cfg[key]);el.setAttribute("aria-checked",!!cfg[key])};
   el.addEventListener("click",()=>{cfg[key]=!cfg[key];save();upd();summary()});upd()}
-buildTable();toggle("osol","sol");toggle("ocut","cut");toggle("ocov","cov");toggle("operf","perf");
+modesUI();buildTable();bookUI();toggle("ogui","guide");toggle("osol","sol");toggle("ocut","cut");toggle("ocov","cov");toggle("operf","perf");
 function perfUI(){$("perfrow").hidden=!cfg.perf;buildTable()}
 {const el=$("operfw");let h="";for(let i=3;i<=30;i++)h+=`<option value="${i}">${i} mm</option>`;el.innerHTML=h;el.value=String(cfg.perfw);
   el.addEventListener("change",()=>{cfg.perfw=+el.value;save();buildTable()})}
@@ -1048,32 +1681,52 @@ summary();
 let toastT;function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)}
 const seed=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){return Math.floor(Math.random()*4294967296)}};
 const tick=()=>new Promise(r=>setTimeout(r,0));
-let pdfFile=null,pdfUrl=null,busy=false;
+let pdfFile=null,pdfUrl=null;
+// Rätsel in Web Workern erzeugen: die Seite bleibt bedienbar, und mehrere Rätsel entstehen gleichzeitig.
+// Ohne Worker (oder wenn einer ausfällt) rechnet die Seite selbst.
+const TRIES=6;
+function makeHere(job){for(let t=0;t<TRIES;t++){try{return HashiRezept.make(job.mode,job.w,job.h,job.level,seed())}catch(e){}}return null}
+function makeAll(jobs,onDone){
+  const out=new Array(jobs.length);let next=0,workers=[],url=null;
+  const local=async i=>{await tick();out[i]=makeHere(jobs[i]);if(!out[i])throw new Error("Ein Rätsel konnte nicht erzeugt werden. Bitte noch einmal versuchen.");onDone()};
+  const run=async w=>{while(next<jobs.length){const i=next++;
+    if(w){const r=await new Promise(res=>{w.onmessage=e=>res(e.data);w.onerror=e=>{e.preventDefault();res(null)};w.postMessage(jobs[i])});
+      if(r){out[i]=r;onDone();continue}
+      w=null}
+    await local(i)}};
+  try{
+    const src=["s-core","s-var","s-rez"].map(id=>$(id).textContent).join("\n")+
+      `\nonmessage=e=>{const j=e.data;let p=null;for(let t=0;t<${TRIES}&&!p;t++){try{p=HashiRezept.make(j.mode,j.w,j.h,j.level,Math.floor(Math.random()*4294967296))}catch(x){}}postMessage(p)}`;
+    url=URL.createObjectURL(new Blob([src],{type:"text/javascript"}));
+    const n=Math.min(4,jobs.length,Math.max(1,(navigator.hardwareConcurrency||2)-1));
+    for(let i=0;i<n;i++)workers.push(new Worker(url));
+  }catch(e){}
+  return Promise.all((workers.length?workers:[null]).map(run)).then(()=>out).finally(()=>{next=jobs.length;workers.forEach(w=>w.terminate());if(url)URL.revokeObjectURL(url)});
+}
 
 $("go").addEventListener("click",async()=>{
   if(busy)return;busy=true;$("go").disabled=true;$("res").hidden=true;$("prog").hidden=false;
-  const p=plan(),total=p.reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
+  const p=plan(),total=p.reduce((s,x)=>s+perPage(x),0);
   let done=0,nr=cfg.nr,pageNo=cfg.pg;const a5=[];const t0=Date.now();
   const prog=()=>{$("pbar").style.width=(100*done/total)+"%";$("ptx").textContent=`Rätsel ${Math.min(done+1,total)} von ${total} …`};
   try{
+    prog();await tick();
+    const jobs=p.flatMap(pg=>HashiPDF.sizesFor(pg.layout).map(([w,h])=>({mode:pg.mode,w,h,level:pg.level})));
+    const made=await makeAll(jobs,()=>{done++;prog()});
+    const guide=[],modes=usedModes(p);
+    if(cfg.guide){const it=HashiRezept.guide(modes);for(let i=0;i<it.length;i+=HashiPDF.GUIDE)guide.push({type:"guide",items:it.slice(i,i+HashiPDF.GUIDE),pageNo:pageNo++})}
     for(const pg of p){
-      const L=HashiPDF.LAYOUTS[pg.layout],pz=[],nrs=[];
-      for(let i=0;i<L.perPage;i++){
-        prog();await tick();
-        let puzzle=null;
-        for(let tries=0;tries<6&&!puzzle;tries++){try{const [gw,gh]=HashiPDF.sizesFor(pg.layout)[i];puzzle=HashiCore.generate(gw,gh,pg.level,seed())}catch(e){}}
-        if(!puzzle)throw new Error("Ein Rätsel konnte nicht erzeugt werden. Bitte noch einmal versuchen.");
-        pz.push(puzzle);nrs.push(nr++);done++;
-      }
-      a5.push({layout:pg.layout,puzzles:pz,nrs,pageNo:pageNo++});
+      const pz=made.splice(0,perPage(pg));
+      a5.push({layout:pg.layout,name:HashiRezept.name(pg.mode),puzzles:pz,nrs:pz.map(()=>nr++),pageNo:pageNo++});
     }
-    let all=cfg.sol?a5.concat(a5.map(x=>({...x,solution:true,pageNo:pageNo++}))):a5;
+    let all=guide.concat(a5,cfg.sol?a5.map(x=>({...x,solution:true,pageNo:pageNo++})):[]);
     if(cfg.cov){
       const used=LVS.map(l=>l[0]).filter(l=>p.some(x=>x.level===l));
       const levels=used.length>1?used[0]+" – "+used[used.length-1]:used[0];
       const ex=HashiCore.generate(6,5,"leicht",seed());
-      const cov={type:"cover",example:ex,puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,count:total,solutions:cfg.sol};
-      const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis ")};
+      const cov={type:"cover",example:ex,puzzle:HashiCore.generate(9,9,"mittel",seed()),color:cfg.color,band:cfg.band,levels,count:total,solutions:cfg.sol,
+        types:modes.map(m=>[HashiRezept.name(m),p.filter(x=>x.mode===m).reduce((s,x)=>s+perPage(x),0)])};
+      const back={type:"back",example:ex,color:cfg.color,band:cfg.band,count:total,levels:levels.replace(" – "," bis "),guide:cfg.guide&&modes.some(m=>m!=="classic")};
       // Innenseite Cover = Info-Seite, Innenseite Rückseite bleibt leer (keine Rätsel auf Umschlag-Rückseiten)
       const info={type:"info",color:cfg.color,band:cfg.band,rows:[]};
       if(cfg.mode==="single"){all=[cov,info,...all];if((all.length+1)%2)all.push({type:"tips",color:cfg.color});all.push(back)}
@@ -1081,17 +1734,18 @@ $("go").addEventListener("click",async()=>{
     }else if(cfg.mode!=="single"){while(all.length%4)all.push({type:"blank"})}
     else if(all.length%2)all.push({type:"tips",color:cfg.color});
     // Booklet: Seitenzahlen = Seiten im Heft (Cover = Seite 1, ohne Zahl)
-    if(cfg.mode!=="single")all=all.map((x,i)=>x.puzzles?{...x,pageNo:i+1}:x);
+    if(cfg.mode!=="single")all=all.map((x,i)=>x.puzzles||x.type==="guide"?{...x,pageNo:i+1}:x);
     // Lösungsseiten: Nummer der zugehörigen Rätselseite merken
     all.forEach(s=>{if(s.solution){const q=all.find(x=>x.puzzles&&!x.solution&&x.nrs[0]===s.nrs[0]);s.ref=q?q.pageNo:null}});
     const info=all.find(x=>x.type==="info");
     if(info){
       const dd=new Date(),pad=n=>String(n).padStart(2,"0");
-      const cnt=l=>p.filter(x=>x.level===l).reduce((s,x)=>s+HashiPDF.LAYOUTS[x.layout].perPage,0);
+      const cnt=l=>p.filter(x=>x.level===l).reduce((s,x)=>s+perPage(x),0);
       const sol=all.find(x=>x.solution);
       const first=all.find(x=>x.puzzles&&!x.solution);
       info.rows=[["Band",cfg.band||"–"],["Erstellt am",`${pad(dd.getDate())}.${pad(dd.getMonth()+1)}.${dd.getFullYear()}`],
         ["Rätsel",`${total} (Nr. ${cfg.nr} bis ${nr-1})`],
+        ["Rätselarten",modes.length>3?`${modes.length} (siehe Cover)`:modes.map(HashiRezept.name).join(", ")],
         ["Schwierigkeit",LVS.map(([l,n])=>cnt(l)?`${cnt(l)} ${n.toLowerCase()}`:"").filter(Boolean).join(" · ")],
         ["Rätsel ab",first?`Seite ${first.pageNo}`:"–"],["Lösungen",sol?`ab Seite ${sol.pageNo}`:"nicht enthalten"],
         ["Druck",{single:"Einzelblätter",duplex:"Booklet, beidseitig",manual:"Booklet, ohne Duplex"}[cfg.mode]]];
@@ -1108,7 +1762,7 @@ $("go").addEventListener("click",async()=>{
     $("rinfo").textContent=`${name} · ${cfg.mode==="single"?Math.ceil(all.length/2)+" A4-Blätter":all.length/4+" A4-Blätter beidseitig ("+all.length+" Heftseiten)"} · ${((Date.now()-t0)/1000).toFixed(1)} s`;
     $("prog").hidden=true;$("res").hidden=false;
   }catch(e){$("prog").hidden=true;toast(e.message||String(e))}
-  busy=false;$("go").disabled=false;summary();
+  busy=false;summary();
 });
 $("shr").addEventListener("click",async()=>{
   if(!pdfFile)return;
