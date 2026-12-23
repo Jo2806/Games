@@ -189,13 +189,61 @@ const xOkRe=(m,sv)=>{reToll(m,sv);return xOk(m,sv)};
 // Zwei Etagen: mindestens eine Etage zerfällt ohne die andere, die Treppen werden also wirklich gebraucht
 function floorsNeed(p,m,sv){return[0,1].some(f=>{const on=e=>(m.pa[e][1]>p.fl?1:0)===f,v=Array.from(sv,(x,e)=>on(e)?x:0),c=compsOf(m.n,m,v,-1),s=new Set();
   m.cells.forEach((l,i)=>{if(l.some(q=>(q[1]>p.fl?1:0)===f))s.add(c[i])});return s.size>1})}
+// Schiffe: Wie oft braucht man den Schluss „diese Brücke würde ein Schiff einschließen“? Zum Vergleich zählt ein Schiff nur als
+// Hindernis (wie ein Felsen). n: Schiffe, ohne deren Einkreis-Schluss die Stufe nicht aufgeht · list: welche · all: ganz ohne geht es nicht auf
+function shipNeed(p,tier,few){const rock=on=>Object.assign({},p,{ships:p.ships.filter((_,i)=>!on(i)),rocks:p.ships.filter((_,i)=>on(i))}),un=(q,k)=>{const s=solveV(q,buildV(q),k);return!s.ok||!s.solved};
+  const all=un(rock(()=>true),3);let k=0;
+  // few: nach so vielen gebrauchten Schiffen aufhören zu zählen
+  const list=p.ships.map((_,i)=>all&&!(k>=few)&&un(rock(j=>j===i),tier)&&!!++k);return{all,list,n:list.filter(x=>x).length}}
+// Wie viele Schiffe so gebraucht werden sollen (Mittel und Schwer): 2 auf dem kleinen, bis 6 auf dem größten Brett
+// Schwer: eines genügt, pickHard verschärft danach weiter
+const shipGoal=(w,h,tier)=>tier>2?1:w*h<60?2:w*h<100?3:w*h<150?4:6;
+// Ein eindeutiges Schiffe-Rätsel umbauen, bis genug Schiffe gebraucht werden: eine Brücke ändern und, wenn es dadurch mehrdeutig
+// wird, ein Schiff dorthin setzen, wo erst das Einkreisen wieder Eindeutigkeit schafft.
+function shipClimb(p,cfg,until){const goal=shipGoal(p.w,p.h,cfg.tier),solvedAt=k=>{const s=solveV(p,buildV(p),k);return s.ok&&s.solved},
+    // lv: schwer genug für die Stufe · s: Wertung beim Umbauen
+    good=()=>{if(!solvedAt(cfg.tier))return null;const q=shipNeed(p,cfg.tier,goal);q.lv=!solvedAt(cfg.tier-1);q.s=q.n+(q.lv?1.5:0);return q},
+    put=(ships,s0,v0)=>{p.ships=ships;p.sv=remapSv(buildV(Object.assign({},p,{ships:s0})),v0,buildV(p))};
+  let cur=good(),last=Date.now();if(!cur)return null;const stall=p.w*p.h>140?400:p.w*p.h>90?300:200; // so lange ohne Fortschritt: lieber neu anfangen
+  while(Date.now()<until&&Date.now()<last+stall&&(!cur.lv||cur.n<goal)){const s0=p.ships,v0=p.sv,isl=p.islands.map(q=>q[2]);let q=null;
+    const m=buildV(p),sv=v0.slice(),e=Math.floor(Math.random()*m.E),v=(sv[e]+1+Math.floor(Math.random()*2))%3;
+      if(v&&m.cross[e].some(f=>sv[f]>0))continue;
+      sv[e]=v;const c=compsOf(m.n,m,sv,-1);if(c.some(x=>x!==c[0])||!xOk(m,sv))continue;
+      p.sv=sv;recount(p,m,sv);
+      const r=solveV(p,buildV(p),cfg.tier);if(r.ok&&r.solved)q=good();
+      else if(r.ok&&s0.length<shipWant(p.w,p.h))for(const c of shipCells(p,m,sv,r.hi).slice(0,5)){put(s0.concat([c]),s0,sv);if(solvedAt(cfg.tier)){q=good();if(q&&q.s>cur.s)break;q=null}p.ships=s0;p.sv=sv}
+    if(q&&(q.s>cur.s||q.s===cur.s&&p.ships.length<=s0.length)){if(q.s>cur.s)last=Date.now();cur=q}
+    else{p.ships=s0;p.sv=v0;p.islands.forEach((a,k)=>a[2]=isl[k])}}
+  return cur}
+// Felder für ein neues Schiff mit freiem Weg zum Rand, nicht direkt am Rand; lange Wege bevorzugt, sie lassen sich leichter einkreisen
+// hi: höchstmögliche Brücken; nur Felder, die mit ihnen eingeschlossen wären, denn nur dort hilft das Einkreisen
+function shipCells(p,m,sv,hi){const {w,h}=p,rim=Math.min(w,h)<9?1:2,occ=new Set((p.ships||[]).map(q=>q[1]*w+q[0])),bl=shipBl(m,sv),bh=hi&&shipBl(m,hi),out=[];
+  for(const l of m.cells)for(const c of l)occ.add(c[1]*w+c[0]);for(let e=0;e<m.E;e++)if(sv[e])for(const k of m.keys[e])if(k[0]==="p"){const [x,y]=k.slice(1).split(",").map(Number);occ.add(y*w+x)}
+  for(let y=rim;y<h-rim;y++)for(let x=rim;x<w-rim;x++)if(!occ.has(y*w+x)){const l=shipWay(m,bl,y*w+x);if(l&&!(bh&&shipWay(m,bh,y*w+x)))out.push([Math.random()*l.length*Math.min(x,y,w-1-x,h-1-y),x,y])}
+  return out.sort((a,b)=>b[0]-a[0]).map(q=>[q[1],q[2]])}
+// Schiffe in Mittel und Schwer: ein leichtes Rätsel mit vielen Schiffen umbauen, bis das Einkreisen gebraucht wird
+function deepShips(w,h,level){const cfg=HashiCore.LEVELS[level],goal=shipGoal(w,h,cfg.tier),t0=Date.now(),
+    // Schwer sucht kürzer, denn pickHard verschärft das Rätsel danach noch
+    end=t0+(w*h>140?1900:1300)*(cfg.tier>2?.3:1);let best=null;
+  do{const p=generateV("schiffe",w,h,"leicht");p.level=level;if(p.ships.length<shipWant(w,h)*.7&&Date.now()<end)continue;
+    const q=shipClimb(p,cfg,best?end:Math.max(end,Date.now()+500));
+    if(q&&q.lv&&q.n&&(!best||q.n>best.need)){p.need=q.n;best=p}
+  }while(!(best&&(best.need>=goal||Date.now()>=end))&&Date.now()-t0<6000);
+  if(!best)throw new Error("Kein eindeutiges Rätsel gefunden (schiffe, "+w+"×"+h+", "+level+")");return best}
+// So viele Schiffe wie möglich ins offene Wasser setzen, mit Abstand zueinander. Die Lösung bleibt gültig und damit die einzige
+const shipWant=(w,h)=>Math.round(w*h*.035)+2;
+function fillShips(p){for(const gap of [2,1])for(;;){if(p.ships.length>=shipWant(p.w,p.h))return p;const m=buildV(p),
+    c=shipCells(p,m,p.sv).filter(c=>p.ships.every(s=>Math.max(Math.abs(s[0]-c[0]),Math.abs(s[1]-c[1]))>gap));if(!c.length)break;
+    p.ships=p.ships.concat([c[Math.floor(Math.random()*c.length)]]);p.sv=remapSv(m,p.sv,buildV(p))}
+  return p}
 function generateV(mode,w,h,level,maxAttempts){
+  if(mode==="schiffe"&&HashiCore.LEVELS[level].tier>1)return deepShips(w,h,level);
   const cfg=HashiCore.LEVELS[level],target=Math.max(4,Math.floor(w*h*.3)),mx=MXB(mode);
   for(let att=0;att<(maxAttempts||400);att++){
     let p,m,sv;
     if(mode==="etagen"){const q=layFloors(w,h,cfg);if(!q)continue;({p,m,sv}=q)}
     else{
-      const{pts,bridges}=HashiCore.generateLayout(w,h,target,Math.random,cfg.dbl,mode==="baum"||mode==="netze"?0:cfg.loops,1.0);
+      const{pts,bridges}=HashiCore.generateLayout(w,h,target,Math.random,cfg.dbl,mode==="baum"||mode==="netze"?0:mode==="schiffe"?cfg.loops*.5:cfg.loops,1.0);
       if(pts.length<target*.85||!touchesAll(pts,w,h))continue;
       const order=pts.map((_,i)=>i).sort((i,j)=>pts[i][1]-pts[j][1]||pts[i][0]-pts[j][0]),re=[];order.forEach((o,k)=>re[o]=k);
       p={w,h,islands:order.map(i=>[pts[i][0],pts[i][1],0]),mode};
@@ -229,13 +277,16 @@ function generateV(mode,w,h,level,maxAttempts){
     const XF={bojen:"buoys",schiffe:"ships",maut:"toll"}[mode],A=w*h,xMin=XF?Math.max(2,Math.round(A*(mode==="schiffe"?.02:.03))):0,xMax=XF?Math.max(3,Math.round(A*(mode==="schiffe"?.04:mode==="bojen"?.08:.09))):0;
     if(XF){p[XF]=[];const m1=buildV(p);sv=remapSv(m,sv,m1);m=m1}
     // Mögliche Felder; bei near nur solche, die eine noch offene Brücke betreffen
+    const rim=mode==="schiffe"?Math.min(w,h)<9?1:2:0;
     const xCand=near=>{const U=used(),occ=new Set(p[XF].map(q=>q[1]*w+q[0]));for(const l of m.cells)for(const c of l)occ.add(c[1]*w+c[0]);const out=[],nk=near&&new Set(near.flatMap(e=>m.keys[e]));
       const bl=mode==="schiffe"&&shipBl(m,sv);
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(occ.has(y*w+x))continue;const k="p"+x+","+y,on=U.has(k);
         if(mode==="bojen"){if(on&&(!nk||nk.has(k)))out.push([x,y])}
         else if(on)continue;
         else if(mode==="maut"){if(!nk||[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>nk.has("p"+(x+a)+","+(y+b))))out.push([x,y,0])}
-        else if(x&&y&&x<w-1&&y<h-1&&shipWay(m,bl,y*w+x))out.push([x,y])}
+        else if(Math.min(x,y,w-1-x,h-1-y)>=rim){const l=shipWay(m,bl,y*w+x);if(l)out.push([x,y,l.length])}}
+      // Schiffe: lange Wege zum Rand bevorzugen, sie lassen sich leichter einkreisen
+      if(mode==="schiffe")return out.map(q=>[Math.random()*q[2],q]).sort((a,b)=>b[0]-a[0]).map(q=>[q[1][0],q[1][1]]);
       return shuf(out)};
     const xAdd=c=>{p[XF]=p[XF].concat([c]);const m1=buildV(p);sv=remapSv(m,sv,m1);m=m1;reToll(m,sv)};
     if(XF){for(let k=0;k<xMin;k++){const c=xCand();if(!c.length)break;xAdd(c[0])}if(p[XF].length<xMin)continue}
@@ -259,7 +310,7 @@ function generateV(mode,w,h,level,maxAttempts){
         // Die Bojen, Schiffe oder Mautstellen müssen zum Lösen gebraucht werden
         if(XF){const q=Object.assign({},p,{[XF]:[]}),s=solveV(q,buildV(q),3);if(s.ok&&s.solved)break}
         if(mode==="etagen"&&!floorsNeed(p,m,sv))break;
-        p.sv=Array.from(sv);p.level=level;return p}
+        p.sv=Array.from(sv);p.level=level;return mode==="schiffe"?fillShips(p):p}
       const und=[];for(let e=0;e<m.E;e++)if(res.lo[e]!==res.hi[e])und.push(e);
       let done=false;
       // Felsen: einen Felsen auf ein freies Feld einer offenen Brücke setzen
@@ -271,7 +322,8 @@ function generateV(mode,w,h,level,maxAttempts){
         if(mode!=="schiffe"){if(c.length){xAdd(c[0]);done=true}}
         else{ // Schiff dort, wo es am meisten klärt
           let best=null,bu=und.length;for(const q of c.slice(0,8)){const p2=Object.assign({},p,{ships:p.ships.concat([q])}),m2=buildV(p2),s=solveV(p2,m2,Math.min(2,cfg.tier));if(!s.ok)continue;
-            let u=0;for(let e=0;e<m2.E;e++)if(s.lo[e]!==s.hi[e])u++;if(u<bu){bu=u;best=q}}
+            let u=0;for(let e=0;e<m2.E;e++)if(s.lo[e]!==s.hi[e])u++;
+            if(u<bu){bu=u;best=q}}
           if(best){xAdd(best);done=true}}}
       for(let tr=0;tr<14&&!done;tr++){const e=und[Math.floor(Math.random()*und.length)],vals=[];for(let v=0;v<=mx;v++)if(v!==sv[e])vals.push(v);
         const v=vals[Math.floor(Math.random()*vals.length)];
@@ -285,11 +337,15 @@ function generateV(mode,w,h,level,maxAttempts){
 // ---------------------------------------------------------------- Schwierigkeit „Schwer“
 // Maß: Wie oft bleibt man nach den einfachen Regeln (Stufe 2) stecken und muss vorausdenken (Runden), und wie viele
 // Vorausdenk-Schlüsse gibt es dann jeweils zur Auswahl (Breite, wenige = schwer zu finden). Siehe HashiCore.hardRounds.
-function hardV(p){const m=buildV(p),c=ctxV(p,m);m.need=p.islands.map(q=>q[2]);
+// min: Wertung, die mindestens erreicht werden muss (spart die teure Prüfung der Schiffe)
+function hardV(p,min){const m=buildV(p),c=ctxV(p,m);m.need=p.islands.map(q=>q[2]);
   const s3=solveV(p,m,3);if(!s3.ok||!s3.solved)return null;
   const s2=solveV(p,m,2);if(!s2.ok||s2.solved)return null;
   const r=HashiCore.hardRounds(m,s2.lo,s2.hi,(l,h)=>propV(m,l,h,2,c));if(!r.ok||!r.rounds)return null;
-  return{rounds:r.rounds,width:r.width,score:r.rounds-.05*Math.min(r.width,16)}}
+  const score=r.rounds-.05*Math.min(r.width,16);if(score<min)return null;
+  // Schiffe: Auch nach dem Verschärfen muss das Einkreisen nötig sein
+  if(p.need&&!shipNeed(p,3,1).n)return null;
+  return{rounds:r.rounds,width:r.width,score}}
 // Kleine Änderungen an der geplanten Lösung ausprobieren und behalten, wenn das Rätsel eindeutig bleibt und nicht
 // leichter wird. Brücken, die die Spielart ausmachen (über den Rand, schräg, kreuzend), werden nicht entfernt.
 function climbV(p,cur,until){const m=buildV(p),sv=p.sv.slice(),mx=m.mx,mode=p.mode||"classic",col=p.col||[];
@@ -301,13 +357,13 @@ function climbV(p,cur,until){const m=buildV(p),sv=p.sv.slice(),mx=m.mx,mode=p.mo
     if(v>0&&m.cross[e].some(f=>sv[f]>0))continue;
     sv[e]=v;if(!okNet()||!xOkRe(m,sv)){sv[e]=o;continue}
     recount(p,m,sv);if(p.islands.some(q=>!q[2])){sv[e]=o;recount(p,m,sv);reToll(m,sv);continue}
-    const s=hardV(p);if(s&&s.score>=cur.score){cur=s;continue}
+    const s=hardV(p,cur.score);if(s){cur=s;continue}
     sv[e]=o;recount(p,m,sv);reToll(m,sv)}
   p.sv=Array.from(sv);return cur}
 // „Schwer“: innerhalb der Zeit mehrere Rätsel erzeugen, jedes etwas verschärfen und das schwerste nehmen.
 function pickHard(make,ms){const t0=Date.now(),end=t0+(ms||1300);let best=null,bs=null;
   do{let p;try{p=make()}catch(e){continue}const s=hardV(p);if(!s)continue;
-    const s2=climbV(p,s,Math.min(end,Date.now()+Math.max(150,(end-t0)/4)));
+    const s2=climbV(p,s,Math.min(end,Date.now()+Math.max(150,(end-t0)/(p.ships?1.5:4))));
     if(!bs||s2.score>bs.score){best=p;bs=s2}
     if(bs.rounds>=3&&bs.width<=6)break}while(Date.now()<end);
   if(best)best.hard=bs;return best}
@@ -384,4 +440,4 @@ function solvedV(p,m,st,deg){const hid=new Set(p.hid||[]);
   for(let i=0;i<m.n;i++){const k=col[i]|0;if(!roots.has(k))roots.set(k,c[i]);else if(roots.get(k)!==c[i])return false}
   if(p.mode==="baum"){let u=0;for(let e=0;e<m.E;e++)if(st[e])u++;if(u!==m.n-1)return false}
   return xOk(m,st)}
-if(typeof module!=="undefined"&&module.exports)module.exports={GRP,hardV,climbV,pickHard,MD,MDK,buildV,svOf,solveV,generateV,solvedV,exP,compsOf,ctxV,initV,propV,xState,xOk,foggy,fogVis,fogView,fogModel,floorsNeed,fogTry,shipWay,shipBl};
+if(typeof module!=="undefined"&&module.exports)module.exports={shipNeed,fillShips,GRP,hardV,climbV,pickHard,MD,MDK,buildV,svOf,solveV,generateV,solvedV,exP,compsOf,ctxV,initV,propV,xState,xOk,foggy,fogVis,fogView,fogModel,floorsNeed,fogTry,shipWay,shipBl};

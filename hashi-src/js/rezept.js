@@ -49,7 +49,7 @@
     felsen: 'Im Wasser liegen Felsen. Über einen Felsen führt keine Brücke.',
     bojen: 'Im Wasser schwimmen Bojen (graue Ringe). Über jede Boje führt am Ende eine Brücke, einfach oder doppelt.',
     maut: 'Die Zahl in einer Raute sagt, auf wie vielen der vier Felder direkt daneben eine Brücke liegt. Eine doppelte Brücke zählt einfach, Inseln zählen nicht. Über die Raute selbst führt keine Brücke.',
-    schiffe: 'Jedes Schiff braucht freie Fahrt zum Rand. Es fährt waagerecht und senkrecht über freies Wasser, Inseln und Brücken versperren ihm den Weg. Über ein Schiff führt keine Brücke.',
+    schiffe: 'Jedes Schiff braucht freie Fahrt zum Rand. Es fährt waagerecht und senkrecht über freies Wasser, Inseln und Brücken versperren ihm den Weg. Am Ende darf also kein Schiff eingeschlossen sein. Über ein Schiff führt keine Brücke.',
     drei: 'Zwischen zwei Inseln dürfen bis zu drei Brücken liegen.',
     kreuz: 'Brücken dürfen übereinander führen und sich kreuzen.',
     diag: 'Brücken laufen auch schräg im 45°-Winkel. Auch schräge Brücken kreuzen sich nicht.',
